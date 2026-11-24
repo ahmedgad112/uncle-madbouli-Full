@@ -1,0 +1,834 @@
+<script setup lang="ts">
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
+import Can from '@/components/admin/Can.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import {
+    Award,
+    CheckCircle2,
+    Clock,
+    FileText,
+    Image as ImageIcon,
+    Layout,
+    Megaphone,
+    MessageSquareQuote,
+    Power,
+    Sparkles,
+    Truck,
+} from '@lucide/vue';
+import { computed, ref } from 'vue';
+
+type StatItem = { value: string; label: string };
+type FeatureItem = { title: string; desc: string };
+type TestimonialItem = { name: string; role: string; text: string; rating: number };
+
+type Governorate = {
+    id: number;
+    name: string;
+    delivery_fee: number;
+    is_active: boolean;
+};
+
+type ShopSettings = {
+    delivery_fee: number;
+    announcement_text: string | null;
+    announcement_link_text: string | null;
+    hotline_phone: string | null;
+    opening_hours: string | null;
+    contact_email: string | null;
+    header_subtitle: string | null;
+    hero_badge_text: string | null;
+    hero_title_1: string | null;
+    hero_title_2: string | null;
+    hero_description: string | null;
+    hero_search_placeholder: string | null;
+    hero_cta_menu_text: string | null;
+    hero_cta_offers_text: string | null;
+    hero_cta_register_text: string | null;
+    hero_image: string | null;
+    hero_image_url: string;
+    hero_stats: StatItem[] | null;
+    features: FeatureItem[] | null;
+    testimonials_eyebrow: string | null;
+    testimonials_title: string | null;
+    testimonials: TestimonialItem[] | null;
+    storefront_title: string | null;
+    storefront_subtitle: string | null;
+    footer_about_text: string | null;
+    footer_brand_subtitle: string | null;
+    footer_branches_title: string | null;
+    footer_contact_title: string | null;
+    copyright_text: string | null;
+    is_service_paused?: boolean;
+    auto_close_outside_hours?: boolean;
+    closed_message?: string | null;
+    opens_at?: string | null;
+    closes_at?: string | null;
+};
+
+const defaultStats: StatItem[] = [
+    { value: '٣٢+ طبقة', label: 'فرد يدوي تقليدي' },
+    { value: '٣٥ دقيقة', label: 'متوسط التوصيل' },
+    { value: '١٠٠٪', label: 'سمن بلدي طبيعي' },
+    { value: '3', label: 'فروع لخدمتكم يومياً' },
+];
+
+const defaultFeatures: FeatureItem[] = [
+    { title: 'مكونات طازجة يومياً', desc: 'دقيق فاخر، سمن بلدي صافي ١٠٠٪، وخضروات وأجبان كل صباح' },
+    { title: 'طعم مصري أصيل', desc: 'فرد يدوي تقليدي وخبز في أفران حجرية بقرمشة ذهبية' },
+    { title: 'يُصنع بحب وشغف', desc: 'كل فطيرة تُفرد وتُحشى عند الطلب خصيصاً لتصلك طازجة' },
+    { title: 'توصيل سريع وساخن', desc: 'عبوات حرارية تحافظ على القرمشة والحرارة خلال ٣٥-٤٥ دقيقة' },
+];
+
+const defaultTestimonials: TestimonialItem[] = [
+    {
+        name: 'أحمد محمود',
+        role: 'عميل دائم',
+        text: 'فطير المشلتت طعمه زي زمان والقرمشة تحفة. التوصيل وصل ساخن والتغليف ممتاز.',
+        rating: 5,
+    },
+    {
+        name: 'سارة حسن',
+        role: 'عميلة',
+        text: 'بيتزا الفراخ عند عم مدبولي من أحسن حاجة جربناها — عجينة هشة وحشوة مليانة.',
+        rating: 5,
+    },
+    {
+        name: 'محمد مصطفى',
+        role: 'عميل',
+        text: 'فطير اللحوم والجبن طازج كل مرة. بنطلبه للعائلة كل أسبوع من غير ما نفكر.',
+        rating: 5,
+    },
+];
+
+const BRANCHES_STAT_INDEX = 3;
+
+const props = defineProps<{
+    settings?: ShopSettings;
+    governorates: Governorate[];
+    active_branch_count?: number;
+}>();
+
+defineOptions({
+    layout: {
+        breadcrumbs: [
+            { title: 'لوحة التحكم', href: '/admin/dashboard' },
+            { title: 'إعدادات المتجر والنصوص', href: '/admin/delivery-fee' },
+        ],
+    },
+});
+
+const liveBranchCount = computed(() => String(props.active_branch_count ?? 0));
+
+function withLiveBranchCount(stats: StatItem[]): StatItem[] {
+    return stats.map((stat, index) =>
+        index === BRANCHES_STAT_INDEX ? { ...stat, value: liveBranchCount.value } : { ...stat },
+    );
+}
+
+const governorateForm = useForm({
+    governorates: props.governorates.map((governorate) => ({
+        id: governorate.id,
+        delivery_fee: governorate.delivery_fee,
+        is_active: governorate.is_active,
+    })),
+});
+
+function clockValue(value: string | null | undefined, fallback: string): string {
+    if (!value) {
+        return fallback;
+    }
+
+    return value.slice(0, 5);
+}
+
+const serviceForm = useForm({
+    is_service_paused: Boolean(props.settings?.is_service_paused),
+    auto_close_outside_hours: Boolean(props.settings?.auto_close_outside_hours),
+    closed_message:
+        props.settings?.closed_message ??
+        'عذراً، الموقع مغلق حالياً وخدمة الطلبات متوقفة. نرحب بكم مجدداً خلال مواعيد العمل.',
+    opens_at: clockValue(props.settings?.opens_at, '09:00'),
+    closes_at: clockValue(props.settings?.closes_at, '23:00'),
+});
+
+const headerForm = useForm({
+    announcement_text: props.settings?.announcement_text ?? 'تصفّح باقاتنا المختارة واطلب أكثر من صنف بسعر مميز',
+    announcement_link_text: props.settings?.announcement_link_text ?? 'شاهد العروض',
+    hotline_phone: props.settings?.hotline_phone ?? '19850',
+    opening_hours: props.settings?.opening_hours ?? 'من الساعة 9:00 صباحاً حتى 11:00 مساءً',
+    contact_email: props.settings?.contact_email ?? 'contact@uncle-madbouli.com',
+    header_subtitle: props.settings?.header_subtitle ?? 'طعم زمان.. على كيف كيفك',
+});
+
+const heroForm = useForm({
+    hero_image: null as File | null,
+    remove_hero_image: false,
+    hero_badge_text: props.settings?.hero_badge_text ?? 'مخبز وفطاطري مصري فاخر · سمن بلدي صافي',
+    hero_title_1: props.settings?.hero_title_1 ?? 'فطير مصري أصيل...',
+    hero_title_2: props.settings?.hero_title_2 ?? 'طبقات من السمن البلدي والقرمشة الذهبية',
+    hero_description:
+        props.settings?.hero_description ??
+        'فطير مشلتت، فطير شرقي حادق وحلو، وبيتزا مخبوزة على الحجر تُحضر طازجة عند الطلب وتصلك ساخنة لحد باب بيتك.',
+    hero_search_placeholder: props.settings?.hero_search_placeholder ?? 'ابحث عن فطير، مشلتت، بيتزا...',
+    hero_cta_menu_text: props.settings?.hero_cta_menu_text ?? 'اطلب الآن',
+    hero_cta_offers_text: props.settings?.hero_cta_offers_text ?? 'تصفح المنيو',
+    hero_cta_register_text: props.settings?.hero_cta_register_text ?? 'إنشاء حساب',
+});
+
+const statsForm = useForm({
+    hero_stats: withLiveBranchCount(
+        props.settings?.hero_stats?.length ? [...props.settings.hero_stats] : defaultStats.map((s) => ({ ...s })),
+    ),
+});
+
+const featuresForm = useForm({
+    features: props.settings?.features?.length ? [...props.settings.features] : defaultFeatures.map((f) => ({ ...f })),
+});
+
+const testimonialsForm = useForm({
+    testimonials_eyebrow: props.settings?.testimonials_eyebrow ?? 'آراء عملائنا',
+    testimonials_title: props.settings?.testimonials_title ?? 'كلمات نسعد بها كل يوم',
+    testimonials: props.settings?.testimonials?.length
+        ? props.settings.testimonials.map((t) => ({ ...t }))
+        : defaultTestimonials.map((t) => ({ ...t })),
+});
+
+const catalogForm = useForm({
+    storefront_title: props.settings?.storefront_title ?? 'منيو عم مدبولي',
+    storefront_subtitle:
+        props.settings?.storefront_subtitle ?? 'استكشف أصناف الفطير والمخبوزات الطازجة',
+});
+
+const footerForm = useForm({
+    footer_about_text:
+        props.settings?.footer_about_text ??
+        'طعم زمان.. على كيف كيفك — فطير مشلتت ومخبوزات مصرية أصيلة تُفرد وتُخبز طازجة عند الطلب.',
+    footer_brand_subtitle: props.settings?.footer_brand_subtitle ?? 'طعم زمان.. على كيف كيفك',
+    footer_branches_title: props.settings?.footer_branches_title ?? 'فروعنا',
+    footer_contact_title: props.settings?.footer_contact_title ?? 'ساعات العمل والتواصل',
+    copyright_text: props.settings?.copyright_text ?? 'جميع الحقوق محفوظة — عم مدبولي',
+});
+
+const heroPreviewUrl = ref(props.settings?.hero_image_url ?? '/images/hero_bg.jpg');
+const heroFileInput = ref<HTMLInputElement | null>(null);
+
+const hasCustomHeroImage = computed(() => Boolean(props.settings?.hero_image) && !heroForm.remove_hero_image);
+
+function onHeroImageChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+
+    heroForm.hero_image = file;
+    heroForm.remove_hero_image = false;
+
+    if (file) {
+        heroPreviewUrl.value = URL.createObjectURL(file);
+    }
+}
+
+function clearHeroImage(): void {
+    heroForm.hero_image = null;
+    heroForm.remove_hero_image = true;
+    heroPreviewUrl.value = '/images/hero_bg.jpg';
+
+    if (heroFileInput.value) {
+        heroFileInput.value.value = '';
+    }
+}
+
+function submitService(): void {
+    serviceForm
+        .transform((data) => ({
+            ...data,
+            is_service_paused: data.is_service_paused ? 1 : 0,
+            auto_close_outside_hours: data.auto_close_outside_hours ? 1 : 0,
+        }))
+        .put('/admin/delivery-fee', {
+            preserveScroll: true,
+        });
+}
+
+function submitGovernorates(): void {
+    governorateForm.put('/admin/governorates', {
+        preserveScroll: true,
+    });
+}
+
+function submitSection(
+    form: { put: (url: string, options?: object) => void; transform?: (callback: (data: Record<string, unknown>) => Record<string, unknown>) => unknown },
+    options: { forceFormData?: boolean } = {},
+): void {
+    form.put('/admin/delivery-fee', {
+        preserveScroll: true,
+        forceFormData: options.forceFormData ?? false,
+    });
+}
+
+function submitHero(): void {
+    const needsFormData = Boolean(heroForm.hero_image) || heroForm.remove_hero_image;
+
+    heroForm
+        .transform((data) => ({
+            ...data,
+            remove_hero_image: data.remove_hero_image ? 1 : 0,
+            hero_image: data.hero_image ?? undefined,
+        }))
+        .put('/admin/delivery-fee', {
+            preserveScroll: true,
+            forceFormData: needsFormData,
+        });
+}
+</script>
+
+<template>
+    <Head title="إدارة نصوص وإعدادات متجر العميل" />
+
+    <div class="mx-auto max-w-4xl space-y-6 pb-12">
+        <AdminPageHeader
+            title="إعدادات المتجر والنصوص العامة"
+            subtitle="التحكم الكامل في صورة الهيرو، الإحصائيات، المميزات، الآراء، والنصوص الظاهرة للعميل"
+            :icon="Layout"
+        />
+
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitService"
+        >
+            <div
+                class="flex items-center gap-3 border-b border-border/40 px-6 py-4 text-white"
+                :class="serviceForm.is_service_paused ? 'bg-gradient-to-r from-rose-700 to-rose-600' : 'bg-gradient-to-r from-brand-green to-brand-green/90'"
+            >
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Power class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">حالة الخدمة ومواعيد العمل</h2>
+                    <p class="text-xs text-white/80">إيقاف الطلبات من الموقع وإظهار رسالة الإغلاق للعملاء</p>
+                </div>
+            </div>
+            <div class="space-y-5 p-6">
+                <div
+                    class="flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                    :class="serviceForm.is_service_paused ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50/70'"
+                >
+                    <div>
+                        <p class="text-sm font-black" :class="serviceForm.is_service_paused ? 'text-rose-800' : 'text-emerald-800'">
+                            {{ serviceForm.is_service_paused ? 'الخدمة متوقفة حالياً' : 'الخدمة متاحة للعملاء' }}
+                        </p>
+                        <p class="mt-1 text-xs font-semibold" :class="serviceForm.is_service_paused ? 'text-rose-700/80' : 'text-emerald-700/80'">
+                            {{ serviceForm.is_service_paused ? 'لن يتمكن العملاء من إضافة طلبات حتى تعيد تشغيل الخدمة' : 'يمكن للعملاء التصفح وإتمام الطلبات حسب مواعيد العمل' }}
+                        </p>
+                    </div>
+                    <label class="inline-flex cursor-pointer items-center gap-3">
+                        <span class="text-xs font-bold text-brand-green">إيقاف الخدمة</span>
+                        <span class="relative inline-flex h-8 w-14 items-center">
+                            <input v-model="serviceForm.is_service_paused" type="checkbox" class="peer sr-only" />
+                            <span class="absolute inset-0 rounded-full bg-emerald-500 transition peer-checked:bg-rose-600"></span>
+                            <span class="absolute start-1 size-6 rounded-full bg-white shadow transition peer-checked:start-7"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">رسالة الإغلاق الظاهرة للعميل</label>
+                    <textarea
+                        v-model="serviceForm.closed_message"
+                        rows="3"
+                        class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                    />
+                    <p v-if="serviceForm.errors.closed_message" class="mt-1.5 text-xs font-bold text-destructive">
+                        {{ serviceForm.errors.closed_message }}
+                    </p>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand-green">
+                            <Clock class="size-3.5" />
+                            بداية العمل
+                        </label>
+                        <input
+                            v-model="serviceForm.opens_at"
+                            type="time"
+                            dir="ltr"
+                            class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                        />
+                        <p v-if="serviceForm.errors.opens_at" class="mt-1.5 text-xs font-bold text-destructive">
+                            {{ serviceForm.errors.opens_at }}
+                        </p>
+                    </div>
+                    <div>
+                        <label class="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand-green">
+                            <Clock class="size-3.5" />
+                            نهاية العمل
+                        </label>
+                        <input
+                            v-model="serviceForm.closes_at"
+                            type="time"
+                            dir="ltr"
+                            class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                        />
+                        <p v-if="serviceForm.errors.closes_at" class="mt-1.5 text-xs font-bold text-destructive">
+                            {{ serviceForm.errors.closes_at }}
+                        </p>
+                    </div>
+                </div>
+
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-border/60 bg-brand-cream/20 p-4">
+                    <input
+                        v-model="serviceForm.auto_close_outside_hours"
+                        type="checkbox"
+                        class="mt-0.5 size-4 rounded border-amber-300 accent-brand-orange"
+                    />
+                    <span>
+                        <span class="block text-sm font-bold text-brand-green">إغلاق المتجر تلقائياً خارج مواعيد العمل</span>
+                        <span class="mt-1 block text-xs font-semibold text-brand-muted">
+                            عند التفعيل تُوقف الطلبات تلقائياً قبل ساعة الفتح وبعد ساعة الإغلاق، مع الإبقاء على زر الإيقاف اليدوي لأي ظرف طارئ
+                        </span>
+                    </span>
+                </label>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="serviceForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ serviceForm.processing ? 'جاري الحفظ...' : 'حفظ حالة الخدمة والمواعيد' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitGovernorates"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Truck class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">أسعار التوصيل حسب المحافظة</h2>
+                    <p class="text-xs text-white/80">يُحسب سعر التوصيل للعميل تلقائياً حسب محافظته</p>
+                </div>
+            </div>
+            <div class="p-6">
+                <p v-if="governorateForm.errors.governorates" class="mb-4 text-xs font-bold text-destructive">{{ governorateForm.errors.governorates }}</p>
+                <div class="overflow-hidden rounded-2xl border border-border/60">
+                    <div class="grid grid-cols-[1fr_7rem_5.5rem] gap-3 border-b border-border/60 bg-brand-cream/50 px-4 py-2.5 text-[11px] font-extrabold text-brand-muted uppercase">
+                        <span>المحافظة</span>
+                        <span>سعر التوصيل</span>
+                        <span class="text-center">نشطة</span>
+                    </div>
+                    <div
+                        v-for="(row, index) in governorateForm.governorates"
+                        :key="row.id"
+                        class="grid grid-cols-[1fr_7rem_5.5rem] items-center gap-3 border-b border-border/40 px-4 py-2.5 last:border-b-0"
+                    >
+                        <p class="text-sm font-bold text-brand-green">{{ governorates[index]?.name }}</p>
+                        <div class="relative">
+                            <input
+                                v-model.number="row.delivery_fee"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                required
+                                class="w-full rounded-xl border border-border bg-white px-2 py-2 text-sm font-black text-brand-orange focus:border-brand-orange focus:outline-none"
+                            />
+                        </div>
+                        <label class="flex items-center justify-center">
+                            <input
+                                v-model="row.is_active"
+                                type="checkbox"
+                                class="size-4 rounded border-amber-300 accent-brand-orange"
+                            />
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="governorateForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ governorateForm.processing ? 'جاري الحفظ...' : 'حفظ أسعار المحافظات' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 2. Header -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(headerForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Megaphone class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">الشريط الإعلاني والهيدر والمعلومات العامة</h2>
+                    <p class="text-xs text-white/80">تخصيص الإعلان العلوي، الخط الساخن، وساعات العمل</p>
+                </div>
+            </div>
+            <div class="grid gap-5 p-6 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="mb-2 block text-xs font-bold text-brand-green">نص الشريط الإعلاني العلوي</label>
+                    <input v-model="headerForm.announcement_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">نص زر الإعلان العلوي</label>
+                    <input v-model="headerForm.announcement_link_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">الوصف أسفل اللوجو في الهيدر</label>
+                    <input v-model="headerForm.header_subtitle" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">الخط الساخن للتواصل</label>
+                    <input v-model="headerForm.hotline_phone" type="text" dir="ltr" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">البريد الإلكتروني للتواصل</label>
+                    <input v-model="headerForm.contact_email" type="email" dir="ltr" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-2 block text-xs font-bold text-brand-green">ساعات وأوقات العمل اليومية</label>
+                    <input v-model="headerForm.opening_hours" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="headerForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ headerForm.processing ? 'جاري الحفظ...' : 'حفظ نصوص الهيدر والتواصل' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 3. Hero -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitHero"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Sparkles class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">الشاشة الرئيسية (Hero)</h2>
+                    <p class="text-xs text-white/80">الصورة الخلفية، العناوين، وأزرار الدعوة للإجراء</p>
+                </div>
+            </div>
+
+            <div class="space-y-5 p-6">
+                <div>
+                    <label class="mb-2 flex items-center gap-2 text-xs font-bold text-brand-green">
+                        <ImageIcon class="size-3.5" />
+                        صورة خلفية الهيرو
+                    </label>
+                    <div class="overflow-hidden rounded-2xl border border-border bg-brand-cream/30">
+                        <img :src="heroPreviewUrl" alt="معاينة صورة الهيرو" class="h-40 w-full object-cover sm:h-52" />
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <label class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-brand-green/20 bg-white px-4 py-2 text-xs font-bold text-brand-green transition hover:bg-brand-cream">
+                            اختيار صورة جديدة
+                            <input ref="heroFileInput" type="file" accept="image/*" class="hidden" @change="onHeroImageChange" />
+                        </label>
+                        <button
+                            v-if="hasCustomHeroImage || heroForm.hero_image"
+                            type="button"
+                            class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                            @click="clearHeroImage"
+                        >
+                            استعادة الصورة الافتراضية
+                        </button>
+                    </div>
+                    <p v-if="heroForm.errors.hero_image" class="mt-1.5 text-xs font-bold text-destructive">{{ heroForm.errors.hero_image }}</p>
+                    <p class="mt-1.5 text-[11px] text-brand-muted">يفضّل صورة أفقية عالية الجودة، بحد أقصى 5 ميجابايت.</p>
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label class="mb-2 block text-xs font-bold text-brand-green">نص البادج المنبثق</label>
+                        <input v-model="heroForm.hero_badge_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">العنوان الرئيسي (السطر الأول)</label>
+                        <input v-model="heroForm.hero_title_1" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">العنوان الملون (السطر الثاني)</label>
+                        <input v-model="heroForm.hero_title_2" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-2 block text-xs font-bold text-brand-green">الوصف الرئيسي</label>
+                        <textarea v-model="heroForm.hero_description" rows="2" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-2 block text-xs font-bold text-brand-green">نص مربع البحث السريع</label>
+                        <input v-model="heroForm.hero_search_placeholder" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">نص زر القائمة</label>
+                        <input v-model="heroForm.hero_cta_menu_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">نص زر العروض</label>
+                        <input v-model="heroForm.hero_cta_offers_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-2 block text-xs font-bold text-brand-green">نص زر إنشاء حساب</label>
+                        <input v-model="heroForm.hero_cta_register_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="heroForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ heroForm.processing ? 'جاري الحفظ...' : 'حفظ الشاشة الرئيسية' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 4. Stats -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(statsForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Award class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">إحصائيات الهيرو</h2>
+                    <p class="text-xs text-white/80">سنوات الخبرة، عدد العملاء، الفروع، وغيرها</p>
+                </div>
+            </div>
+            <div class="grid gap-4 p-6 sm:grid-cols-2">
+                <div
+                    v-for="(stat, index) in statsForm.hero_stats"
+                    :key="index"
+                    class="rounded-2xl border border-border/60 bg-brand-cream/20 p-4"
+                >
+                    <p class="mb-3 text-xs font-black text-brand-orange">إحصائية {{ index + 1 }}</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">القيمة (مثل +35)</label>
+                            <input
+                                v-model="stat.value"
+                                type="text"
+                                class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none disabled:cursor-not-allowed disabled:bg-brand-cream/60 disabled:text-brand-muted"
+                                :disabled="index === BRANCHES_STAT_INDEX"
+                                :readonly="index === BRANCHES_STAT_INDEX"
+                            />
+                            <p v-if="index === BRANCHES_STAT_INDEX" class="mt-1.5 text-[11px] font-semibold text-brand-muted">
+                                يتحدث تلقائياً من عدد الفروع النشطة في صفحة الفروع
+                            </p>
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">الوصف</label>
+                            <input v-model="stat.label" type="text" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="statsForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ statsForm.processing ? 'جاري الحفظ...' : 'حفظ الإحصائيات' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 5. Features -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(featuresForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Award class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">مميزات المتجر</h2>
+                    <p class="text-xs text-white/80">الأربعة عناصر تحت الشاشة الرئيسية</p>
+                </div>
+            </div>
+            <div class="grid gap-4 p-6 sm:grid-cols-2">
+                <div
+                    v-for="(feature, index) in featuresForm.features"
+                    :key="index"
+                    class="rounded-2xl border border-border/60 bg-brand-cream/20 p-4"
+                >
+                    <p class="mb-3 text-xs font-black text-brand-orange">ميزة {{ index + 1 }}</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">العنوان</label>
+                            <input v-model="feature.title" type="text" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">الوصف</label>
+                            <input v-model="feature.desc" type="text" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="featuresForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ featuresForm.processing ? 'جاري الحفظ...' : 'حفظ المميزات' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 6. Testimonials -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(testimonialsForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <MessageSquareQuote class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">آراء العملاء</h2>
+                    <p class="text-xs text-white/80">عنوان القسم يظهر في الصفحة الرئيسية — التقييمات تُؤخذ تلقائياً من آراء العملاء عند توفرها</p>
+                </div>
+            </div>
+            <div class="space-y-5 p-6">
+                <p class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-relaxed text-brand-green">
+                    قسم «كلمات نسعد بها كل يوم» يعرض تقييمات العملاء الحقيقية تلقائياً. النصوص أدناه تُستخدم فقط إذا لم تتوفر آراء بعد.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">العنوان الفرعي الصغير</label>
+                        <input v-model="testimonialsForm.testimonials_eyebrow" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-bold text-brand-green">العنوان الرئيسي للقسم</label>
+                        <input v-model="testimonialsForm.testimonials_title" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                    </div>
+                </div>
+                <div
+                    v-for="(review, index) in testimonialsForm.testimonials"
+                    :key="index"
+                    class="rounded-2xl border border-border/60 bg-brand-cream/20 p-4"
+                >
+                    <p class="mb-3 text-xs font-black text-brand-orange">رأي {{ index + 1 }}</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">اسم العميل</label>
+                            <input v-model="review.name" type="text" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">الصفة</label>
+                            <input v-model="review.role" type="text" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">نص الرأي</label>
+                            <textarea v-model="review.text" rows="2" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">التقييم (1-5)</label>
+                            <input v-model.number="review.rating" type="number" min="1" max="5" class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="testimonialsForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ testimonialsForm.processing ? 'جاري الحفظ...' : 'حفظ آراء العملاء' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 7. Catalog -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(catalogForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <FileText class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">عناوين قائمة المنتجات</h2>
+                    <p class="text-xs text-white/80">العنوان والوصف الظاهرين في صفحة القائمة</p>
+                </div>
+            </div>
+            <div class="grid gap-5 p-6 sm:grid-cols-2">
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">عنوان قائمة المنتجات</label>
+                    <input v-model="catalogForm.storefront_title" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">وصف قائمة المنتجات</label>
+                    <input v-model="catalogForm.storefront_subtitle" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="catalogForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ catalogForm.processing ? 'جاري الحفظ...' : 'حفظ عناوين القائمة' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <!-- 8. Footer -->
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(footerForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <FileText class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">نصوص الفوتر</h2>
+                    <p class="text-xs text-white/80">نبذة المتجر وعناوين الأقسام وحقوق النشر — الفروع تُدار من صفحة الفروع</p>
+                </div>
+            </div>
+            <div class="grid gap-5 p-6 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="mb-2 block text-xs font-bold text-brand-green">فقرة "عن المتجر"</label>
+                    <textarea v-model="footerForm.footer_about_text" rows="3" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">الوصف أسفل اسم المتجر</label>
+                    <input v-model="footerForm.footer_brand_subtitle" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">عنوان قسم الفروع</label>
+                    <input v-model="footerForm.footer_branches_title" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">عنوان قسم التواصل</label>
+                    <input v-model="footerForm.footer_contact_title" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+                <div>
+                    <label class="mb-2 block text-xs font-bold text-brand-green">نص حقوق النشر</label>
+                    <input v-model="footerForm.copyright_text" type="text" class="w-full rounded-2xl border border-border bg-brand-cream/30 px-4 py-3 text-sm font-semibold focus:border-brand-orange focus:outline-none" />
+                </div>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button type="submit" :disabled="footerForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
+                        <CheckCircle2 class="size-4" />
+                        {{ footerForm.processing ? 'جاري الحفظ...' : 'حفظ نصوص الفوتر' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+    </div>
+</template>

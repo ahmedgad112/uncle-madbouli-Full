@@ -1,0 +1,493 @@
+<script setup lang="ts">
+import {
+    ArrowRight,
+    CheckCircle2,
+    Loader2,
+    Mail,
+    MapPin,
+    MessageSquare,
+    Phone,
+    Store,
+    Tag,
+    Truck,
+    User,
+    X,
+} from '@lucide/vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useStorefrontService } from '@/lib/storefrontService';
+
+type CartItem = {
+    type?: 'product' | 'offer';
+    line_key?: string;
+    product_id: number | null;
+    offer_id?: number | null;
+    name: string;
+    unit_type: string;
+    unit_price: number;
+    quantity: number;
+    total_price: number;
+    size_label?: string | null;
+    addon_names?: string[];
+    notes?: string;
+};
+
+type Cart = {
+    count: number;
+    subtotal: number;
+    items: CartItem[];
+};
+
+type Discount = {
+    code: string;
+    discount_percentage: number;
+    discount_amount: number;
+    total: number;
+};
+
+type CustomerData = {
+    name: string;
+    phone: string;
+    address: string | null;
+    email: string | null;
+    governorate: string | null;
+};
+
+type Branch = {
+    id: number;
+    name: string;
+    phone: string | null;
+    address: string | null;
+};
+
+type FulfillmentType = 'delivery' | 'pickup';
+
+type CheckoutPreferences = {
+    fulfillment_type: FulfillmentType;
+    branch_id: number | null;
+};
+
+const props = defineProps<{
+    cart: Cart;
+    discount: Discount | null;
+    customer: CustomerData;
+    delivery_fee: number;
+    branches: Branch[];
+    checkout_preferences: CheckoutPreferences;
+}>();
+
+const form = useForm({
+    fulfillment_type: props.checkout_preferences.fulfillment_type,
+    branch_id: props.checkout_preferences.branch_id,
+    order_notes: '',
+});
+
+const discountForm = useForm({
+    code: '',
+});
+
+const { isServiceClosed, closedMessage } = useStorefrontService();
+
+const unitLabels: Record<string, string> = {
+    kg: 'كجم',
+    piece: 'قطعة',
+    box: 'علبة',
+    offer: 'عرض',
+};
+
+const isPickup = computed(() => form.fulfillment_type === 'pickup');
+
+const effectiveDeliveryFee = computed(() => (isPickup.value ? 0 : props.delivery_fee));
+
+const selectedBranch = computed(() =>
+    props.branches.find((branch) => branch.id === form.branch_id) ?? null,
+);
+
+const payableTotal = computed(() => {
+    if (!isPickup.value && props.discount) {
+        return props.discount.total - props.delivery_fee + effectiveDeliveryFee.value;
+    }
+
+    return props.cart.subtotal + effectiveDeliveryFee.value;
+});
+
+const canSubmit = computed(() => {
+    if (isPickup.value) {
+        return form.branch_id !== null;
+    }
+
+    return Boolean(props.customer.address && props.customer.governorate);
+});
+
+function setFulfillmentType(type: FulfillmentType): void {
+    form.fulfillment_type = type;
+
+    if (type === 'delivery') {
+        form.branch_id = null;
+    }
+}
+
+function submit(): void {
+    if (isServiceClosed.value) {
+        return;
+    }
+
+    form.post('/checkout', { preserveScroll: true });
+}
+
+function applyDiscount(): void {
+    discountForm
+        .transform((data) => ({
+            ...data,
+            fulfillment_type: form.fulfillment_type,
+            branch_id: form.branch_id,
+        }))
+        .post('/checkout/discount', {
+            preserveScroll: true,
+            onSuccess: () => {
+                discountForm.reset('code');
+            },
+        });
+}
+
+function removeDiscount(): void {
+    discountForm
+        .transform(() => ({
+            fulfillment_type: form.fulfillment_type,
+            branch_id: form.branch_id,
+        }))
+        .delete('/checkout/discount', { preserveScroll: true });
+}
+</script>
+
+<template>
+    <Head title="إتمام الطلب" />
+
+    <section class="page-banner">
+        <div class="container">
+            <h1 class="page-banner__title">إتمام الطلب</h1>
+            <p class="page-banner__subtitle">راجع بياناتك وأكّد طلبك</p>
+        </div>
+    </section>
+
+    <section class="section pb-28 sm:pb-0">
+        <div class="container">
+            <div
+                v-if="isServiceClosed"
+                class="alert-success is-visible mb-6 !border !border-red-200 !bg-red-50 !text-red-800"
+                role="alert"
+            >
+                {{ closedMessage }}
+            </div>
+
+            <div class="checkout-layout">
+                <div class="flex min-w-0 flex-col gap-5 sm:gap-6">
+                    <div class="panel">
+                        <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
+                            <h2 class="section-title" style="font-size: 1.35rem; margin: 0">
+                                ملخص الطلب ({{ cart.count }})
+                            </h2>
+                            <Link href="/cart" class="text-sm font-semibold underline" style="color: var(--color-secondary)">
+                                تعديل
+                            </Link>
+                        </div>
+                        <div
+                            v-for="item in cart.items"
+                            :key="item.line_key || (item.type === 'offer' ? `offer-${item.offer_id}` : `product-${item.product_id}`)"
+                            class="flex justify-between gap-2 border-b border-border py-3 last:border-0"
+                        >
+                            <div class="min-w-0">
+                                <p class="font-semibold">
+                                    <span v-if="item.type === 'offer'" class="ms-1" style="color: var(--color-accent)">عرض · </span>
+                                    {{ item.name }}
+                                </p>
+                                <p
+                                    v-if="item.size_label || item.addon_names?.length || item.notes"
+                                    class="cart-item__meta"
+                                >
+                                    <span v-if="item.size_label">{{ item.size_label }}</span>
+                                    <span v-if="item.addon_names?.length">
+                                        <span v-if="item.size_label"> · </span>
+                                        {{ item.addon_names.join(' + ') }}
+                                    </span>
+                                    <span v-if="item.notes">
+                                        <span v-if="item.size_label || item.addon_names?.length"> · </span>
+                                        ملاحظة: {{ item.notes }}
+                                    </span>
+                                </p>
+                                <p class="cart-item__meta">
+                                    {{ item.quantity }} {{ unitLabels[item.unit_type] ?? item.unit_type }}
+                                    × {{ item.unit_price.toLocaleString('ar-EG') }} ج.م
+                                </p>
+                            </div>
+                            <p class="shrink-0 font-bold tabular-nums">{{ item.total_price.toLocaleString('ar-EG') }} ج.م</p>
+                        </div>
+                    </div>
+
+                    <div v-if="!isPickup" class="panel">
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <Tag class="size-4" />
+                            كود الخصم
+                        </h2>
+                        <div v-if="discount" class="payment-option" style="margin-block: 0 16px">
+                            <div>
+                                <p class="font-semibold">
+                                    تم تطبيق الكود
+                                    <span dir="ltr" class="font-bold">{{ discount.code }}</span>
+                                    ({{ discount.discount_percentage }}%)
+                                </p>
+                                <p class="mt-1 text-sm">
+                                    توفير {{ discount.discount_amount.toLocaleString('ar-EG') }} ج.م
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn--outline btn--sm" @click="removeDiscount">
+                                <X class="size-4" />
+                            </button>
+                        </div>
+                        <form v-else class="flex flex-wrap gap-2" @submit.prevent="applyDiscount">
+                            <input
+                                v-model="discountForm.code"
+                                type="text"
+                                dir="ltr"
+                                placeholder="كود الخصم"
+                                class="search-input min-w-0 flex-1 uppercase"
+                            />
+                            <button
+                                type="submit"
+                                :disabled="discountForm.processing || !discountForm.code"
+                                class="btn btn--primary"
+                            >
+                                تطبيق
+                            </button>
+                        </form>
+                        <p v-if="discountForm.errors.code" class="field__error mt-2 !block">{{ discountForm.errors.code }}</p>
+                    </div>
+
+                    <div class="panel">
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <Truck class="size-4" />
+                            طريقة الاستلام
+                        </h2>
+                        <div class="form-grid form-grid--2 mb-4">
+                            <button
+                                type="button"
+                                class="btn"
+                                :class="form.fulfillment_type === 'delivery' ? 'btn--primary' : 'btn--outline'"
+                                @click="setFulfillmentType('delivery')"
+                            >
+                                <Truck class="size-5" />
+                                توصيل
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                :class="form.fulfillment_type === 'pickup' ? 'btn--primary' : 'btn--outline'"
+                                @click="setFulfillmentType('pickup')"
+                            >
+                                <Store class="size-5" />
+                                استلام فرع
+                            </button>
+                        </div>
+
+                        <div v-if="isPickup" class="form-grid">
+                            <div class="field" :class="{ 'has-error': form.errors.branch_id }">
+                                <label for="branch_id">
+                                    <Store class="inline size-4" />
+                                    اختر الفرع
+                                </label>
+                                <select id="branch_id" v-model="form.branch_id">
+                                    <option :value="null" disabled>— اختر فرعاً —</option>
+                                    <option v-for="branch in branches" :key="branch.id" :value="branch.id">
+                                        {{ branch.name }}
+                                    </option>
+                                </select>
+                                <span v-if="form.errors.branch_id" class="field__error">{{ form.errors.branch_id }}</span>
+                            </div>
+
+                            <div
+                                v-if="selectedBranch"
+                                class="contact-item"
+                            >
+                                <span class="contact-item__icon"><MapPin class="size-4" /></span>
+                                <div>
+                                    <p class="font-bold">{{ selectedBranch.name }}</p>
+                                    <p v-if="selectedBranch.address" class="mt-1 text-sm opacity-80">{{ selectedBranch.address }}</p>
+                                    <p v-if="selectedBranch.phone" class="mt-1 text-sm opacity-80" dir="ltr">{{ selectedBranch.phone }}</p>
+                                </div>
+                            </div>
+
+                            <p v-if="branches.length === 0" class="field__error !block text-sm">
+                                لا توجد فروع متاحة للاستلام حالياً.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div v-if="!isPickup" class="panel">
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <MapPin class="size-4" />
+                            بيانات التوصيل
+                        </h2>
+                        <div class="contact-cards">
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><User class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">الاسم</p>
+                                    <p class="font-bold">{{ customer.name }}</p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><Phone class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">الهاتف</p>
+                                    <p class="font-bold" dir="ltr">{{ customer.phone }}</p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><MapPin class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">المحافظة</p>
+                                    <p v-if="customer.governorate" class="font-bold">{{ customer.governorate }}</p>
+                                    <p v-else class="text-sm text-red-600">
+                                        لم تُختر محافظة بعد —
+                                        <Link href="/customer/profile" class="underline">حدّث حسابك</Link>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><MapPin class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">العنوان</p>
+                                    <p v-if="customer.address" class="font-bold">{{ customer.address }}</p>
+                                    <p v-else class="text-sm text-red-600">
+                                        لم تُضف عنواناً بعد —
+                                        <Link href="/customer/profile" class="underline">حدّث حسابك</Link>
+                                    </p>
+                                </div>
+                            </div>
+                            <div v-if="customer.email" class="contact-item">
+                                <span class="contact-item__icon"><Mail class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">البريد</p>
+                                    <p class="truncate font-bold" dir="ltr">{{ customer.email }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="panel">
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <User class="size-4" />
+                            بيانات التواصل
+                        </h2>
+                        <div class="contact-cards">
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><User class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">الاسم</p>
+                                    <p class="font-bold">{{ customer.name }}</p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <span class="contact-item__icon"><Phone class="size-4" /></span>
+                                <div>
+                                    <p class="text-xs font-semibold opacity-70">الهاتف</p>
+                                    <p class="font-bold" dir="ltr">{{ customer.phone }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form class="panel" @submit.prevent="submit">
+                        <div class="summary-rows mb-5 sm:hidden">
+                            <div class="summary-row">
+                                <span>مجموع المنتجات</span>
+                                <span class="tabular-nums">{{ cart.subtotal.toLocaleString('ar-EG') }} ج.م</span>
+                            </div>
+                            <div v-if="discount && !isPickup" class="summary-row">
+                                <span>الخصم ({{ discount.discount_percentage }}%)</span>
+                                <span class="tabular-nums">- {{ discount.discount_amount.toLocaleString('ar-EG') }} ج.م</span>
+                            </div>
+                            <div v-if="!isPickup" class="summary-row">
+                                <span>رسوم التوصيل</span>
+                                <span class="tabular-nums">{{ delivery_fee.toLocaleString('ar-EG') }} ج.م</span>
+                            </div>
+                            <div class="summary-row summary-row--total">
+                                <span>الإجمالي</span>
+                                <span class="tabular-nums">{{ payableTotal.toLocaleString('ar-EG') }} ج.م</span>
+                            </div>
+                        </div>
+
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <MessageSquare class="size-4" />
+                            تفاصيل إضافية
+                        </h2>
+                        <div class="field" :class="{ 'has-error': form.errors.order_notes }">
+                            <label for="order_notes">ملاحظات (اختياري)</label>
+                            <input
+                                id="order_notes"
+                                v-model="form.order_notes"
+                                name="order_notes"
+                                type="text"
+                                :placeholder="isPickup ? 'مثال: سأستلم بعد الساعة 5' : 'مثال: اتصل قبل التوصيل'"
+                            />
+                            <span v-if="form.errors.order_notes" class="field__error">{{ form.errors.order_notes }}</span>
+                        </div>
+                    </form>
+                </div>
+
+                <aside class="panel max-sm:hidden" style="position: sticky; top: 96px">
+                    <h2 class="section-title" style="font-size: 1.25rem; margin: 0 0 16px">الإجمالي</h2>
+                    <div class="summary-rows">
+                        <div class="summary-row">
+                            <span>مجموع المنتجات</span>
+                            <span class="tabular-nums">{{ cart.subtotal.toLocaleString('ar-EG') }} ج.م</span>
+                        </div>
+                        <div v-if="discount && !isPickup" class="summary-row">
+                            <span>الخصم ({{ discount.discount_percentage }}%)</span>
+                            <span class="tabular-nums">- {{ discount.discount_amount.toLocaleString('ar-EG') }} ج.م</span>
+                        </div>
+                        <div v-if="!isPickup" class="summary-row">
+                            <span>رسوم التوصيل{{ customer.governorate ? ` (${customer.governorate})` : '' }}</span>
+                            <span class="tabular-nums">{{ delivery_fee.toLocaleString('ar-EG') }} ج.م</span>
+                        </div>
+                        <div class="summary-row summary-row--total">
+                            <span>الإجمالي</span>
+                            <span class="tabular-nums">{{ payableTotal.toLocaleString('ar-EG') }} ج.م</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        :disabled="form.processing || !canSubmit || isServiceClosed"
+                        class="btn btn--primary btn--lg btn--full mt-4"
+                        @click="submit"
+                    >
+                        <Loader2 v-if="form.processing" class="size-5 animate-spin" />
+                        <CheckCircle2 v-else class="size-5" />
+                        {{ form.processing ? 'جاري إرسال الطلب...' : 'تأكيد الطلب' }}
+                    </button>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <div
+        class="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-white/95 px-3 py-2.5 shadow-2xl backdrop-blur-md sm:hidden"
+    >
+        <button
+            type="button"
+            :disabled="form.processing || !canSubmit || isServiceClosed"
+            class="btn btn--primary btn--full"
+            @click="submit"
+        >
+            <Loader2 v-if="form.processing" class="size-4 animate-spin" />
+            <CheckCircle2 v-else class="size-4" />
+            {{ form.processing ? 'جاري الإرسال...' : `تأكيد الطلب · ${payableTotal.toLocaleString('ar-EG')} ج.م` }}
+        </button>
+    </div>
+
+    <Link href="/cart" class="btn btn--ghost container mt-4 mb-8 block w-fit">
+        <ArrowRight class="size-4" />
+        العودة للسلة
+    </Link>
+</template>
