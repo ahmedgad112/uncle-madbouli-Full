@@ -77,6 +77,10 @@ class Customer extends Authenticatable implements CipherSweetEncrypted
         } catch (InvalidCiphertextException|SodiumException) {
             // Plaintext legacy rows and ciphertext from another key must not crash page loads.
         }
+
+        // CipherSweet requires this flag cleared after decrypt — otherwise later saves throw
+        // RowNotDecrypted (encrypt would double-encrypt ciphertext still held in memory).
+        $this->cipherSweetRowIsEncrypted = false;
     }
 
     public static function findByPrimaryPhone(string $phone): ?self

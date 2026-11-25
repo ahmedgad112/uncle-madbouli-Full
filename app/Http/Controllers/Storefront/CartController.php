@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Storefront;
 use App\Http\Controllers\Controller;
 use App\Models\Offer;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,7 @@ class CartController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('is_available', true)],
@@ -41,15 +42,10 @@ class CartController extends Controller
             $validated['notes'] ?? '',
         );
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => 'تمت إضافة المنتج إلى السلة.',
-        ]);
-
-        return back();
+        return $this->cartMutationResponse($request, 'تمت إضافة المنتج إلى السلة.', withCheckoutAction: true);
     }
 
-    public function storeOffer(Request $request): RedirectResponse
+    public function storeOffer(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'offer_id' => [
@@ -65,15 +61,10 @@ class CartController extends Controller
             (int) ($validated['quantity'] ?? 1),
         );
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => 'تمت إضافة العرض إلى السلة.',
-        ]);
-
-        return back();
+        return $this->cartMutationResponse($request, 'تمت إضافة العرض إلى السلة.', withCheckoutAction: true);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'line_key' => ['nullable', 'string', 'max:255'],
@@ -85,6 +76,12 @@ class CartController extends Controller
             ?? (isset($validated['product_id']) ? (string) $validated['product_id'] : null);
 
         if ($lineKey === null || $lineKey === '') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'تعذر تحديد عنصر السلة.',
+                ], 422);
+            }
+
             return back()->withErrors([
                 'line_key' => 'تعذر تحديد عنصر السلة.',
             ]);
@@ -92,15 +89,10 @@ class CartController extends Controller
 
         $this->cart->update($lineKey, (float) $validated['quantity']);
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => 'تم تحديث السلة.',
-        ]);
-
-        return back();
+        return $this->cartMutationResponse($request, 'تم تحديث السلة.');
     }
 
-    public function updateOffer(Request $request): RedirectResponse
+    public function updateOffer(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'offer_id' => ['required', 'integer'],
@@ -112,33 +104,39 @@ class CartController extends Controller
             (int) $validated['quantity'],
         );
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => 'تم تحديث السلة.',
-        ]);
-
-        return back();
+        return $this->cartMutationResponse($request, 'تم تحديث السلة.');
     }
 
-    public function destroy(string $lineKey): RedirectResponse
+    public function destroy(Request $request, string $lineKey): RedirectResponse|JsonResponse
     {
         $this->cart->remove($lineKey);
 
-        Inertia::flash('toast', [
-            'type' => 'success',
-            'message' => 'تم حذف المنتج من السلة.',
-        ]);
-
-        return back();
+        return $this->cartMutationResponse($request, 'تم حذف المنتج من السلة.');
     }
 
-    public function destroyOffer(Offer $offer): RedirectResponse
+    public function destroyOffer(Request $request, Offer $offer): RedirectResponse|JsonResponse
     {
         $this->cart->removeOffer($offer->id);
 
+        return $this->cartMutationResponse($request, 'تم حذف العرض من السلة.');
+    }
+
+    private function cartMutationResponse(
+        Request $request,
+        string $message,
+        bool $withCheckoutAction = false,
+    ): RedirectResponse|JsonResponse {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'cart' => $this->cart->summary(),
+                'message' => $message,
+            ]);
+        }
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'تم حذف العرض من السلة.',
+            'message' => $message,
+            'withCheckoutAction' => $withCheckoutAction,
         ]);
 
         return back();

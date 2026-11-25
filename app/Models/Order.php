@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $created_by_id
  * @property int|null $branch_id
  * @property FulfillmentType $fulfillment_type
+ * @property string|null $payment_method
+ * @property string|null $payment_method_label
+ * @property string|null $payment_account
  * @property OrderStatus $status
  * @property string $subtotal
  * @property string $delivery_fee
@@ -37,6 +40,9 @@ class Order extends Model
         'created_by_id',
         'branch_id',
         'fulfillment_type',
+        'payment_method',
+        'payment_method_label',
+        'payment_account',
         'status',
         'subtotal',
         'discount_code_id',

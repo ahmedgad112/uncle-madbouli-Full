@@ -1,16 +1,28 @@
 <script lang="ts" setup>
 import type { ToasterProps } from "vue-sonner"
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "@lucide/vue"
+import { onMounted, ref } from "vue"
 import { Toaster as Sonner } from "vue-sonner"
 import { cn } from "@/lib/utils"
 
 import 'vue-sonner/style.css';
 
-const props = defineProps<ToasterProps>()
+const props = withDefaults(defineProps<ToasterProps>(), {
+    dir: 'rtl',
+})
+
+// Sonner reads document direction / browser APIs — render only on the client
+// to avoid SSR hydration mismatches (dir ltr on server vs rtl on client).
+const mounted = ref(false)
+
+onMounted(() => {
+    mounted.value = true
+})
 </script>
 
 <template>
   <Sonner
+    v-if="mounted"
     :class="cn('toaster group', props.class)"
     :style="{
       '--normal-bg': 'var(--popover)',

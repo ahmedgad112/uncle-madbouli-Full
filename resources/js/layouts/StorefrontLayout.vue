@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { Form, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import CartToast from '@/components/storefront/CartToast.vue';
+import ProductQuickOrderModal from '@/components/storefront/ProductQuickOrderModal.vue';
 import StorefrontClosedBanner from '@/components/storefront/StorefrontClosedBanner.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { hydrateCart, useCartState } from '@/lib/cartStore';
+import { CART_ADDED_EVENT } from '@/lib/flashToast';
+import { closeQuickOrder, quickOrderOpen, quickOrderProduct } from '@/lib/quickOrder';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type ShopSettings = {
@@ -20,14 +25,67 @@ type ShopSettings = {
 };
 
 const page = usePage();
+const cartState = useCartState();
 const customer = computed(() => page.props.auth?.customer as { name: string } | null);
-const cartCount = computed(() => (page.props.cart as { count: number })?.count ?? 0);
+const cartCount = computed(() => cartState.count);
 const currentUrl = computed(() => page.url);
 const shopSettings = computed(() => (page.props.shopSettings ?? {}) as ShopSettings);
 const { isServiceClosed } = useStorefrontService();
 
+const hasCheckoutCta = computed(() => {
+    const path = (currentUrl.value ?? '/').split('?')[0] ?? '/';
+    const onCartOrCheckout =
+        path === '/cart'
+        || path.startsWith('/cart/')
+        || path === '/checkout'
+        || path.startsWith('/checkout/');
+
+    if (onCartOrCheckout) {
+        return false;
+    }
+
+    return cartState.count > 0 || cartState.subtotal > 0 || cartState.items.length > 0;
+});
+
 const drawer = ref<HTMLDialogElement | null>(null);
 const drawerOpen = ref(false);
+const checkoutCtaPulse = ref(false);
+
+let checkoutCtaPulseTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(
+    () => page.props.cart,
+    (cart) => {
+        hydrateCart(cart as { count?: number; subtotal?: number; items?: unknown[] } | undefined);
+    },
+    { immediate: true, deep: true },
+);
+
+function onCartAdded(): void {
+    checkoutCtaPulse.value = false;
+    nextTick(() => {
+        checkoutCtaPulse.value = true;
+    });
+
+    if (checkoutCtaPulseTimer) {
+        clearTimeout(checkoutCtaPulseTimer);
+    }
+
+    checkoutCtaPulseTimer = setTimeout(() => {
+        checkoutCtaPulse.value = false;
+    }, 750);
+}
+
+onMounted(() => {
+    window.addEventListener(CART_ADDED_EVENT, onCartAdded);
+});
+
+onUnmounted(() => {
+    window.removeEventListener(CART_ADDED_EVENT, onCartAdded);
+    if (checkoutCtaPulseTimer) {
+        clearTimeout(checkoutCtaPulseTimer);
+    }
+});
 
 const navItems = computed(() => [
     { key: 'home', href: '/', label: 'الرئيسية', match: (url: string) => url === '/' },
@@ -81,7 +139,7 @@ function openCategoriesPicker(): void {
 </script>
 
 <template>
-    <div class="storefront-theme app-root">
+    <div class="storefront-theme app-root" :class="{ 'has-checkout-cta': hasCheckoutCta }">
         <StorefrontClosedBanner />
 
         <header class="site-header">
@@ -116,7 +174,13 @@ function openCategoriesPicker(): void {
                     >
                         <i class="fa-regular fa-user"></i>
                     </Link>
-                    <Link href="/cart" prefetch class="cart-trigger" aria-label="سلة الطلبات">
+                    <Link
+                        href="/cart"
+                        prefetch
+                        class="cart-trigger"
+                        data-cart-target
+                        aria-label="سلة الطلبات"
+                    >
                         <i class="fa-solid fa-bag-shopping"></i>
                         <span class="cart-badge tabular-nums">{{ cartCount }}</span>
                     </Link>
@@ -315,6 +379,14 @@ function openCategoriesPicker(): void {
             </div>
         </footer>
 
+        <ProductQuickOrderModal
+            v-if="quickOrderProduct"
+            :key="quickOrderProduct.id"
+            :product="quickOrderProduct"
+            :open="quickOrderOpen"
+            @close="closeQuickOrder"
+        />
+        <CartToast :pulse="checkoutCtaPulse" />
         <Toaster />
     </div>
 </template>

@@ -218,7 +218,8 @@ test('customer can add weighted offer to cart and checkout at offer price', func
                 fn ($product) => (float) $product['quantity'] === 1.5,
             )));
 
-    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery'])
+    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery'])
         ->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [

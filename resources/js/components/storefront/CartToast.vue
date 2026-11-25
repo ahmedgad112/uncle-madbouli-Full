@@ -1,55 +1,69 @@
 <script setup lang="ts">
-import { CheckCircle2, ShoppingBag, X } from '@lucide/vue';
+import { ArrowLeft, ShoppingBag } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useCartState } from '@/lib/cartStore';
 
 defineProps<{
-    toast: {
-        show: boolean;
-        message: string;
-        itemName?: string;
-    };
+    pulse?: boolean;
 }>();
 
-const emit = defineEmits<{
-    (e: 'close'): void;
-}>();
+const page = usePage();
+const cart = useCartState();
+
+const currentPath = computed(() => {
+    const url = page.url ?? '/';
+
+    return url.split('?')[0] ?? '/';
+});
+
+const itemsCount = computed(() =>
+    Array.isArray(cart.items) && cart.items.length > 0 ? cart.items.length : cart.count,
+);
+
+const showCheckoutCta = computed(() => {
+    const onCartOrCheckout =
+        currentPath.value === '/cart'
+        || currentPath.value.startsWith('/cart/')
+        || currentPath.value === '/checkout'
+        || currentPath.value.startsWith('/checkout/');
+
+    if (onCartOrCheckout) {
+        return false;
+    }
+
+    return itemsCount.value > 0 || cart.count > 0 || cart.subtotal > 0;
+});
+
+function formatPrice(value: number): string {
+    return value.toLocaleString('ar-EG');
+}
 </script>
 
 <template>
-    <teleport to="body">
-        <transition
-            enter-active-class="transition duration-300 ease-out"
-            enter-from-class="opacity-0 translate-y-8 scale-90"
-            enter-to-class="opacity-100 translate-y-0 scale-100"
-            leave-active-class="transition duration-200 ease-in"
-            leave-from-class="opacity-100 translate-y-0 scale-100"
-            leave-to-class="opacity-0 translate-y-8 scale-90"
-        >
-            <div
-                v-if="toast.show"
-                class="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-3 right-3 z-[55] flex max-w-sm items-center gap-2.5 rounded-xl border border-amber-400/40 bg-gradient-to-r from-brand-green to-[#173319] p-3 text-white shadow-2xl backdrop-blur-xl sm:bottom-6 sm:left-6 sm:right-auto sm:gap-3 sm:rounded-2xl sm:p-4"
-            >
-                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-orange text-white shadow-md animate-bounce">
-                    <ShoppingBag class="size-5" />
-                </div>
-
-                <div class="flex-1 text-right">
-                    <p class="flex items-center gap-1.5 text-xs font-black text-amber-300">
-                        <CheckCircle2 class="size-3.5 text-emerald-400" />
-                        تمت الإضافة بنجاح ✨
-                    </p>
-                    <p class="mt-0.5 text-sm font-bold text-white line-clamp-1">
-                        {{ toast.itemName || toast.message }}
-                    </p>
-                </div>
-
-                <button
-                    type="button"
-                    class="rounded-lg p-1 text-white/60 hover:bg-white/10 hover:text-white transition"
-                    @click="emit('close')"
-                >
-                    <X class="size-4" />
-                </button>
+    <div
+        v-if="showCheckoutCta"
+        class="cart-checkout-cta"
+        :class="{ 'is-pulse': pulse }"
+        role="status"
+    >
+        <div class="cart-checkout-cta__meta">
+            <span class="cart-checkout-cta__icon" aria-hidden="true">
+                <ShoppingBag class="size-4" />
+            </span>
+            <div class="min-w-0 text-right">
+                <p class="cart-checkout-cta__count">
+                    {{ itemsCount }} في السلة
+                </p>
+                <p class="cart-checkout-cta__total tabular-nums">
+                    {{ formatPrice(cart.subtotal) }} ج.م
+                </p>
             </div>
-        </transition>
-    </teleport>
+        </div>
+
+        <Link href="/checkout" class="cart-checkout-cta__btn">
+            توجه لإكمال الطلب
+            <ArrowLeft class="size-4 shrink-0" />
+        </Link>
+    </div>
 </template>

@@ -10,8 +10,9 @@ import {
     Sparkles,
     X,
 } from '@lucide/vue';
-import { router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { addProductToCart } from '@/lib/cartRequests';
+import { triggerFlyToCart } from '@/lib/flyToCart';
 import {
     clampProductQuantity,
     defaultProductQuantity,
@@ -111,7 +112,7 @@ function normalizeQuantity(): void {
     );
 }
 
-function addToCart(): void {
+function addToCart(event?: MouseEvent): void {
     if (!props.product) {
         return;
     }
@@ -121,20 +122,19 @@ function addToCart(): void {
     const unit = unitLabel.value;
 
     requireOrderingAvailable(() => {
-        router.post(
-            '/cart',
-            {
-                product_id: currentProd.id,
-                quantity: qty,
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    emit('added', { name: currentProd.name, qty, unit });
-                    emit('close');
-                },
-            },
+        triggerFlyToCart(
+            (event?.currentTarget as HTMLElement | null) ?? null,
+            currentProd.image,
         );
+        emit('close');
+
+        void addProductToCart({
+            product_id: currentProd.id,
+            quantity: qty,
+            itemName: currentProd.name,
+        }).then(() => {
+            emit('added', { name: currentProd.name, qty, unit });
+        });
     });
 }
 </script>
@@ -262,7 +262,7 @@ function addToCart(): void {
                                         type="button"
                                         class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-orange to-amber-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-brand-orange/30 transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:gap-2 sm:rounded-2xl sm:px-6 sm:py-3.5 sm:text-sm"
                                         :disabled="isServiceClosed"
-                                        @click="addToCart"
+                                        @click="addToCart($event)"
                                     >
                                         <ShoppingCart class="size-3.5 sm:size-4" />
                                         {{ isServiceClosed ? 'الموقع مغلق' : 'أضف للسلة' }}

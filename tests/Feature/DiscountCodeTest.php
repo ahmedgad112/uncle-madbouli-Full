@@ -84,7 +84,8 @@ test('checkout creates order with discount applied', function () {
 
     $this->post(route('checkout.discount.apply'), ['code' => 'SAVE15']);
 
-    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery'])->assertRedirect(route('customer.orders.index'));
+    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery'])->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [
         'customer_id' => $customer->id,
@@ -118,6 +119,7 @@ test('discount code cannot be applied for pickup checkout', function () {
     $this->post(route('checkout.discount.apply'), [
         'code' => 'HALF20',
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
     ])->assertSessionHasErrors('code');
 });
 

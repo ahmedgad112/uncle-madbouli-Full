@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import ProductQuickOrderModal from '@/components/storefront/ProductQuickOrderModal.vue';
 import { productCardDescription } from '@/lib/productCardCopy';
 import { type ProductUnitType } from '@/lib/productQuantity';
+import { openQuickOrder } from '@/lib/quickOrder';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type ProductSize = {
@@ -33,7 +32,6 @@ const props = defineProps<{
 }>();
 
 const { isServiceClosed, requireOrderingAvailable } = useStorefrontService();
-const isQuickOrderOpen = ref(false);
 
 const description = productCardDescription(props.product.description);
 
@@ -53,9 +51,19 @@ function onImageError(event: Event): void {
     }
 }
 
-function openQuickOrder(): void {
+function onAddClick(): void {
     requireOrderingAvailable(() => {
-        isQuickOrderOpen.value = true;
+        openQuickOrder({
+            id: props.product.id,
+            name: props.product.name,
+            description: props.product.description,
+            price: props.product.price ?? '0',
+            unit_type: props.product.unit_type,
+            image: props.product.image,
+            stock_quantity: props.product.stock_quantity,
+            sizes: props.product.sizes,
+            allows_addons: props.product.allows_addons,
+        });
     });
 }
 </script>
@@ -94,7 +102,7 @@ function openQuickOrder(): void {
                         type="button"
                         class="btn btn--primary btn--sm btn--full"
                         :disabled="isServiceClosed"
-                        @click="openQuickOrder"
+                        @click.stop.prevent="onAddClick"
                     >
                         <i class="fa-solid fa-plus" aria-hidden="true" />
                         <span>{{ isServiceClosed ? 'الموقع مغلق' : 'أضف للسلة' }}</span>
@@ -102,21 +110,5 @@ function openQuickOrder(): void {
                 </div>
             </div>
         </div>
-
-        <ProductQuickOrderModal
-            :product="{
-                id: product.id,
-                name: product.name,
-                description: product.description,
-                price: product.price ?? '0',
-                unit_type: product.unit_type,
-                image: product.image,
-                stock_quantity: product.stock_quantity,
-                sizes: product.sizes,
-                allows_addons: product.allows_addons,
-            }"
-            :open="isQuickOrderOpen"
-            @close="isQuickOrderOpen = false"
-        />
     </article>
 </template>

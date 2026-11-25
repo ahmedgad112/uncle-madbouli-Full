@@ -11,6 +11,7 @@ import {
     Tag,
     Truck,
     User,
+    Wallet,
     X,
 } from '@lucide/vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -67,6 +68,13 @@ type CheckoutPreferences = {
     branch_id: number | null;
 };
 
+type PaymentMethodOption = {
+    key: string;
+    label: string;
+    account_number: string | null;
+    is_enabled: boolean;
+};
+
 const props = defineProps<{
     cart: Cart;
     discount: Discount | null;
@@ -74,11 +82,13 @@ const props = defineProps<{
     delivery_fee: number;
     branches: Branch[];
     checkout_preferences: CheckoutPreferences;
+    payment_methods: PaymentMethodOption[];
 }>();
 
 const form = useForm({
     fulfillment_type: props.checkout_preferences.fulfillment_type,
     branch_id: props.checkout_preferences.branch_id,
+    payment_method: props.payment_methods[0]?.key ?? '',
     order_notes: '',
 });
 
@@ -96,6 +106,10 @@ const unitLabels: Record<string, string> = {
 };
 
 const isPickup = computed(() => form.fulfillment_type === 'pickup');
+
+const selectedPaymentMethod = computed(() =>
+    props.payment_methods.find((method) => method.key === form.payment_method) ?? null,
+);
 
 const effectiveDeliveryFee = computed(() => (isPickup.value ? 0 : props.delivery_fee));
 
@@ -395,6 +409,55 @@ function removeDiscount(): void {
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="panel">
+                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                            <Wallet class="size-4" />
+                            طريقة الدفع
+                        </h2>
+
+                        <div v-if="payment_methods.length === 0" class="field__error !block text-sm">
+                            لا توجد طرق دفع مفعّلة حالياً. تواصل مع المتجر.
+                        </div>
+
+                        <div v-else class="form-grid">
+                            <button
+                                v-for="method in payment_methods"
+                                :key="method.key"
+                                type="button"
+                                class="btn text-start"
+                                :class="form.payment_method === method.key ? 'btn--primary' : 'btn--outline'"
+                                @click="form.payment_method = method.key"
+                            >
+                                <span class="flex w-full flex-col items-start gap-1">
+                                    <span class="font-bold">{{ method.label }}</span>
+                                    <span
+                                        v-if="method.account_number"
+                                        class="text-xs opacity-80"
+                                        dir="ltr"
+                                    >
+                                        {{ method.account_number }}
+                                    </span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div
+                            v-if="selectedPaymentMethod?.account_number"
+                            class="contact-item mt-4"
+                        >
+                            <span class="contact-item__icon"><Wallet class="size-4" /></span>
+                            <div>
+                                <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
+                                <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
+                                <p class="mt-1 text-xs opacity-70">بعد التحويل اكتب رقم العملية في الملاحظات إن أمكن.</p>
+                            </div>
+                        </div>
+
+                        <span v-if="form.errors.payment_method" class="field__error mt-3 !block">
+                            {{ form.errors.payment_method }}
+                        </span>
                     </div>
 
                     <form class="panel" @submit.prevent="submit">

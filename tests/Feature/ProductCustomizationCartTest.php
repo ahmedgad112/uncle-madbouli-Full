@@ -120,6 +120,7 @@ test('customer can add sized product with addons and checkout at computed price'
     $this->actingAs($customer, 'customer')
         ->post(route('checkout.store'), [
             'fulfillment_type' => 'delivery',
+            'payment_method' => 'cash_on_delivery',
             'order_notes' => null,
         ])
         ->assertRedirect(route('customer.orders.index'));

@@ -311,7 +311,23 @@ test('authenticated customer can view cart and manage quantities', function () {
 });
 
 test('authenticated customer can checkout and create pending order', function () {
-    ShopSetting::current()->update(['delivery_fee' => 0]);
+    ShopSetting::current()->update([
+        'delivery_fee' => 0,
+        'payment_methods' => [
+            [
+                'key' => 'cash_on_delivery',
+                'label' => 'كاش عند التوصيل',
+                'account_number' => null,
+                'is_enabled' => true,
+            ],
+            [
+                'key' => 'instapay',
+                'label' => 'إنستا باي',
+                'account_number' => '01055556666',
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
 
     $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
     $customer = Customer::factory()->create([
@@ -332,15 +348,40 @@ test('authenticated customer can checkout and create pending order', function ()
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'delivery',
+        'payment_method' => 'instapay',
     ])->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [
         'status' => 'pending',
         'fulfillment_type' => 'delivery',
+        'payment_method' => 'instapay',
+        'payment_method_label' => 'إنستا باي',
+        'payment_account' => '01055556666',
         'total_amount' => 400,
         'delivery_fee' => 0,
         'customer_id' => $customer->id,
     ]);
+});
+
+test('checkout requires a payment method', function () {
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 100, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->post(route('checkout.store'), [
+        'fulfillment_type' => 'delivery',
+    ])->assertSessionHasErrors('payment_method');
 });
 
 test('authenticated customer can checkout with branch pickup', function () {
@@ -364,12 +405,14 @@ test('authenticated customer can checkout with branch pickup', function () {
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
         'branch_id' => $branch->id,
     ])->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [
         'status' => 'assigned',
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
         'branch_id' => $branch->id,
         'total_amount' => 150,
         'delivery_fee' => 0,
@@ -390,6 +433,7 @@ test('pickup checkout requires branch selection', function () {
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
     ])->assertSessionHasErrors('branch_id');
 
     $this->get(route('checkout.show'))
@@ -420,6 +464,7 @@ test('discount persists after failed pickup checkout validation', function () {
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
     ])->assertSessionHasErrors('branch_id');
 
     $this->get(route('checkout.show'))
@@ -451,16 +496,19 @@ test('pickup checkout ignores applied discount on order', function () {
     $this->post(route('checkout.discount.apply'), [
         'code' => 'BRANCH20',
         'fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery',
     ]);
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
         'branch_id' => $branch->id,
     ])->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [
         'customer_id' => $customer->id,
         'fulfillment_type' => 'pickup',
+        'payment_method' => 'cash_on_delivery',
         'branch_id' => $branch->id,
         'discount_code' => null,
         'discount_amount' => 0,
@@ -487,6 +535,7 @@ test('delivery checkout requires customer address', function () {
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery',
     ])->assertRedirect(route('customer.profile'));
 
     $this->assertDatabaseCount('orders', 0);

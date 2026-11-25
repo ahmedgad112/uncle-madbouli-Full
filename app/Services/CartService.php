@@ -39,7 +39,7 @@ class CartService
         $items = $this->items();
 
         return [
-            'count' => (int) collect($items)->sum('quantity'),
+            'count' => count($items),
             'subtotal' => round(collect($items)->sum('total_price'), 2),
             'items' => $items,
         ];

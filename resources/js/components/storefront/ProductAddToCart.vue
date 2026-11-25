@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Minus, Plus, ShoppingCart } from '@lucide/vue';
-import { router } from '@inertiajs/vue3';
 import { computed, ref, useSlots } from 'vue';
+import { addProductToCart } from '@/lib/cartRequests';
+import { triggerFlyToCart } from '@/lib/flyToCart';
 import {
     clampProductQuantity,
     defaultProductQuantity,
@@ -79,16 +80,14 @@ function normalizeQuantity(): void {
     );
 }
 
-function addToCart(): void {
+function addToCart(event: MouseEvent): void {
     requireOrderingAvailable(() => {
-        router.post(
-            '/cart',
-            {
-                product_id: props.product.id,
-                quantity: quantity.value,
-            },
-            { preserveScroll: true },
-        );
+        triggerFlyToCart(event.currentTarget as HTMLElement | null);
+
+        void addProductToCart({
+            product_id: props.product.id,
+            quantity: quantity.value,
+        });
     });
 }
 </script>
@@ -138,7 +137,7 @@ function addToCart(): void {
                 class="product-add__submit"
                 :class="buttonSizeClasses"
                 :disabled="isServiceClosed"
-                @click="addToCart"
+                @click="addToCart($event)"
             >
                 <ShoppingCart :class="size === 'sm' ? 'size-3.5 sm:size-4' : 'size-4'" />
                 <span>{{ isServiceClosed ? 'الموقع مغلق' : buttonLabel }}</span>

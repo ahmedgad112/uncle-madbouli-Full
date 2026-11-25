@@ -1,3 +1,4 @@
+import Api from './Api'
 import Storefront from './Storefront'
 import Auth from './Auth'
 import Customer from './Customer'
@@ -7,7 +8,8 @@ import CashierController from './CashierController'
 import OrderDispatchController from './OrderDispatchController'
 import Settings from './Settings'
 const Controllers = {
-    Storefront: Object.assign(Storefront, Storefront),
+    Api: Object.assign(Api, Api),
+Storefront: Object.assign(Storefront, Storefront),
 Auth: Object.assign(Auth, Auth),
 Customer: Object.assign(Customer, Customer),
 Admin: Object.assign(Admin, Admin),

@@ -140,7 +140,8 @@ test('stock is decremented when customer checks out', function () {
         'quantity' => 2,
     ]);
 
-    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery'])->assertRedirect(route('customer.orders.index'));
+    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery'])->assertRedirect(route('customer.orders.index'));
 
     expect($product->fresh()->stock_quantity)->toBe('18.00');
 });
@@ -168,7 +169,8 @@ test('low stock notification is sent after checkout reduces stock below threshol
         'quantity' => 3,
     ]);
 
-    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery'])->assertRedirect(route('customer.orders.index'));
+    $this->post(route('checkout.store'), ['fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery'])->assertRedirect(route('customer.orders.index'));
 
     Notification::assertSentTimes(LowStockNotification::class, 1);
     expect($product->fresh()->stock_quantity)->toBe('9.00');

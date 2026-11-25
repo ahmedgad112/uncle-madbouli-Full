@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PaymentMethod;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\Governorate;
@@ -181,6 +182,7 @@ test('checkout applies governorate delivery fee to order total', function () {
 
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'delivery',
+        'payment_method' => 'cash_on_delivery',
     ])->assertRedirect(route('customer.orders.index'));
 
     $this->assertDatabaseHas('orders', [
@@ -339,4 +341,40 @@ test('overnight working hours stay open after midnight', function () {
     expect($settings->withinWorkingHours(now(ShopSetting::BUSINESS_TIMEZONE)->setTime(23, 15)))->toBeTrue()
         ->and($settings->withinWorkingHours(now(ShopSetting::BUSINESS_TIMEZONE)->setTime(1, 15)))->toBeTrue()
         ->and($settings->withinWorkingHours(now(ShopSetting::BUSINESS_TIMEZONE)->setTime(10, 0)))->toBeFalse();
+});
+
+test('admin can update payment methods with account numbers', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->put(route('admin.delivery-fee.update'), [
+            'payment_methods' => [
+                [
+                    'key' => 'cash_on_delivery',
+                    'label' => 'كاش عند التوصيل',
+                    'account_number' => null,
+                    'is_enabled' => true,
+                ],
+                [
+                    'key' => 'instapay',
+                    'label' => 'إنستا باي',
+                    'account_number' => '01012345678',
+                    'is_enabled' => true,
+                ],
+                [
+                    'key' => 'vodafone_cash',
+                    'label' => 'فودافون كاش',
+                    'account_number' => '01198765432',
+                    'is_enabled' => false,
+                ],
+            ],
+        ])
+        ->assertRedirect(route('admin.delivery-fee.edit'));
+
+    $methods = ShopSetting::current()->resolvedPaymentMethods();
+
+    expect($methods)->toHaveCount(3)
+        ->and($methods[1]['account_number'])->toBe('01012345678')
+        ->and(ShopSetting::current()->enabledPaymentMethods())->toHaveCount(2)
+        ->and(PaymentMethod::Instapay->value)->toBe('instapay');
 });

@@ -234,9 +234,8 @@ function productForCard(product: Product) {
                 </div>
             </div>
 
-            <teleport to="body">
+            <teleport v-if="isCategoryPickerOpen" to="body">
                 <div
-                    v-if="isCategoryPickerOpen"
                     class="fixed inset-0 z-[60] flex items-end bg-black/50 sm:hidden"
                     @click.self="closeCategoryPicker"
                 >

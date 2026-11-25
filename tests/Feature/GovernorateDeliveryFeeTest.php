@@ -142,6 +142,7 @@ test('delivery checkout uses the customer governorate fee', function () {
     $this->actingAs($customer, 'customer')
         ->post(route('checkout.store'), [
             'fulfillment_type' => 'delivery',
+            'payment_method' => 'cash_on_delivery',
         ])
         ->assertRedirect(route('customer.orders.index'));
 
@@ -169,6 +170,7 @@ test('delivery checkout requires a governorate', function () {
     $this->actingAs($customer, 'customer')
         ->post(route('checkout.store'), [
             'fulfillment_type' => 'delivery',
+            'payment_method' => 'cash_on_delivery',
         ])
         ->assertRedirect(route('customer.profile'));
 });

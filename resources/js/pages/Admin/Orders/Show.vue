@@ -31,6 +31,9 @@ type Order = {
     status_label: string;
     fulfillment_type: string;
     fulfillment_type_label: string;
+    payment_method: string | null;
+    payment_method_label: string | null;
+    payment_account: string | null;
     subtotal: string;
     delivery_fee: string;
     total_amount: string;
@@ -220,6 +223,12 @@ function deleteOrder(): void {
                     {{ fulfillmentTypeLabel(order.fulfillment_type, order.fulfillment_type_label) }}
                 </span>
                 <span
+                    v-if="order.payment_method_label"
+                    class="inline-flex rounded-full bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-800 ring-1 ring-amber-200"
+                >
+                    {{ order.payment_method_label }}
+                </span>
+                <span
                     class="inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ring-1"
                     :class="orderStatusStyles[order.status] ?? 'bg-muted text-brand-muted ring-border'"
                 >
@@ -228,11 +237,16 @@ function deleteOrder(): void {
             </template>
         </AdminPageHeader>
 
-        <div class="mb-6 grid gap-4 sm:grid-cols-2">
+        <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">العميل</p>
                 <p class="mt-1 font-bold text-brand-green">{{ order.customer?.name ?? '—' }}</p>
                 <p class="mt-0.5 text-sm text-brand-muted" dir="ltr">{{ order.customer?.phone ?? '—' }}</p>
+            </div>
+            <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
+                <p class="text-xs font-semibold text-brand-muted">طريقة الدفع</p>
+                <p class="mt-1 font-bold text-brand-green">{{ order.payment_method_label ?? '—' }}</p>
+                <p v-if="order.payment_account" class="mt-0.5 text-sm text-brand-muted" dir="ltr">{{ order.payment_account }}</p>
             </div>
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">الفرع</p>

@@ -7,6 +7,14 @@ import {
     Sparkles,
 } from '@lucide/vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import {
+    removeCartLine,
+    removeOfferLine,
+    updateCartLine,
+    updateOfferLine,
+} from '@/lib/cartRequests';
+import { hydrateCart, useCartState } from '@/lib/cartStore';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type CartProductRef = {
@@ -48,9 +56,24 @@ type Cart = {
     items: CartItem[];
 };
 
-defineProps<{ cart: Cart }>();
+const props = defineProps<{ cart: Cart }>();
 
 const page = usePage();
+const cartState = useCartState();
+hydrateCart(props.cart);
+
+const cart = computed<Cart>(() => {
+    if (Array.isArray(cartState.items) && (cartState.count > 0 || cartState.items.length > 0 || cartState.subtotal > 0)) {
+        return {
+            count: cartState.count,
+            subtotal: cartState.subtotal,
+            items: cartState.items as CartItem[],
+        };
+    }
+
+    return props.cart;
+});
+
 const { isServiceClosed, closedMessage, requireOrderingAvailable } = useStorefrontService();
 
 function goToCheckout(): void {
@@ -116,10 +139,10 @@ function updateQuantity(item: CartItem, quantity: number): void {
                 return;
             }
 
-            router.patch('/cart/offers', {
-                offer_id: item.offer_id,
+            void updateOfferLine({
+                offer_id: item.offer_id!,
                 quantity: Math.min(Math.round(quantity), item.max_quantity),
-            }, { preserveScroll: true });
+            });
 
             return;
         }
@@ -130,10 +153,10 @@ function updateQuantity(item: CartItem, quantity: number): void {
             return;
         }
 
-        router.patch('/cart', {
+        void updateCartLine({
             line_key: item.line_key,
             quantity: Math.min(quantity, item.max_quantity),
-        }, { preserveScroll: true });
+        });
     });
 }
 
@@ -142,7 +165,7 @@ function removeOffer(offerId: number): void {
         return;
     }
 
-    router.delete(`/cart/offers/${offerId}`, { preserveScroll: true });
+    void removeOfferLine(offerId);
 }
 
 function removeCartItem(item: CartItem): void {
@@ -156,7 +179,7 @@ function removeCartItem(item: CartItem): void {
         return;
     }
 
-    router.delete(`/cart/${encodeURIComponent(item.line_key)}`, { preserveScroll: true });
+    void removeCartLine(item.line_key);
 }
 </script>
 

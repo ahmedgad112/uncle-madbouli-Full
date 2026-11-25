@@ -42,4 +42,8 @@ return [
         'staff_redirect' => env('GOOGLE_STAFF_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    'desktop' => [
+        'token' => env('DESKTOP_API_TOKEN'),
+    ],
+
 ];

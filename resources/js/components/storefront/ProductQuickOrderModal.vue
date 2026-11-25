@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Minus, Plus, ShoppingCart, X } from '@lucide/vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { addProductToCart } from '@/lib/cartRequests';
+import { triggerFlyToCart } from '@/lib/flyToCart';
 import {
     clampProductQuantity,
     defaultProductQuantity,
@@ -116,22 +118,22 @@ function onKeydown(event: KeyboardEvent): void {
     }
 }
 
-function submit(): void {
+function submit(event?: MouseEvent): void {
     requireOrderingAvailable(() => {
-        router.post(
-            '/cart',
-            {
-                product_id: props.product.id,
-                quantity: quantity.value,
-                size_id: selectedSize.value?.id ?? null,
-                addon_ids: selectedAddonIds.value,
-                notes: notes.value.trim() || null,
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => close(),
-            },
+        triggerFlyToCart(
+            (event?.currentTarget as HTMLElement | null) ?? null,
+            props.product.image,
         );
+        close();
+
+        void addProductToCart({
+            product_id: props.product.id,
+            quantity: quantity.value,
+            size_id: selectedSize.value?.id ?? null,
+            addon_ids: selectedAddonIds.value,
+            notes: notes.value.trim() || null,
+            itemName: props.product.name,
+        });
     });
 }
 
@@ -145,6 +147,7 @@ watch(
             document.body.style.overflow = '';
         }
     },
+    { immediate: true },
 );
 
 watch(
@@ -167,15 +170,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport v-if="open" to="body">
         <div
-            class="modal-backdrop"
-            :class="{ 'is-open': open }"
+            class="modal-backdrop is-open"
             role="presentation"
             @click.self="close"
         >
             <div
-                v-if="open"
                 class="modal-dialog quick-order-dialog"
                 role="dialog"
                 aria-modal="true"
@@ -271,7 +272,7 @@ onUnmounted(() => {
                         class="btn btn--primary btn--lg"
                         style="flex: 1"
                         :disabled="isServiceClosed"
-                        @click="submit"
+                        @click="submit($event)"
                     >
                         <ShoppingCart class="size-5" />
                         {{ isServiceClosed ? 'الموقع مغلق حالياً' : `أضف للسلة — ${formatPrice(lineTotal)} ج.م` }}

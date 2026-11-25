@@ -29,6 +29,14 @@ class ShopSettingService
         return ShopSetting::current()->orderingUnavailableMessage();
     }
 
+    /**
+     * @return list<array{key: string, label: string, account_number: string|null, is_enabled: bool}>
+     */
+    public function enabledPaymentMethods(): array
+    {
+        return ShopSetting::current()->enabledPaymentMethods();
+    }
+
     public function deliveryFeeFor(?Customer $customer): float
     {
         $customer?->loadMissing('governorate');
@@ -71,6 +79,10 @@ class ShopSettingService
 
         if (array_key_exists('opens_at', $data) && array_key_exists('closes_at', $data) && ! array_key_exists('opening_hours', $data)) {
             $data['opening_hours'] = ShopSetting::workingHoursLabel($data['opens_at'], $data['closes_at']);
+        }
+
+        if (array_key_exists('payment_methods', $data) && is_array($data['payment_methods'])) {
+            $data['payment_methods'] = ShopSetting::normalizePaymentMethods($data['payment_methods']);
         }
 
         if ($data !== []) {

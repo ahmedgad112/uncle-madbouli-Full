@@ -70,6 +70,9 @@ type Order = {
     branch_name: string | null;
     fulfillment_type: string;
     fulfillment_type_label: string;
+    payment_method: string | null;
+    payment_method_label: string | null;
+    payment_account: string | null;
     created_at: string | null;
     updated_at: string | null;
     items: OrderItem[];
@@ -242,6 +245,13 @@ function confirmDelete(event: SubmitEvent): void {
             <div class="mb-4 flex flex-wrap items-center gap-3 text-sm text-brand-muted">
                 <span class="rounded-xl bg-brand-cream px-3 py-1 font-semibold text-brand-green">
                     {{ order.fulfillment_type_label }}
+                </span>
+                <span
+                    v-if="order.payment_method_label"
+                    class="rounded-xl bg-amber-50 px-3 py-1 font-semibold text-amber-800"
+                >
+                    الدفع: {{ order.payment_method_label }}
+                    <span v-if="order.payment_account" dir="ltr">({{ order.payment_account }})</span>
                 </span>
                 <span v-if="order.branch_name" class="flex items-center gap-2">
                     <Store class="size-4 text-brand-orange" />

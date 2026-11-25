@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ShoppingCart } from '@lucide/vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import CartToast from '@/components/storefront/CartToast.vue';
+import { addOfferToCart } from '@/lib/cartRequests';
+import { triggerFlyToCart } from '@/lib/flyToCart';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type OfferProduct = {
@@ -31,12 +32,6 @@ const props = defineProps<{
 const addingOfferId = ref<number | null>(null);
 const { isServiceClosed, requireOrderingAvailable } = useStorefrontService();
 
-const toastState = ref({
-    show: false,
-    message: '',
-    itemName: '',
-});
-
 const unitLabels: Record<OfferProduct['unit_type'], string> = {
     kg: 'كجم',
     piece: 'قطعة',
@@ -47,38 +42,21 @@ function formatPrice(price: string | number): string {
     return Number(price).toLocaleString('ar-EG');
 }
 
-function handleItemAdded(item: { name: string; qty: number; unit: string }): void {
-    toastState.value = {
-        show: true,
-        message: `تم إضافة ${item.qty} ${item.unit}`,
-        itemName: item.name,
-    };
-    setTimeout(() => {
-        toastState.value.show = false;
-    }, 4000);
-}
-
-function addOfferToCart(offer: Offer): void {
+function addOfferToCartAction(offer: Offer, event?: MouseEvent): void {
     requireOrderingAvailable(() => {
         addingOfferId.value = offer.id;
-
-        router.post(
-            '/cart/offers',
-            { offer_id: offer.id, quantity: 1 },
-            {
-                preserveScroll: true,
-                onFinish: () => {
-                    addingOfferId.value = null;
-                },
-                onSuccess: () => {
-                    handleItemAdded({
-                        name: offer.title,
-                        qty: 1,
-                        unit: 'عرض',
-                    });
-                },
-            },
+        triggerFlyToCart(
+            (event?.currentTarget as HTMLElement | null) ?? null,
+            offer.image,
         );
+
+        void addOfferToCart({
+            offer_id: offer.id,
+            quantity: 1,
+            itemName: offer.title,
+        }).finally(() => {
+            addingOfferId.value = null;
+        });
     });
 }
 </script>
@@ -160,7 +138,7 @@ function addOfferToCart(offer: Offer): void {
                                 type="button"
                                 class="btn btn--primary btn--sm"
                                 :disabled="isServiceClosed || addingOfferId === offer.id"
-                                @click="addOfferToCart(offer)"
+                                @click="addOfferToCartAction(offer, $event)"
                             >
                                 <ShoppingCart class="size-4" />
                                 {{ isServiceClosed ? 'الموقع مغلق' : addingOfferId === offer.id ? 'جاري...' : 'أضف العرض' }}
@@ -171,6 +149,4 @@ function addOfferToCart(offer: Offer): void {
             </div>
         </div>
     </section>
-
-    <CartToast :toast="toastState" @close="toastState.show = false" />
 </template>

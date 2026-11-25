@@ -55,6 +55,7 @@ class CheckoutController extends Controller
             'delivery_fee' => $deliveryFee,
             'discount' => $this->discountCodes->summary($cart['subtotal'], $deliveryFee),
             'checkout_preferences' => $this->checkoutPreferences->get(),
+            'payment_methods' => $this->shopSettings->enabledPaymentMethods(),
             'branches' => Branch::query()
                 ->where('is_active', true)
                 ->orderBy('name', 'asc')
@@ -181,13 +182,26 @@ class CheckoutController extends Controller
             ? OrderStatus::Assigned
             : OrderStatus::Pending;
 
-        $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status): Order {
+        $paymentMethodKey = (string) $request->validated('payment_method');
+        $paymentMethod = collect($this->shopSettings->enabledPaymentMethods())
+            ->firstWhere('key', $paymentMethodKey);
+
+        if ($paymentMethod === null) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'طريقة الدفع المحددة غير متاحة.',
+            ]);
+        }
+
+        $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status, $paymentMethod): Order {
             $order = Order::query()->create([
                 'order_number' => Order::generateOrderNumber(),
                 'customer_id' => $customer->id,
                 'created_by_id' => null,
                 'branch_id' => $branchId,
                 'fulfillment_type' => $fulfillmentType,
+                'payment_method' => $paymentMethod['key'],
+                'payment_method_label' => $paymentMethod['label'],
+                'payment_account' => $paymentMethod['account_number'],
                 'status' => $status,
                 'subtotal' => $subtotal,
                 'discount_code_id' => $discountCode?->id,

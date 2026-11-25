@@ -66,6 +66,11 @@ class UpdateShopSettingRequest extends FormRequest
                 Rule::when($this->boolean('auto_close_outside_hours'), ['required'], ['sometimes', 'nullable']),
                 'date_format:H:i',
             ],
+            'payment_methods' => ['sometimes', 'array', 'min:1', 'max:12'],
+            'payment_methods.*.key' => ['nullable', 'string', 'max:50'],
+            'payment_methods.*.label' => ['required', 'string', 'max:100'],
+            'payment_methods.*.account_number' => ['nullable', 'string', 'max:100'],
+            'payment_methods.*.is_enabled' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -83,6 +88,23 @@ class UpdateShopSettingRequest extends FormRequest
                     $field => filter_var($this->input($field), FILTER_VALIDATE_BOOLEAN),
                 ]);
             }
+        }
+
+        if ($this->has('payment_methods') && is_array($this->input('payment_methods'))) {
+            $methods = [];
+
+            foreach ($this->input('payment_methods') as $method) {
+                if (! is_array($method)) {
+                    continue;
+                }
+
+                $methods[] = [
+                    ...$method,
+                    'is_enabled' => filter_var($method['is_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN),
+                ];
+            }
+
+            $this->merge(['payment_methods' => $methods]);
         }
 
         foreach (['opens_at', 'closes_at'] as $field) {

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -34,6 +36,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $testimonials_eyebrow
  * @property string|null $testimonials_title
  * @property list<array{name: string, role: string, text: string, rating: int}>|null $testimonials
+ * @property list<array{key: string, label: string, account_number: string|null, is_enabled: bool}>|null $payment_methods
  * @property string|null $footer_brand_subtitle
  * @property string|null $footer_branches_title
  * @property string|null $footer_contact_title
@@ -133,6 +136,7 @@ class ShopSetting extends Model
         'testimonials_eyebrow',
         'testimonials_title',
         'testimonials',
+        'payment_methods',
         'footer_brand_subtitle',
         'footer_branches_title',
         'footer_contact_title',
@@ -175,9 +179,101 @@ class ShopSetting extends Model
             'hero_stats' => 'array',
             'features' => 'array',
             'testimonials' => 'array',
+            'payment_methods' => 'array',
             'is_service_paused' => 'boolean',
             'auto_close_outside_hours' => 'boolean',
         ];
+    }
+
+    /**
+     * @return list<array{key: string, label: string, account_number: string|null, is_enabled: bool}>
+     */
+    public function resolvedPaymentMethods(): array
+    {
+        return self::normalizePaymentMethods($this->payment_methods);
+    }
+
+    /**
+     * @return list<array{key: string, label: string, account_number: string|null, is_enabled: bool}>
+     */
+    public function enabledPaymentMethods(): array
+    {
+        return array_values(array_filter(
+            $this->resolvedPaymentMethods(),
+            fn (array $method): bool => $method['is_enabled'] === true,
+        ));
+    }
+
+    /**
+     * @param  list<array{key?: string, label?: string, account_number?: string|null, is_enabled?: bool|int|string}>|null  $methods
+     * @return list<array{key: string, label: string, account_number: string|null, is_enabled: bool}>
+     */
+    public static function normalizePaymentMethods(?array $methods): array
+    {
+        if ($methods === null || $methods === []) {
+            return PaymentMethod::defaultSettings();
+        }
+
+        $normalized = [];
+        $usedKeys = [];
+
+        foreach (array_values($methods) as $index => $method) {
+            if (! is_array($method)) {
+                continue;
+            }
+
+            $label = trim((string) ($method['label'] ?? ''));
+
+            if ($label === '') {
+                continue;
+            }
+
+            $key = trim((string) ($method['key'] ?? ''));
+
+            if ($key === '') {
+                $key = Str::slug($label, '_');
+            }
+
+            if ($key === '') {
+                $key = 'method_'.($index + 1);
+            }
+
+            $baseKey = $key;
+            $suffix = 2;
+
+            while (isset($usedKeys[$key])) {
+                $key = $baseKey.'_'.$suffix;
+                $suffix++;
+            }
+
+            $usedKeys[$key] = true;
+
+            $account = $method['account_number'] ?? null;
+            $account = is_string($account) ? trim($account) : null;
+
+            $normalized[] = [
+                'key' => $key,
+                'label' => $label,
+                'account_number' => $account === '' ? null : $account,
+                'is_enabled' => filter_var($method['is_enabled'] ?? true, FILTER_VALIDATE_BOOLEAN),
+            ];
+        }
+
+        return $normalized === [] ? PaymentMethod::defaultSettings() : $normalized;
+    }
+
+    /**
+     * @return array{key: string, label: string, account_number: string|null, is_enabled: bool}|null
+     */
+    public function findPaymentMethod(string $key): ?array
+    {
+        foreach ($this->resolvedPaymentMethods() as $method) {
+            if ($method['key'] === $key) {
+                return $method;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -357,6 +453,7 @@ class ShopSetting extends Model
                 'testimonials_eyebrow' => 'آراء عملائنا',
                 'testimonials_title' => 'كلمات نسعد بها كل يوم',
                 'testimonials' => self::DEFAULT_TESTIMONIALS,
+                'payment_methods' => PaymentMethod::defaultSettings(),
                 'footer_brand_subtitle' => 'طعم زمان.. على كيف كيفك',
                 'footer_branches_title' => 'فروعنا',
                 'footer_contact_title' => 'تواصل معنا',

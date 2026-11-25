@@ -5,10 +5,12 @@ import {
     Plus,
     ShoppingCart,
 } from '@lucide/vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ProductAddToCart from '@/components/storefront/ProductAddToCart.vue';
 import StarRating from '@/components/storefront/StarRating.vue';
+import { addProductToCart } from '@/lib/cartRequests';
+import { triggerFlyToCart } from '@/lib/flyToCart';
 import { productCardDescription } from '@/lib/productCardCopy';
 import { useStorefrontService } from '@/lib/storefrontService';
 
@@ -146,24 +148,36 @@ function toggleAddon(addonId: number): void {
     selectedAddonIds.value = [...selectedAddonIds.value, addonId];
 }
 
-function addToCart(product: Product, qty?: number): void {
+function addToCart(product: Product, qty?: number, event?: MouseEvent): void {
     requireOrderingAvailable(() => {
-        router.post('/cart', {
+        triggerFlyToCart(
+            (event?.currentTarget as HTMLElement | null) ?? null,
+            product.image,
+        );
+
+        void addProductToCart({
             product_id: product.id,
             quantity: qty ?? (product.unit_type === 'kg' ? 0.5 : 1),
-        }, { preserveScroll: true });
+            itemName: product.name,
+        });
     });
 }
 
-function addCurrentToCart(): void {
+function addCurrentToCart(event?: MouseEvent): void {
     requireOrderingAvailable(() => {
-        router.post('/cart', {
+        triggerFlyToCart(
+            (event?.currentTarget as HTMLElement | null) ?? null,
+            props.product.image,
+        );
+
+        void addProductToCart({
             product_id: props.product.id,
             quantity: quantity.value,
             size_id: selectedSize.value?.id ?? null,
             addon_ids: selectedAddonIds.value,
             notes: notes.value.trim() || null,
-        }, { preserveScroll: true });
+            itemName: props.product.name,
+        });
     });
 }
 
@@ -332,7 +346,7 @@ function productForCart(product: Product) {
                                     class="btn btn--primary btn--lg"
                                     style="flex: 1"
                                     :disabled="isServiceClosed"
-                                    @click="addCurrentToCart"
+                                    @click="addCurrentToCart($event)"
                                 >
                                     <ShoppingCart class="size-5" />
                                     {{ isServiceClosed ? 'الموقع مغلق حالياً' : `أضف للسلة — ${formatPrice(lineTotal)} ج.م` }}

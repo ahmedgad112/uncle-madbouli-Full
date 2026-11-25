@@ -11,15 +11,25 @@ import {
     Layout,
     Megaphone,
     MessageSquareQuote,
+    Plus,
     Power,
     Sparkles,
+    Trash2,
     Truck,
+    Wallet,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 type StatItem = { value: string; label: string };
 type FeatureItem = { title: string; desc: string };
 type TestimonialItem = { name: string; role: string; text: string; rating: number };
+type PaymentMethodItem = {
+    key: string;
+    label: string;
+    account_number: string | null;
+    is_enabled: boolean;
+};
+
 
 type Governorate = {
     id: number;
@@ -63,7 +73,9 @@ type ShopSettings = {
     closed_message?: string | null;
     opens_at?: string | null;
     closes_at?: string | null;
+    payment_methods?: PaymentMethodItem[] | null;
 };
+
 
 const defaultStats: StatItem[] = [
     { value: '٣٢+ طبقة', label: 'فرد يدوي تقليدي' },
@@ -100,7 +112,14 @@ const defaultTestimonials: TestimonialItem[] = [
     },
 ];
 
+const defaultPaymentMethods: PaymentMethodItem[] = [
+    { key: 'cash_on_delivery', label: 'كاش عند التوصيل', account_number: null, is_enabled: true },
+    { key: 'instapay', label: 'إنستا باي', account_number: null, is_enabled: true },
+    { key: 'vodafone_cash', label: 'فودافون كاش', account_number: null, is_enabled: true },
+];
+
 const BRANCHES_STAT_INDEX = 3;
+
 
 const props = defineProps<{
     settings?: ShopSettings;
@@ -208,6 +227,34 @@ const footerForm = useForm({
     footer_contact_title: props.settings?.footer_contact_title ?? 'ساعات العمل والتواصل',
     copyright_text: props.settings?.copyright_text ?? 'جميع الحقوق محفوظة — عم مدبولي',
 });
+
+const paymentMethodsForm = useForm({
+    payment_methods: props.settings?.payment_methods?.length
+        ? props.settings.payment_methods.map((method) => ({
+              key: method.key,
+              label: method.label,
+              account_number: method.account_number ?? '',
+              is_enabled: method.is_enabled !== false,
+          }))
+        : defaultPaymentMethods.map((method) => ({ ...method, account_number: method.account_number ?? '' })),
+});
+
+function addPaymentMethod(): void {
+    paymentMethodsForm.payment_methods.push({
+        key: '',
+        label: '',
+        account_number: '',
+        is_enabled: true,
+    });
+}
+
+function removePaymentMethod(index: number): void {
+    if (paymentMethodsForm.payment_methods.length <= 1) {
+        return;
+    }
+
+    paymentMethodsForm.payment_methods.splice(index, 1);
+}
 
 const heroPreviewUrl = ref(props.settings?.hero_image_url ?? '/images/hero_bg.jpg');
 const heroFileInput = ref<HTMLInputElement | null>(null);
@@ -393,6 +440,90 @@ function submitHero(): void {
                     <button type="submit" :disabled="serviceForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
                         <CheckCircle2 class="size-4" />
                         {{ serviceForm.processing ? 'جاري الحفظ...' : 'حفظ حالة الخدمة والمواعيد' }}
+                    </button>
+                </div>
+            </Can>
+        </form>
+
+        <form
+            class="overflow-hidden rounded-3xl border border-border/50 bg-white shadow-sm"
+            @submit.prevent="submitSection(paymentMethodsForm)"
+        >
+            <div class="flex items-center gap-3 border-b border-border/40 bg-gradient-to-r from-brand-green to-brand-green/90 px-6 py-4 text-white">
+                <div class="flex size-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
+                    <Wallet class="size-4 stroke-[2.2]" />
+                </div>
+                <div>
+                    <h2 class="text-base font-extrabold text-white">طرق الدفع</h2>
+                    <p class="text-xs text-white/80">أضف الطرق الظاهرة عند إتمام الطلب مع أرقام التحويل</p>
+                </div>
+            </div>
+            <div class="space-y-4 p-6">
+                <p v-if="paymentMethodsForm.errors.payment_methods" class="text-xs font-bold text-destructive">
+                    {{ paymentMethodsForm.errors.payment_methods }}
+                </p>
+                <div
+                    v-for="(method, index) in paymentMethodsForm.payment_methods"
+                    :key="index"
+                    class="rounded-2xl border border-border/60 bg-brand-cream/20 p-4"
+                >
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <p class="text-xs font-black text-brand-orange">طريقة {{ index + 1 }}</p>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
+                            :disabled="paymentMethodsForm.payment_methods.length <= 1"
+                            @click="removePaymentMethod(index)"
+                        >
+                            <Trash2 class="size-3.5" />
+                            حذف
+                        </button>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">اسم الطريقة</label>
+                            <input
+                                v-model="method.label"
+                                type="text"
+                                required
+                                placeholder="مثال: فودافون كاش"
+                                class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">رقم الحساب / المحفظة</label>
+                            <input
+                                v-model="method.account_number"
+                                type="text"
+                                dir="ltr"
+                                placeholder="010xxxxxxxx"
+                                class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                            />
+                        </div>
+                    </div>
+                    <label class="mt-3 flex cursor-pointer items-center gap-2">
+                        <input v-model="method.is_enabled" type="checkbox" class="size-4 rounded border-border" />
+                        <span class="text-xs font-bold text-brand-green">مفعّلة للعملاء</span>
+                    </label>
+                </div>
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-2xl border border-dashed border-brand-orange/40 bg-orange-50 px-4 py-3 text-sm font-bold text-brand-orange transition hover:bg-orange-100"
+                    @click="addPaymentMethod"
+                >
+                    <Plus class="size-4" />
+                    إضافة طريقة دفع
+                </button>
+            </div>
+            <Can permission="orders.update">
+                <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
+                    <button
+                        type="submit"
+                        :disabled="paymentMethodsForm.processing"
+                        class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8"
+                    >
+                        <CheckCircle2 class="size-4" />
+                        {{ paymentMethodsForm.processing ? 'جاري الحفظ...' : 'حفظ طرق الدفع' }}
                     </button>
                 </div>
             </Can>

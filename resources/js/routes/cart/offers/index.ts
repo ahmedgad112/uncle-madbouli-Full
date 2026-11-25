@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\CartController::destroy
- * @see app/Http/Controllers/Storefront/CartController.php:135
+ * @see app/Http/Controllers/Storefront/CartController.php:117
  * @route '/cart/offers/{offer}'
  */
 export const destroy = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::destroy
- * @see app/Http/Controllers/Storefront/CartController.php:135
+ * @see app/Http/Controllers/Storefront/CartController.php:117
  * @route '/cart/offers/{offer}'
  */
 destroy.url = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ destroy.url = (args: { offer: number | { id: number } } | [offer: number | { id:
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::destroy
- * @see app/Http/Controllers/Storefront/CartController.php:135
+ * @see app/Http/Controllers/Storefront/CartController.php:117
  * @route '/cart/offers/{offer}'
  */
 destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -59,7 +59,7 @@ destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { 
 
     /**
 * @see \App\Http\Controllers\Storefront\CartController::destroy
- * @see app/Http/Controllers/Storefront/CartController.php:135
+ * @see app/Http/Controllers/Storefront/CartController.php:117
  * @route '/cart/offers/{offer}'
  */
     const destroyForm = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -74,7 +74,7 @@ destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { 
 
             /**
 * @see \App\Http\Controllers\Storefront\CartController::destroy
- * @see app/Http/Controllers/Storefront/CartController.php:135
+ * @see app/Http/Controllers/Storefront/CartController.php:117
  * @route '/cart/offers/{offer}'
  */
         destroyForm.delete = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -90,7 +90,7 @@ destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { 
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Storefront\CartController::store
- * @see app/Http/Controllers/Storefront/CartController.php:52
+ * @see app/Http/Controllers/Storefront/CartController.php:48
  * @route '/cart/offers'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -105,7 +105,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::store
- * @see app/Http/Controllers/Storefront/CartController.php:52
+ * @see app/Http/Controllers/Storefront/CartController.php:48
  * @route '/cart/offers'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -114,7 +114,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::store
- * @see app/Http/Controllers/Storefront/CartController.php:52
+ * @see app/Http/Controllers/Storefront/CartController.php:48
  * @route '/cart/offers'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -124,7 +124,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Storefront\CartController::store
- * @see app/Http/Controllers/Storefront/CartController.php:52
+ * @see app/Http/Controllers/Storefront/CartController.php:48
  * @route '/cart/offers'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Storefront\CartController::store
- * @see app/Http/Controllers/Storefront/CartController.php:52
+ * @see app/Http/Controllers/Storefront/CartController.php:48
  * @route '/cart/offers'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -145,7 +145,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Storefront\CartController::update
- * @see app/Http/Controllers/Storefront/CartController.php:103
+ * @see app/Http/Controllers/Storefront/CartController.php:95
  * @route '/cart/offers'
  */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -160,7 +160,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::update
- * @see app/Http/Controllers/Storefront/CartController.php:103
+ * @see app/Http/Controllers/Storefront/CartController.php:95
  * @route '/cart/offers'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -169,7 +169,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CartController::update
- * @see app/Http/Controllers/Storefront/CartController.php:103
+ * @see app/Http/Controllers/Storefront/CartController.php:95
  * @route '/cart/offers'
  */
 update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -179,7 +179,7 @@ update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
     /**
 * @see \App\Http\Controllers\Storefront\CartController::update
- * @see app/Http/Controllers/Storefront/CartController.php:103
+ * @see app/Http/Controllers/Storefront/CartController.php:95
  * @route '/cart/offers'
  */
     const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -194,7 +194,7 @@ update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
             /**
 * @see \App\Http\Controllers\Storefront\CartController::update
- * @see app/Http/Controllers/Storefront/CartController.php:103
+ * @see app/Http/Controllers/Storefront/CartController.php:95
  * @route '/cart/offers'
  */
         updateForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

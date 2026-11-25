@@ -28,6 +28,7 @@ class ProfileController extends Controller
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
         $customer = $request->user('customer');
+        $customer->decryptNow();
 
         $customer->update($request->safe()->only(['name', 'phone', 'email', 'address', 'governorate_id']));
 
