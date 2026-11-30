@@ -116,7 +116,7 @@ class UpdateGovernorateFeesRequest extends FormRequest
                 continue;
             }
 
-            $key = mb_strtolower($name);
+            $key = $this->normalizeName($name);
 
             if (isset($seenGovernorates[$key])) {
                 $validator->errors()->add("governorates.{$index}.name", "المحافظة «{$name}» مكررة.");
@@ -127,7 +127,7 @@ class UpdateGovernorateFeesRequest extends FormRequest
             $seenAreas = [];
 
             foreach ($row['areas'] ?? [] as $areaIndex => $area) {
-                $areaKey = mb_strtolower($area['name']);
+                $areaKey = $this->normalizeName($area['name']);
 
                 if (isset($seenAreas[$areaKey])) {
                     $validator->errors()->add(
@@ -139,6 +139,16 @@ class UpdateGovernorateFeesRequest extends FormRequest
                 $seenAreas[$areaKey] = true;
             }
         }
+    }
+
+    /**
+     * Mirrors the database collation, which treats alef variants and diacritics as the same letters.
+     */
+    private function normalizeName(string $name): string
+    {
+        $withoutDiacritics = preg_replace('/[\x{064B}-\x{065F}\x{0640}]/u', '', $name) ?? $name;
+
+        return mb_strtolower(str_replace(['أ', 'إ', 'آ'], 'ا', trim($withoutDiacritics)));
     }
 
     private function validateSafeDeletions(Validator $validator): void

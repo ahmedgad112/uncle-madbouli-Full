@@ -209,3 +209,36 @@ test('customer can save area on profile', function () {
 
     expect($customer->fresh()->area_id)->toBe($maadi->id);
 });
+
+test('admin can re-add a governorate with the same name after removing the old one', function () {
+    $admin = User::factory()->admin()->create();
+    $kept = Governorate::factory()->create();
+    Governorate::factory()->create(['name' => 'الإسكندرية']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.governorates.update'), [
+            'governorates' => [
+                ['id' => $kept->id, 'delivery_fee' => 20, 'is_active' => true],
+                ['name' => 'الاسكندرية', 'delivery_fee' => 30, 'is_active' => true],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Governorate::query()->where('name', 'الاسكندرية')->count())->toBe(1);
+});
+
+test('admin sees a validation error for governorate names that differ only by alef form', function () {
+    $admin = User::factory()->admin()->create();
+    $alexandria = Governorate::factory()->create(['name' => 'الإسكندرية']);
+
+    $this->actingAs($admin)
+        ->put(route('admin.governorates.update'), [
+            'governorates' => [
+                ['id' => $alexandria->id, 'delivery_fee' => 20, 'is_active' => true],
+                ['name' => 'الاسكندرية', 'delivery_fee' => 30, 'is_active' => true],
+            ],
+        ])
+        ->assertSessionHasErrors('governorates.1.name');
+
+    expect(Governorate::query()->count())->toBe(1);
+});
