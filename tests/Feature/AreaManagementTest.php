@@ -172,7 +172,7 @@ test('customer registration shows an Arabic message for leaked passwords', funct
             'governorate_id' => $cairo->id,
             'password' => 'Aa123456789@',
             'password_confirmation' => 'Aa123456789@',
-        ])->assertSessionHasErrors(['password' => 'كلمة المرور دي اتسرّبت قبل كده على الإنترنت ومش آمنة. اختار كلمة مرور مختلفة وما تكونش مستخدمة في مكان تاني.']);
+        ])->assertSessionHasErrors(['password' => 'كلمة المرور دي مش مقبولة. جرّب كلمة مرور تانية أطول وأعقد.']);
     } finally {
         Password::defaults(fn (): ?Password => null);
     }

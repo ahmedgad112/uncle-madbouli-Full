@@ -23,7 +23,7 @@ export const passwordRequirementItems: {
     key: keyof PasswordChecks;
     label: string;
 }[] = [
-    { key: 'minLength', label: '8 أحرف على الأقل' },
+    { key: 'minLength', label: '12 حرف على الأقل' },
     { key: 'hasLetter', label: 'حرف' },
     { key: 'hasNumber', label: 'رقم' },
     { key: 'hasMixedCase', label: 'حروف كبيرة وصغيرة' },
@@ -32,7 +32,7 @@ export const passwordRequirementItems: {
 
 export function evaluatePasswordStrength(password: string): PasswordStrength {
     const checks: PasswordChecks = {
-        minLength: password.length >= 8,
+        minLength: password.length >= 12,
         hasLetter: /\p{L}/u.test(password),
         hasNumber: /\d/.test(password),
         hasMixedCase: /[a-z]/.test(password) && /[A-Z]/.test(password),
