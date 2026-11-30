@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\MediaUrl;
+use App\Http\Requests\Admin\ImportProductsRequest;
 use App\Http\Requests\Admin\StoreProductRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Http\Requests\Admin\UpdateProductStockRequest;
@@ -11,9 +11,14 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\ActivityLogger;
+use App\Services\ProductImportService;
 use App\Services\StockService;
+use App\Support\MediaUrl;
+use App\Support\ProductPricing;
+use App\Support\SimpleXlsx;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -46,9 +51,59 @@ class ProductController extends Controller
         ]);
     }
 
+    public function importTemplate(ProductImportService $imports): HttpResponse
+    {
+        $binary = SimpleXlsx::binary($imports->templateRows());
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="products-template.xlsx"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    public function import(ImportProductsRequest $request, ProductImportService $imports): RedirectResponse
+    {
+        $result = $imports->import($request->file('file'));
+        $created = $result['created'];
+        $updated = $result['updated'];
+        $errors = $result['errors'];
+
+        if ($created === 0 && $updated === 0) {
+            return back()->withErrors([
+                'file' => $this->importErrorMessage($errors),
+            ]);
+        }
+
+        app(ActivityLogger::class)->log(
+            action: 'product.imported',
+            description: "Products imported from spreadsheet: {$created} created, {$updated} updated",
+            properties: [
+                'created' => $created,
+                'updated' => $updated,
+                'errors' => count($errors),
+            ],
+        );
+
+        Inertia::flash('toast', [
+            'type' => $errors === [] ? 'success' : 'warning',
+            'message' => $this->importSummary($created, $updated),
+        ]);
+
+        $redirect = redirect()->route('admin.products.index');
+
+        if ($errors !== []) {
+            $redirect->withErrors([
+                'file' => $this->importErrorMessage($errors),
+            ]);
+        }
+
+        return $redirect;
+    }
+
     public function store(StoreProductRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['images', 'remove_image_ids']);
+        $data = $this->productAttributes($request);
 
         $product = Product::query()->create($data);
 
@@ -84,7 +139,7 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
-        $data = $request->safe()->except(['images', 'remove_image_ids']);
+        $data = $this->productAttributes($request);
 
         $previousStock = (float) $product->stock_quantity;
 
@@ -223,17 +278,35 @@ class ProductController extends Controller
             'description' => $product->description,
             'price' => $product->price,
             'unit_type' => $product->unit_type->value,
+            'sizes' => app(ProductPricing::class)->normalizedSizes($product),
             'image' => MediaUrl::resolve($product->image),
             'images' => $product->images->map(fn (ProductImage $image): array => [
                 'id' => $image->id,
                 'url' => MediaUrl::resolve($image->path),
             ])->values()->all(),
             'is_available' => $product->is_available,
-            'stock_quantity' => $product->stock_quantity,
-            'low_stock_threshold' => $product->low_stock_threshold,
-            'is_low_stock' => $product->isLowStock(),
-            'is_out_of_stock' => $product->isOutOfStock(),
         ];
+    }
+
+    /**
+     * Sizes are always sent in full by the admin form, so a missing list clears them.
+     *
+     * @return array<string, mixed>
+     */
+    private function productAttributes(StoreProductRequest|UpdateProductRequest $request): array
+    {
+        $attributes = $request->safe()->except(['images', 'remove_image_ids']);
+
+        $attributes['sizes'] = collect($attributes['sizes'] ?? [])
+            ->map(fn (array $size): array => [
+                'id' => (string) $size['id'],
+                'label' => trim((string) $size['label']),
+                'price' => round((float) $size['price'], 2),
+            ])
+            ->values()
+            ->all();
+
+        return $attributes;
     }
 
     /**
@@ -288,6 +361,39 @@ class ProductController extends Controller
         if ($product->image && ! $product->images->contains('path', $product->image)) {
             Storage::disk('public')->delete($product->image);
         }
+    }
+
+    /**
+     * @param  list<string>  $errors
+     */
+    private function importErrorMessage(array $errors): string
+    {
+        if ($errors === []) {
+            return 'لم يتم استيراد أي منتج.';
+        }
+
+        $shown = array_slice($errors, 0, 12);
+        $message = implode("\n", $shown);
+        $remaining = count($errors) - count($shown);
+
+        if ($remaining > 0) {
+            $message .= "\nو{$remaining} صفوف أخرى فيها أخطاء.";
+        }
+
+        return $message;
+    }
+
+    private function importSummary(int $created, int $updated): string
+    {
+        if ($created > 0 && $updated > 0) {
+            return "تم استيراد الشيت: {$created} منتجات جديدة و {$updated} تحديث.";
+        }
+
+        if ($created > 0) {
+            return "تم إضافة {$created} منتجات من الشيت.";
+        }
+
+        return "تم تحديث {$updated} منتجات من الشيت.";
     }
 
     /**

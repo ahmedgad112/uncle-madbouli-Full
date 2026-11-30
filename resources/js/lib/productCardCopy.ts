@@ -12,7 +12,7 @@ export function productCardDescription(description: string | null | undefined): 
         .join('\n\n');
 
     const cleaned = withoutPriceBlock
-        .replace(/(?:^|\s)(?:رول|وسط|كبير|قطعة)\s*:\s*[\d.]+\s*ج\.?\s*م\.?(?:\s*·\s*)?/gu, ' ')
+        .replace(/(?:^|\s)(?:رول|صغير|وسط|كبير|قطعة)\s*:\s*[\d.]+\s*ج\.?\s*م\.?(?:\s*·\s*)?/gu, ' ')
         .replace(/\s*·\s*/g, ' · ')
         .replace(/\s{2,}/g, ' ')
         .replace(/\s*·\s*$/g, '')

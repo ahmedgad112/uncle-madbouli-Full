@@ -1,5 +1,5 @@
-<script setup lang="ts">
-import { ImagePlus, Trash2, Upload, X, ArrowRight, Package, DollarSign, Layers, CheckCircle2 } from '@lucide/vue';
+﻿<script setup lang="ts">
+import { ImagePlus, Plus, Trash2, Upload, X, ArrowRight, Package, DollarSign, Layers, CheckCircle2, Ruler } from '@lucide/vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -14,6 +14,12 @@ type SelectedFile = {
     preview: string;
 };
 
+type SizeRow = {
+    id: string;
+    label: string;
+    price: string | number;
+};
+
 type ProductData = {
     id: number;
     category_id: number | null;
@@ -21,11 +27,10 @@ type ProductData = {
     description: string | null;
     price: string;
     unit_type: string;
+    sizes: Array<{ id: string; label: string; price: number }>;
     image: string | null;
     images: ProductImage[];
     is_available: boolean;
-    stock_quantity: string;
-    low_stock_threshold: number;
 } | null;
 
 type CategoryOption = {
@@ -60,8 +65,7 @@ const form = useForm({
     description: props.product?.description ?? '',
     price: props.product?.price ?? '',
     unit_type: props.product?.unit_type ?? 'piece',
-    stock_quantity: props.product?.stock_quantity ?? 0,
-    low_stock_threshold: props.product?.low_stock_threshold ?? 10,
+    sizes: (props.product?.sizes ?? []).map((size): SizeRow => ({ ...size })),
     is_available: props.product?.is_available ?? true,
     images: [] as File[],
     remove_image_ids: [] as number[],
@@ -79,8 +83,7 @@ watch(
         form.description = product.description ?? '';
         form.price = product.price;
         form.unit_type = product.unit_type;
-        form.stock_quantity = product.stock_quantity;
-        form.low_stock_threshold = product.low_stock_threshold;
+        form.sizes = product.sizes.map((size): SizeRow => ({ ...size }));
         form.is_available = product.is_available;
     },
 );
@@ -108,6 +111,14 @@ function submit(): void {
     } else {
         form.post(action.value, options);
     }
+}
+
+function addSize(): void {
+    form.sizes.push({ id: crypto.randomUUID(), label: '', price: '' });
+}
+
+function removeSize(index: number): void {
+    form.sizes.splice(index, 1);
 }
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -235,7 +246,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div>
                         <h1 class="text-2xl font-black text-brand-green">
-                            {{ isEditing ? 'تعديل بيانات الصنف' : 'إضافة صنف جديد لقائمة الباتيسري' }}
+                            {{ isEditing ? 'تعديل بيانات الصنف' : 'إضافة صنف جديد لقائمة الفطير' }}
                         </h1>
                         <p class="text-xs font-semibold text-brand-muted">
                             {{ isEditing ? 'تحديث الأسعار والمخزون والتفاصيل والصور' : 'أدخل معلومات المنتج بعناية لتظهر بشكل جذّاب للعملاء' }}
@@ -261,7 +272,7 @@ onBeforeUnmount(() => {
                                 type="text"
                                 required
                                 class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
-                                placeholder="مثال: كنافة بالنابلسية والمكسرات"
+                                placeholder="مثال: فطير سجق"
                             />
                             <p v-if="form.errors.name" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.name }}</p>
                         </div>
@@ -294,7 +305,7 @@ onBeforeUnmount(() => {
                             name="description"
                             rows="3"
                             class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
-                            placeholder="اكتب وصفاً مشوقاً يوضح مكونات الصنف..."
+                            placeholder="اكتب وصفاً يوضح الحشو أو المكونات..."
                         />
                     </div>
                 </div>
@@ -303,7 +314,7 @@ onBeforeUnmount(() => {
                 <div class="space-y-4 rounded-2xl bg-brand-cream/20 p-5 ring-1 ring-border/40">
                     <div class="flex items-center gap-2 font-bold text-brand-green text-sm">
                         <DollarSign class="size-4 text-brand-orange" />
-                        <span>التسعير والمخزون</span>
+                        <span>التسعير</span>
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
@@ -334,33 +345,69 @@ onBeforeUnmount(() => {
                             </select>
                         </div>
                     </div>
+                </div>
 
-                    <div class="grid gap-4 sm:grid-cols-2">
+                <!-- Sizes Section -->
+                <div class="space-y-4 rounded-2xl bg-brand-cream/20 p-5 ring-1 ring-border/40">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 font-bold text-brand-green text-sm">
+                            <Ruler class="size-4 text-brand-orange" />
+                            <span>الأحجام والأسعار (اختياري)</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 rounded-xl border border-border/60 bg-white px-3 py-1.5 text-xs font-bold text-brand-green transition hover:bg-brand-cream hover:text-brand-orange"
+                            @click="addSize"
+                        >
+                            <Plus class="size-3.5" />
+                            إضافة حجم
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] font-semibold text-brand-muted/80">
+                        لو أضفت أحجاماً، العميل هيختار الحجم من المتجر وسعره هو اللي يتحسب في الطلب.
+                    </p>
+
+                    <p v-if="form.sizes.length === 0" class="rounded-2xl bg-white px-4 py-3 text-xs font-semibold text-brand-muted ring-1 ring-border/50">
+                        مفيش أحجام مضافة، المنتج هيتباع بالسعر الأساسي.
+                    </p>
+
+                    <div v-for="(size, index) in form.sizes" :key="size.id" class="grid gap-3 rounded-2xl bg-white p-3 ring-1 ring-border/50 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
                         <div>
-                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">الكمية المتاحة في المخزون <span class="text-brand-orange">*</span></label>
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-brand-muted">اسم الحجم <span class="text-brand-orange">*</span></label>
                             <input
-                                v-model="form.stock_quantity"
-                                name="stock_quantity"
+                                v-model="size.label"
+                                type="text"
+                                required
+                                class="w-full rounded-2xl border border-border bg-white px-4 py-2 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                                placeholder="مثال: صغير، وسط، كبير"
+                            />
+                            <p v-if="form.errors[`sizes.${index}.label`]" class="mt-1 text-xs font-bold text-destructive">{{ form.errors[`sizes.${index}.label`] }}</p>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-brand-muted">السعر (جنية) <span class="text-brand-orange">*</span></label>
+                            <input
+                                v-model="size.price"
                                 type="number"
                                 step="0.01"
-                                min="0"
+                                min="0.01"
                                 required
-                                class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-bold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                                class="w-full rounded-2xl border border-border bg-white px-4 py-2 text-sm font-black text-brand-orange transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
                             />
-                            <p v-if="form.errors.stock_quantity" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.stock_quantity }}</p>
+                            <p v-if="form.errors[`sizes.${index}.price`]" class="mt-1 text-xs font-bold text-destructive">{{ form.errors[`sizes.${index}.price`] }}</p>
                         </div>
-                        <div>
-                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">حد التحذير (مخزون منخفض)</label>
-                            <input
-                                v-model="form.low_stock_threshold"
-                                name="low_stock_threshold"
-                                type="number"
-                                min="1"
-                                class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-bold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
-                            />
-                            <p class="mt-1 text-[11px] font-semibold text-brand-muted/80">تنبيه عند انخفاض المخزون للحد المحدد</p>
-                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex items-center justify-center gap-1 self-end rounded-2xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 sm:self-auto sm:mt-6"
+                            title="حذف الحجم"
+                            @click="removeSize(index)"
+                        >
+                            <Trash2 class="size-3.5" />
+                            حذف
+                        </button>
                     </div>
+
+                    <p v-if="form.errors.sizes" class="text-xs font-bold text-destructive">{{ form.errors.sizes }}</p>
                 </div>
 
                 <!-- Images Upload Section -->

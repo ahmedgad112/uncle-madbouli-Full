@@ -1,10 +1,41 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\LowStockNotification;
 use Illuminate\Support\Facades\Notification;
+
+test('admin can create a product without entering a stock quantity', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.products.store'), [
+            'category_id' => $category->id,
+            'name' => 'فطير عسل',
+            'price' => 40,
+            'unit_type' => 'piece',
+            'is_available' => true,
+        ])
+        ->assertRedirect(route('admin.products.index'));
+
+    $product = Product::query()->where('name', 'فطير عسل')->firstOrFail();
+
+    expect((float) $product->stock_quantity)->toBeGreaterThan(0)
+        ->and($product->is_available)->toBeTrue();
+});
+
+test('product form does not ask for stock quantity', function () {
+    $source = file_get_contents(resource_path('js/pages/Admin/Products/Form.vue'));
+
+    expect($source)
+        ->not->toContain('الكمية المتاحة في المخزون')
+        ->not->toContain('حد التحذير')
+        ->not->toContain('stock_quantity')
+        ->not->toContain('low_stock_threshold');
+});
 
 test('admin can set product stock quantity', function () {
     $admin = User::factory()->admin()->create();

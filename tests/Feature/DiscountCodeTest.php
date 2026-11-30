@@ -2,6 +2,7 @@
 
 use App\Models\Customer;
 use App\Models\DiscountCode;
+use App\Models\Governorate;
 use App\Models\Product;
 use App\Models\User;
 
@@ -35,9 +36,14 @@ test('admin can create and list discount codes', function () {
 });
 
 test('customer can apply discount code at checkout', function () {
+    $governorate = Governorate::factory()->create([
+        'delivery_fee' => 25,
+        'is_active' => true,
+    ]);
     $customer = Customer::factory()->create([
         'password' => 'password',
         'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
     ]);
     $product = Product::factory()->create(['price' => 200, 'is_available' => true]);
     DiscountCode::factory()->create([
@@ -61,13 +67,18 @@ test('customer can apply discount code at checkout', function () {
         ->assertInertia(fn ($page) => $page
             ->where('discount.code', 'HALF20')
             ->where('discount.discount_amount', 80)
-            ->where('discount.total', 320));
+            ->where('discount.total', 345));
 });
 
 test('checkout creates order with discount applied', function () {
+    $governorate = Governorate::factory()->create([
+        'delivery_fee' => 25,
+        'is_active' => true,
+    ]);
     $customer = Customer::factory()->create([
         'password' => 'password',
         'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
     ]);
     $product = Product::factory()->create(['price' => 100, 'is_available' => true]);
     $code = DiscountCode::factory()->create([
@@ -92,7 +103,8 @@ test('checkout creates order with discount applied', function () {
         'subtotal' => 200,
         'discount_code' => 'SAVE15',
         'discount_amount' => 30,
-        'total_amount' => 170,
+        'delivery_fee' => 25,
+        'total_amount' => 195,
     ]);
 
     expect($code->fresh()->times_used)->toBe(1);

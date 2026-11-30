@@ -83,7 +83,7 @@ function deleteCategory(id: number) {
 
     <div class="space-y-6 pb-6">
         <AdminPageHeader
-            title="أقسام المنتجات والحلويات"
+            title="أقسام الفطير والمخبوزات"
             subtitle="تصنيف المنتجات وتسهيل التصفح للعملاء في المتجر"
             :icon="Layers"
             :badge="`${categories.length} قسم`"
@@ -143,7 +143,7 @@ function deleteCategory(id: number) {
                                 type="text"
                                 required
                                 class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
-                                placeholder="مثال: كنافة، تورتات، معمول"
+                                placeholder="مثال: فطائر اللحوم، مشلتت، بيتزا"
                             />
                             <p v-if="form.errors.name" class="mt-1 text-xs font-semibold text-destructive">{{ form.errors.name }}</p>
                         </div>
@@ -209,7 +209,7 @@ function deleteCategory(id: number) {
         <AdminEmptyState
             v-if="categories.length === 0"
             title="لا توجد أقسام مضافة بعد"
-            description="قم بإضافة قسمك الأول لتبدأ في تنظيم وعرض منتجات الباتيسري"
+            description="قم بإضافة قسمك الأول لتبدأ في تنظيم وعرض منتجات الفطير"
             :icon="Layers"
         >
             <Can permission="categories.create">

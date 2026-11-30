@@ -20,8 +20,8 @@ test('menu seeder imports feteer categories and products with menu images', func
         ->and(Product::query()->where('name', 'سجق')->where('category_id', $savory->id)->value('image'))
         ->toBe('/images/feteer_savory_sausage_1795352551694.jpg')
         ->and(Product::query()->where('name', 'نوتيلا')->value('unit_type'))->toBe(UnitType::Piece)
-        ->and(Product::query()->where('name', 'فطير مشلتت')->value('description'))
-        ->toContain('الأسعار:')
-        ->and(Product::query()->where('name', 'فطير مشلتت')->value('description'))
-        ->toContain('وسط: 135 ج.م');
+        ->and(collect(Product::query()->where('name', 'سجق')->where('category_id', $savory->id)->value('sizes'))->pluck('label')->all())
+        ->toBe(['صغير', 'وسط', 'كبير'])
+        ->and(collect(Product::query()->where('name', 'فطير مشلتت')->value('sizes'))->pluck('label')->all())
+        ->toBe(['وسط', 'كبير']);
 });

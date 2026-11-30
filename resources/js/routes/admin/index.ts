@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import products from './products'
+import addons from './addons'
 import categories from './categories'
 import branches from './branches'
 import codes from './codes'
@@ -93,6 +94,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 const admin = {
     dashboard: Object.assign(dashboard, dashboard),
 products: Object.assign(products, products),
+addons: Object.assign(addons, addons),
 categories: Object.assign(categories, categories),
 branches: Object.assign(branches, branches),
 codes: Object.assign(codes, codes),

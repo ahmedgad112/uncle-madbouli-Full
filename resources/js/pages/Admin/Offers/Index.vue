@@ -4,8 +4,8 @@ import AdminEmptyState from '@/components/admin/AdminEmptyState.vue';
 import Can from '@/components/admin/Can.vue';
 import { buildOfferDescription } from '@/lib/offerDescription';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Percent, Sparkles, Plus, CheckCircle2, XCircle, Edit3, Trash2, Gift, PackageCheck } from '@lucide/vue';
-import { computed, nextTick, ref, watch } from 'vue';
+import { Percent, Sparkles, Plus, Minus, CheckCircle2, XCircle, Edit3, Trash2, Gift, PackageCheck, ImagePlus } from '@lucide/vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 type UnitType = 'kg' | 'piece' | 'box';
 
@@ -35,6 +35,7 @@ type Offer = {
     is_currently_active: boolean;
     products_count: number;
     original_total: number;
+    image: string | null;
     products: OfferProduct[];
 };
 
@@ -66,6 +67,7 @@ const unitLabels: Record<UnitType, string> = {
 const showForm = ref(false);
 const editingOffer = ref<Offer | null>(null);
 const productSearch = ref('');
+const quantityDrafts = ref<Record<number, string>>({});
 const lastGeneratedDescription = ref('');
 const skipDescriptionSync = ref(false);
 
@@ -77,17 +79,38 @@ const form = useForm({
     starts_at: '',
     ends_at: '',
     products: [] as SelectedProduct[],
+    image: null as File | null,
+    remove_image: false,
 });
 
-const filteredProducts = computed(() => {
+const imagePreview = ref<string | null>(null);
+const imageInput = ref<HTMLInputElement | null>(null);
+let imageObjectUrl: string | null = null;
+
+const availableProducts = computed(() => {
+    const selectedIds = new Set(form.products.map((item) => item.product_id));
     const query = productSearch.value.trim().toLowerCase();
 
-    if (!query) {
-        return props.products;
-    }
+    return props.products.filter((product) => {
+        if (selectedIds.has(product.id)) {
+            return false;
+        }
 
-    return props.products.filter((product) => product.name.toLowerCase().includes(query));
+        return query === '' || product.name.toLowerCase().includes(query);
+    });
 });
+
+const selectedProductRows = computed(() =>
+    form.products.flatMap((item) => {
+        const product = props.products.find((entry) => entry.id === item.product_id);
+
+        if (!product) {
+            return [];
+        }
+
+        return [{ item, product }];
+    }),
+);
 
 const selectedProductsTotal = computed(() =>
     form.products.reduce((sum, item) => {
@@ -103,6 +126,15 @@ const selectedProductsTotal = computed(() =>
 
 function defaultQuantity(): number {
     return 1;
+}
+
+function quantityStep(unitType: UnitType): number {
+    return unitType === 'kg' ? 0.25 : 1;
+}
+
+function rememberQuantity(productId: number, quantity: number): void {
+    const rounded = Math.round(quantity * 100) / 100;
+    quantityDrafts.value[productId] = String(rounded);
 }
 
 function findSelected(productId: number): SelectedProduct | undefined {
@@ -165,6 +197,12 @@ function resetForm(offer: Offer | null = null): void {
               quantity: Number(product.quantity),
           }))
         : [];
+    quantityDrafts.value = Object.fromEntries(
+        form.products.map((item) => [item.product_id, String(item.quantity)]),
+    );
+    form.image = null;
+    form.remove_image = false;
+    setImagePreview(offer?.image ?? null);
     productSearch.value = '';
     lastGeneratedDescription.value = generatedDescription();
     form.description = !offer || !(offer.description ?? '').trim() ? lastGeneratedDescription.value : offer.description ?? '';
@@ -186,29 +224,78 @@ function openEdit(offer: Offer): void {
     showForm.value = true;
 }
 
-function toggleProduct(product: ProductOption): void {
-    const index = form.products.findIndex((item) => item.product_id === product.id);
+function addProduct(product: ProductOption): void {
+    if (isSelected(product.id)) {
+        return;
+    }
+
+    const quantity = defaultQuantity();
+
+    form.products.push({
+        product_id: product.id,
+        quantity,
+    });
+    rememberQuantity(product.id, quantity);
+}
+
+function removeProduct(productId: number): void {
+    const index = form.products.findIndex((item) => item.product_id === productId);
 
     if (index === -1) {
-        form.products.push({
-            product_id: product.id,
-            quantity: defaultQuantity(),
-        });
-
         return;
     }
 
     form.products.splice(index, 1);
+    delete quantityDrafts.value[productId];
 }
 
-function updateQuantity(productId: number, value: string | number): void {
+function changeQuantity(productId: number, unitType: UnitType, direction: 1 | -1): void {
     const selected = findSelected(productId);
 
     if (!selected) {
         return;
     }
 
-    selected.quantity = Number(value);
+    const next = Math.round((Number(selected.quantity) + direction * quantityStep(unitType)) * 100) / 100;
+
+    if (next < 0.01) {
+        return;
+    }
+
+    selected.quantity = next;
+    rememberQuantity(productId, next);
+}
+
+function onQuantityInput(productId: number, value: string): void {
+    quantityDrafts.value[productId] = value;
+
+    const selected = findSelected(productId);
+    const parsed = Number(value);
+
+    if (!selected || value.trim() === '' || !Number.isFinite(parsed) || parsed < 0.01) {
+        return;
+    }
+
+    selected.quantity = Math.round(parsed * 100) / 100;
+}
+
+function commitQuantity(productId: number): void {
+    const selected = findSelected(productId);
+
+    if (!selected) {
+        return;
+    }
+
+    const parsed = Number(quantityDrafts.value[productId] ?? '');
+
+    if (!Number.isFinite(parsed) || parsed < 0.01) {
+        rememberQuantity(productId, Number(selected.quantity) || defaultQuantity());
+
+        return;
+    }
+
+    selected.quantity = Math.round(parsed * 100) / 100;
+    rememberQuantity(productId, selected.quantity);
 }
 
 function productError(productId: number): string | undefined {
@@ -221,21 +308,63 @@ function productError(productId: number): string | undefined {
     return form.errors[`products.${index}.quantity`];
 }
 
+function setImagePreview(url: string | null): void {
+    if (imageObjectUrl) {
+        URL.revokeObjectURL(imageObjectUrl);
+        imageObjectUrl = null;
+    }
+
+    imagePreview.value = url;
+}
+
+function onOfferImage(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+
+    if (!file) {
+        return;
+    }
+
+    form.image = file;
+    form.remove_image = false;
+    imageObjectUrl = URL.createObjectURL(file);
+    imagePreview.value = imageObjectUrl;
+}
+
+function clearOfferImage(): void {
+    form.image = null;
+    form.remove_image = true;
+    setImagePreview(null);
+
+    if (imageInput.value) {
+        imageInput.value.value = '';
+    }
+}
+
+onBeforeUnmount(() => {
+    if (imageObjectUrl) {
+        URL.revokeObjectURL(imageObjectUrl);
+    }
+});
+
 function submit(): void {
     const payload = {
-        ...form.data(),
+        title: form.title,
+        description: form.description === '' ? null : form.description,
         price: Number(form.price),
+        is_active: form.is_active,
         starts_at: form.starts_at === '' ? null : form.starts_at,
         ends_at: form.ends_at === '' ? null : form.ends_at,
-        description: form.description === '' ? null : form.description,
+        remove_image: form.remove_image ? 1 : 0,
         products: form.products.map((item) => ({
             product_id: item.product_id,
             quantity: Number(item.quantity),
         })),
+        ...(form.image ? { image: form.image } : {}),
     };
 
     const options = {
         preserveScroll: true,
+        forceFormData: form.image instanceof File,
         onSuccess: () => {
             showForm.value = false;
         },
@@ -261,6 +390,10 @@ function formatPrice(value: string | number): string {
 function formatQuantity(quantity: number, unitType: UnitType): string {
     const formatted = unitType === 'kg' ? Number(quantity).toLocaleString('ar-EG') : String(Number(quantity));
 
+    if (unitType === 'piece') {
+        return formatted;
+    }
+
     return `${formatted} ${unitLabels[unitType]}`;
 }
 
@@ -285,7 +418,7 @@ function formatDate(value: string | null): string {
 
     <div class="space-y-6 pb-6">
         <AdminPageHeader
-            title="باقات وعروض الحلويات"
+            title="باقات وعروض الفطير"
             subtitle="تجميع عدة منتجات في باقة ترويجية واحدة بسعر مميز للعملاء"
             :icon="Gift"
             :badge="`${offers.length} عرض`"
@@ -367,6 +500,41 @@ function formatDate(value: string | null): string {
                             </p>
                         </div>
 
+                        <div class="sm:col-span-2">
+                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">صورة العرض</label>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <div class="flex size-24 items-center justify-center overflow-hidden rounded-2xl bg-brand-cream ring-1 ring-border">
+                                    <img v-if="imagePreview" :src="imagePreview" alt="صورة العرض" class="size-full object-cover" />
+                                    <ImagePlus v-else class="size-6 text-brand-muted" />
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        class="rounded-xl border border-brand-green/20 bg-white px-4 py-2 text-xs font-bold text-brand-green transition hover:bg-brand-cream"
+                                        @click="imageInput?.click()"
+                                    >
+                                        اختيار صورة
+                                    </button>
+                                    <button
+                                        v-if="imagePreview"
+                                        type="button"
+                                        class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                                        @click="clearOfferImage"
+                                    >
+                                        إزالة الصورة
+                                    </button>
+                                    <input
+                                        ref="imageInput"
+                                        type="file"
+                                        accept="image/*"
+                                        class="hidden"
+                                        @change="onOfferImage"
+                                    />
+                                </div>
+                            </div>
+                            <p v-if="form.errors.image" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.image }}</p>
+                        </div>
+
                         <div>
                             <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">سعر العرض النهائي (ج.م) <span class="text-brand-orange">*</span></label>
                             <input
@@ -408,64 +576,121 @@ function formatDate(value: string | null): string {
                         </div>
                     </div>
 
-                    <div>
-                        <div class="mb-2 flex items-center justify-between">
-                            <label class="block text-xs font-bold uppercase tracking-wider text-brand-muted">
-                                الأصناف المكونة للباقة (منتجان على الأقل)
-                            </label>
-                            <span class="text-xs font-extrabold text-brand-orange">
-                                {{ form.products.length }} صنف محدد
-                            </span>
+                    <div class="flex flex-col-reverse gap-4 lg:grid lg:grid-cols-2">
+                        <div class="rounded-3xl border border-brand-orange/30 bg-white p-4">
+                            <div class="mb-3 flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-brand-muted">
+                                    الكميات في الباقة
+                                </label>
+                                <span class="text-xs font-extrabold text-brand-orange">
+                                    {{ form.products.length }} صنف
+                                </span>
+                            </div>
+
+                            <p
+                                v-if="selectedProductRows.length === 0"
+                                class="rounded-2xl bg-brand-cream/50 px-4 py-6 text-center text-xs font-semibold leading-6 text-brand-muted"
+                            >
+                                اختار صنفين على الأقل من القائمة، وبعدين حدد كمية كل صنف هنا.
+                            </p>
+
+                            <div v-else class="space-y-2">
+                                <div
+                                    v-for="{ item, product } in selectedProductRows"
+                                    :key="item.product_id"
+                                    class="rounded-2xl bg-brand-cream/40 p-3 ring-1 ring-brand-orange/20"
+                                >
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-black text-brand-green">{{ product.name }}</p>
+                                            <p class="text-[11px] font-semibold text-brand-muted">
+                                                {{ formatPrice(product.price) }} ج.م<span v-if="product.unit_type !== 'piece'"> / {{ unitLabels[product.unit_type] }}</span>
+                                                · الإجمالي {{ formatPrice(Number(product.price) * Number(item.quantity)) }} ج.م
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="shrink-0 rounded-xl px-2 py-1 text-[11px] font-bold text-destructive transition hover:bg-rose-50"
+                                            @click="removeProduct(product.id)"
+                                        >
+                                            إزالة
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-3 flex items-center gap-2">
+                                        <span class="text-[11px] font-bold text-brand-muted">الكمية</span>
+                                        <div class="flex items-center overflow-hidden rounded-xl border border-border bg-white">
+                                            <button
+                                                type="button"
+                                                class="px-3 py-2 text-brand-green transition hover:bg-brand-cream"
+                                                aria-label="إنقاص الكمية"
+                                                @click="changeQuantity(product.id, product.unit_type, -1)"
+                                            >
+                                                <Minus class="size-3.5" />
+                                            </button>
+                                            <input
+                                                :value="quantityDrafts[product.id] ?? item.quantity"
+                                                type="number"
+                                                min="0.01"
+                                                :step="quantityStep(product.unit_type)"
+                                                class="w-16 border-x border-border bg-white py-2 text-center text-sm font-black text-brand-green outline-none"
+                                                @input="onQuantityInput(product.id, ($event.target as HTMLInputElement).value)"
+                                                @blur="commitQuantity(product.id)"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="px-3 py-2 text-brand-green transition hover:bg-brand-cream"
+                                                aria-label="زيادة الكمية"
+                                                @click="changeQuantity(product.id, product.unit_type, 1)"
+                                            >
+                                                <Plus class="size-3.5" />
+                                            </button>
+                                        </div>
+                                        <span v-if="product.unit_type !== 'piece'" class="text-xs font-black text-brand-orange">{{ unitLabels[product.unit_type] }}</span>
+                                    </div>
+                                    <p v-if="productError(product.id)" class="mt-1 text-xs font-bold text-destructive">
+                                        {{ productError(product.id) }}
+                                    </p>
+                                </div>
+                            </div>
+                            <p v-if="form.errors.products" class="mt-2 text-xs font-bold text-destructive">{{ form.errors.products }}</p>
                         </div>
 
-                        <input
-                            v-model="productSearch"
-                            type="search"
-                            class="mb-3 w-full rounded-2xl border border-border bg-white px-4 py-2 text-xs font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none"
-                            placeholder="ابحث باسم المنتج لإضافته..."
-                        />
-
-                        <div class="max-h-72 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-white p-3">
-                            <div
-                                v-for="product in filteredProducts"
-                                :key="product.id"
-                                class="rounded-2xl p-3 transition"
-                                :class="isSelected(product.id) ? 'bg-brand-orange/10 ring-1 ring-brand-orange/40' : 'bg-brand-cream/20 hover:bg-brand-cream/60'"
-                            >
-                                <div class="flex flex-wrap items-center justify-between gap-3">
-                                    <label class="flex min-w-0 cursor-pointer items-center gap-3">
-                                        <input
-                                            type="checkbox"
-                                            class="size-4 rounded border-border text-brand-orange focus:ring-brand-orange"
-                                            :checked="isSelected(product.id)"
-                                            @change="toggleProduct(product)"
-                                        />
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-bold text-brand-green">{{ product.name }}</span>
-                                            <span class="text-[11px] font-semibold text-brand-muted">
-                                                {{ formatPrice(product.price) }} ج.م / {{ unitLabels[product.unit_type] }}
-                                            </span>
+                        <div class="rounded-3xl border border-border/60 bg-white p-4">
+                            <label class="mb-3 block text-xs font-bold uppercase tracking-wider text-brand-muted">
+                                اختيار الأصناف
+                            </label>
+                            <input
+                                v-model="productSearch"
+                                type="search"
+                                class="mb-3 w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-xs font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none"
+                                placeholder="ابحث باسم المنتج..."
+                            />
+                            <div class="max-h-80 space-y-2 overflow-y-auto">
+                                <p
+                                    v-if="availableProducts.length === 0"
+                                    class="rounded-2xl bg-brand-cream/40 px-4 py-6 text-center text-xs font-semibold text-brand-muted"
+                                >
+                                    مفيش أصناف مطابقة للبحث.
+                                </p>
+                                <button
+                                    v-for="product in availableProducts"
+                                    :key="product.id"
+                                    type="button"
+                                    class="flex w-full items-center justify-between gap-3 rounded-2xl bg-brand-cream/30 px-3 py-2.5 text-start transition hover:bg-brand-orange/10"
+                                    @click="addProduct(product)"
+                                >
+                                    <span class="min-w-0">
+                                        <span class="block truncate text-xs font-bold text-brand-green">{{ product.name }}</span>
+                                        <span class="text-[11px] font-semibold text-brand-muted">
+                                            {{ formatPrice(product.price) }} ج.م<span v-if="product.unit_type !== 'piece'"> / {{ unitLabels[product.unit_type] }}</span>
                                         </span>
-                                    </label>
-
-                                    <div
-                                        v-if="isSelected(product.id)"
-                                        class="flex items-center gap-2"
-                                        @click.stop
-                                    >
-                                        <input
-                                            type="number"
-                                            class="w-20 rounded-xl border border-border bg-white px-2 py-1 text-xs font-bold text-brand-green text-center"
-                                            min="0.01"
-                                            step="any"
-                                            :value="findSelected(product.id)?.quantity"
-                                            @input="updateQuantity(product.id, ($event.target as HTMLInputElement).value)"
-                                        />
-                                        <span class="text-xs font-bold text-brand-orange">
-                                            {{ unitLabels[product.unit_type] }}
-                                        </span>
-                                    </div>
-                                </div>
+                                    </span>
+                                    <span class="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[11px] font-black text-brand-orange ring-1 ring-brand-orange/30">
+                                        <Plus class="size-3" />
+                                        إضافة
+                                    </span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -498,7 +723,7 @@ function formatDate(value: string | null): string {
         <AdminEmptyState
             v-if="offers.length === 0"
             title="لا توجد عروض مضافة"
-            description="أنشئ عرضك الأول لتقديم باقات حلويات مخفضة وجذابة للعملاء"
+            description="أنشئ عرضك الأول لتقديم باقات فطير مخفضة وجذابة للعملاء"
             :icon="Gift"
         />
 
@@ -509,6 +734,12 @@ function formatDate(value: string | null): string {
                 class="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-orange/40 hover:shadow-md"
             >
                 <div>
+                    <img
+                        v-if="offer.image"
+                        :src="offer.image"
+                        :alt="offer.title"
+                        class="mb-4 h-36 w-full rounded-2xl object-cover"
+                    />
                     <div class="mb-4 flex items-start justify-between gap-3">
                         <div>
                             <span class="inline-flex items-center gap-1 rounded-full bg-brand-orange/15 px-3 py-0.5 text-xs font-black text-brand-orange">

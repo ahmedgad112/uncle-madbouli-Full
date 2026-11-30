@@ -360,7 +360,7 @@ class CartService
                 'unit_price' => $unitPrice,
                 'quantity' => $qty,
                 'total_price' => round($qty * $unitPrice, 2),
-                'image' => MediaUrl::resolve($offer->products->first()?->image),
+                'image' => MediaUrl::resolve($offer->coverImagePath()),
                 'max_quantity' => max(1, $offer->maxAvailablePackages()),
                 'products' => $offer->products->map(fn (Product $product): array => [
                     'id' => $product->id,

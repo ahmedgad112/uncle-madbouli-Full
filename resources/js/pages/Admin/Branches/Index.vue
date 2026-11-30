@@ -96,7 +96,7 @@ function deleteBranch(id: number) {
 
     <div class="space-y-6 pb-6">
         <AdminPageHeader
-            title="فروع الباتيسري"
+            title="فروع عم مدبولي"
             subtitle="إدارة بيانات ومواقع فروع عم مدبولي واستقبال الطلبات"
             :icon="Store"
             :badge="`${branches.length} فرع`"

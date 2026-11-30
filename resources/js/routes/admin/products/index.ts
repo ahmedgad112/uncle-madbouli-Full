@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ProductController::index
- * @see app/Http/Controllers/Admin/ProductController.php:24
+ * @see app/Http/Controllers/Admin/ProductController.php:29
  * @route '/admin/products'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,8 +78,63 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     index.form = indexForm
 /**
+* @see \App\Http\Controllers\Admin\ProductController::importMethod
+ * @see app/Http/Controllers/Admin/ProductController.php:65
+ * @route '/admin/products/import'
+ */
+export const importMethod = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: importMethod.url(options),
+    method: 'post',
+})
+
+importMethod.definition = {
+    methods: ["post"],
+    url: '/admin/products/import',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\ProductController::importMethod
+ * @see app/Http/Controllers/Admin/ProductController.php:65
+ * @route '/admin/products/import'
+ */
+importMethod.url = (options?: RouteQueryOptions) => {
+    return importMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\ProductController::importMethod
+ * @see app/Http/Controllers/Admin/ProductController.php:65
+ * @route '/admin/products/import'
+ */
+importMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: importMethod.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Admin\ProductController::importMethod
+ * @see app/Http/Controllers/Admin/ProductController.php:65
+ * @route '/admin/products/import'
+ */
+    const importMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: importMethod.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Admin\ProductController::importMethod
+ * @see app/Http/Controllers/Admin/ProductController.php:65
+ * @route '/admin/products/import'
+ */
+        importMethodForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: importMethod.url(options),
+            method: 'post',
+        })
+    
+    importMethod.form = importMethodForm
+/**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +149,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -103,7 +158,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +167,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +177,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
     const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +187,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
         createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +196,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ProductController::create
- * @see app/Http/Controllers/Admin/ProductController.php:35
+ * @see app/Http/Controllers/Admin/ProductController.php:40
  * @route '/admin/products/create'
  */
         createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +212,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:49
+ * @see app/Http/Controllers/Admin/ProductController.php:104
  * @route '/admin/products'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +227,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:49
+ * @see app/Http/Controllers/Admin/ProductController.php:104
  * @route '/admin/products'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +236,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:49
+ * @see app/Http/Controllers/Admin/ProductController.php:104
  * @route '/admin/products'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +246,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:49
+ * @see app/Http/Controllers/Admin/ProductController.php:104
  * @route '/admin/products'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +256,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::store
- * @see app/Http/Controllers/Admin/ProductController.php:49
+ * @see app/Http/Controllers/Admin/ProductController.php:104
  * @route '/admin/products'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,7 +267,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
 export const edit = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -227,7 +282,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
 edit.url = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -260,7 +315,7 @@ edit.url = (args: { product: number | { id: number } } | [product: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
 edit.get = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -269,7 +324,7 @@ edit.get = (args: { product: number | { id: number } } | [product: number | { id
 })
 /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
 edit.head = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -279,7 +334,7 @@ edit.head = (args: { product: number | { id: number } } | [product: number | { i
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
     const editForm = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -289,7 +344,7 @@ edit.head = (args: { product: number | { id: number } } | [product: number | { i
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
         editForm.get = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -298,7 +353,7 @@ edit.head = (args: { product: number | { id: number } } | [product: number | { i
         })
             /**
 * @see \App\Http\Controllers\Admin\ProductController::edit
- * @see app/Http/Controllers/Admin/ProductController.php:74
+ * @see app/Http/Controllers/Admin/ProductController.php:129
  * @route '/admin/products/{product}/edit'
  */
         editForm.head = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -314,7 +369,7 @@ edit.head = (args: { product: number | { id: number } } | [product: number | { i
     edit.form = editForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:85
+ * @see app/Http/Controllers/Admin/ProductController.php:140
  * @route '/admin/products/{product}'
  */
 export const update = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -329,7 +384,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:85
+ * @see app/Http/Controllers/Admin/ProductController.php:140
  * @route '/admin/products/{product}'
  */
 update.url = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -362,7 +417,7 @@ update.url = (args: { product: number | { id: number } } | [product: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:85
+ * @see app/Http/Controllers/Admin/ProductController.php:140
  * @route '/admin/products/{product}'
  */
 update.put = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -372,7 +427,7 @@ update.put = (args: { product: number | { id: number } } | [product: number | { 
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:85
+ * @see app/Http/Controllers/Admin/ProductController.php:140
  * @route '/admin/products/{product}'
  */
     const updateForm = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -387,7 +442,7 @@ update.put = (args: { product: number | { id: number } } | [product: number | { 
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::update
- * @see app/Http/Controllers/Admin/ProductController.php:85
+ * @see app/Http/Controllers/Admin/ProductController.php:140
  * @route '/admin/products/{product}'
  */
         updateForm.put = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -403,7 +458,7 @@ update.put = (args: { product: number | { id: number } } | [product: number | { 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::toggleAvailability
- * @see app/Http/Controllers/Admin/ProductController.php:137
+ * @see app/Http/Controllers/Admin/ProductController.php:192
  * @route '/admin/products/{product}/availability'
  */
 export const toggleAvailability = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -418,7 +473,7 @@ toggleAvailability.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::toggleAvailability
- * @see app/Http/Controllers/Admin/ProductController.php:137
+ * @see app/Http/Controllers/Admin/ProductController.php:192
  * @route '/admin/products/{product}/availability'
  */
 toggleAvailability.url = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -451,7 +506,7 @@ toggleAvailability.url = (args: { product: number | { id: number } } | [product:
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::toggleAvailability
- * @see app/Http/Controllers/Admin/ProductController.php:137
+ * @see app/Http/Controllers/Admin/ProductController.php:192
  * @route '/admin/products/{product}/availability'
  */
 toggleAvailability.patch = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -461,7 +516,7 @@ toggleAvailability.patch = (args: { product: number | { id: number } } | [produc
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::toggleAvailability
- * @see app/Http/Controllers/Admin/ProductController.php:137
+ * @see app/Http/Controllers/Admin/ProductController.php:192
  * @route '/admin/products/{product}/availability'
  */
     const toggleAvailabilityForm = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -476,7 +531,7 @@ toggleAvailability.patch = (args: { product: number | { id: number } } | [produc
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::toggleAvailability
- * @see app/Http/Controllers/Admin/ProductController.php:137
+ * @see app/Http/Controllers/Admin/ProductController.php:192
  * @route '/admin/products/{product}/availability'
  */
         toggleAvailabilityForm.patch = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -492,7 +547,7 @@ toggleAvailability.patch = (args: { product: number | { id: number } } | [produc
     toggleAvailability.form = toggleAvailabilityForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::updateStock
- * @see app/Http/Controllers/Admin/ProductController.php:113
+ * @see app/Http/Controllers/Admin/ProductController.php:168
  * @route '/admin/products/{product}/stock'
  */
 export const updateStock = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -507,7 +562,7 @@ updateStock.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::updateStock
- * @see app/Http/Controllers/Admin/ProductController.php:113
+ * @see app/Http/Controllers/Admin/ProductController.php:168
  * @route '/admin/products/{product}/stock'
  */
 updateStock.url = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -540,7 +595,7 @@ updateStock.url = (args: { product: number | { id: number } } | [product: number
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::updateStock
- * @see app/Http/Controllers/Admin/ProductController.php:113
+ * @see app/Http/Controllers/Admin/ProductController.php:168
  * @route '/admin/products/{product}/stock'
  */
 updateStock.patch = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -550,7 +605,7 @@ updateStock.patch = (args: { product: number | { id: number } } | [product: numb
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::updateStock
- * @see app/Http/Controllers/Admin/ProductController.php:113
+ * @see app/Http/Controllers/Admin/ProductController.php:168
  * @route '/admin/products/{product}/stock'
  */
     const updateStockForm = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -565,7 +620,7 @@ updateStock.patch = (args: { product: number | { id: number } } | [product: numb
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::updateStock
- * @see app/Http/Controllers/Admin/ProductController.php:113
+ * @see app/Http/Controllers/Admin/ProductController.php:168
  * @route '/admin/products/{product}/stock'
  */
         updateStockForm.patch = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -581,7 +636,7 @@ updateStock.patch = (args: { product: number | { id: number } } | [product: numb
     updateStock.form = updateStockForm
 /**
 * @see \App\Http\Controllers\Admin\ProductController::destroy
- * @see app/Http/Controllers/Admin/ProductController.php:161
+ * @see app/Http/Controllers/Admin/ProductController.php:216
  * @route '/admin/products/{product}'
  */
 export const destroy = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -596,7 +651,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::destroy
- * @see app/Http/Controllers/Admin/ProductController.php:161
+ * @see app/Http/Controllers/Admin/ProductController.php:216
  * @route '/admin/products/{product}'
  */
 destroy.url = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -629,7 +684,7 @@ destroy.url = (args: { product: number | { id: number } } | [product: number | {
 
 /**
 * @see \App\Http\Controllers\Admin\ProductController::destroy
- * @see app/Http/Controllers/Admin/ProductController.php:161
+ * @see app/Http/Controllers/Admin/ProductController.php:216
  * @route '/admin/products/{product}'
  */
 destroy.delete = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -639,7 +694,7 @@ destroy.delete = (args: { product: number | { id: number } } | [product: number 
 
     /**
 * @see \App\Http\Controllers\Admin\ProductController::destroy
- * @see app/Http/Controllers/Admin/ProductController.php:161
+ * @see app/Http/Controllers/Admin/ProductController.php:216
  * @route '/admin/products/{product}'
  */
     const destroyForm = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -654,7 +709,7 @@ destroy.delete = (args: { product: number | { id: number } } | [product: number 
 
             /**
 * @see \App\Http\Controllers\Admin\ProductController::destroy
- * @see app/Http/Controllers/Admin/ProductController.php:161
+ * @see app/Http/Controllers/Admin/ProductController.php:216
  * @route '/admin/products/{product}'
  */
         destroyForm.delete = (args: { product: number | { id: number } } | [product: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -670,6 +725,7 @@ destroy.delete = (args: { product: number | { id: number } } | [product: number 
     destroy.form = destroyForm
 const products = {
     index: Object.assign(index, index),
+import: Object.assign(importMethod, importMethod),
 create: Object.assign(create, create),
 store: Object.assign(store, store),
 edit: Object.assign(edit, edit),

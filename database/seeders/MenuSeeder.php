@@ -287,12 +287,12 @@ class MenuSeeder extends Seeder
 
         $labels = $productData['size_labels'] ?? match (count($prices)) {
             2 => ['وسط', 'كبير'],
-            default => ['رول', 'وسط', 'كبير'],
+            default => ['صغير', 'وسط', 'كبير'],
         };
 
         $ids = match (count($prices)) {
             2 => ['medium', 'large'],
-            default => ['roll', 'medium', 'large'],
+            default => ['small', 'medium', 'large'],
         };
 
         return collect($prices)

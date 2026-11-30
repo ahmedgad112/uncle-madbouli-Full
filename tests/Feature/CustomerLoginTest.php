@@ -14,16 +14,26 @@ test('staff login page is available for admin dashboard access', function () {
         ->assertInertia(fn ($page) => $page->component('auth/Login'));
 });
 
+test('customer login sends staff to the admin login on the same site', function () {
+    $page = file_get_contents(resource_path('js/pages/Customer/Login.vue'));
+    $staffLogin = file_get_contents(resource_path('js/routes/index.ts'));
+    $staffForm = file_get_contents(resource_path('js/routes/login/index.ts'));
+
+    expect($page)->toContain('staffLogin.url()');
+    expect($staffLogin)->toContain("url: '/login'");
+    expect($staffForm)->toContain("url: '/login'");
+});
+
 test('document titles use the shop name instead of laravel', function () {
     $this->get(route('login'))
         ->assertSuccessful()
-        ->assertSee('<title>عم مدبولي</title>', false)
-        ->assertDontSee('<title>Laravel</title>', false);
+        ->assertSee('عم مدبولي</title>', false)
+        ->assertDontSee('Laravel</title>', false);
 
     $this->get(route('customer.login'))
         ->assertSuccessful()
-        ->assertSee('<title>عم مدبولي</title>', false)
-        ->assertDontSee('<title>Laravel</title>', false);
+        ->assertSee('عم مدبولي</title>', false)
+        ->assertDontSee('Laravel</title>', false);
 
     expect(config('app.name'))->toBe('عم مدبولي');
 });

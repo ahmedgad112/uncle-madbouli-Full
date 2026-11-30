@@ -206,7 +206,7 @@ function addToCart(event?: MouseEvent): void {
                                 </h2>
 
                                 <p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-brand-muted sm:mt-2 sm:line-clamp-none sm:text-sm">
-                                    {{ product.description || 'حلويات فاخرة محبوبة بتركيبة السمن البلدي الطبيعي 100%' }}
+                                    {{ product.description || 'فطير مصري أصيل بالسمن البلدي الطبيعي 100%' }}
                                 </p>
 
                                 <div class="mt-3 flex items-center justify-between gap-2 rounded-xl border border-amber-200/60 bg-amber-50/70 p-2.5 text-[10px] font-semibold text-brand-green sm:mt-4 sm:rounded-2xl sm:p-3 sm:text-xs">

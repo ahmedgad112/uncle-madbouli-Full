@@ -19,7 +19,7 @@ import { login as staffLogin } from '@/routes';
                     <AppLogoIcon class="size-12 rounded-[14px] bg-white object-cover p-1 sm:size-16 sm:rounded-[18px]" />
                 </div>
                 <h1 class="text-xl font-black text-brand-green sm:text-3xl">مرحباً بعودتك 🥐</h1>
-                <p class="mt-1.5 text-xs font-medium text-brand-muted sm:mt-2 sm:text-sm">سجّل دخولك لمتابعة طلباتك واستمتاع بأشهى الحلويات</p>
+                <p class="mt-1.5 text-xs font-medium text-brand-muted sm:mt-2 sm:text-sm">سجّل دخولك لمتابعة طلباتك واستمتع بفطير عم مدبولي</p>
             </div>
 
             <div class="glass-card overflow-hidden rounded-2xl border border-amber-200/60 p-5 shadow-2xl sm:rounded-3xl sm:p-8">

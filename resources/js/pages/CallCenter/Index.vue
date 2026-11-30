@@ -627,7 +627,7 @@ function submitOrder(): void {
                                 <CakeSlice class="size-4 sm:size-5" />
                             </div>
                             <div class="min-w-0">
-                                <h2 class="text-sm font-extrabold text-brand-green sm:text-base">قائمة الحلويات والأصناف المتاحة</h2>
+                                <h2 class="text-sm font-extrabold text-brand-green sm:text-base">قائمة الفطير والأصناف المتاحة</h2>
                                 <p class="text-[11px] font-semibold text-brand-muted sm:text-xs">اضغط على كارت المنتج أو استخدم زر الإضافة السريع لضمّ الصنف للسلة</p>
                             </div>
                         </div>
@@ -654,7 +654,7 @@ function submitOrder(): void {
                                 : 'bg-brand-cream/60 text-brand-green hover:bg-brand-cream'"
                             @click="selectedCategoryId = 'all'"
                         >
-                            جميع الحلويات ({{ products.length }})
+                            جميع الأصناف ({{ products.length }})
                         </button>
                         <button
                             v-for="cat in productCategories"

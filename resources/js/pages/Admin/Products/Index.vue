@@ -9,8 +9,9 @@ import AdminCardRow from '@/components/admin/AdminCardRow.vue';
 import AdminEmptyState from '@/components/admin/AdminEmptyState.vue';
 import AdminRecordCard from '@/components/admin/AdminRecordCard.vue';
 import { useCan } from '@/composables/useCan';
-import { Head, Link, router } from '@inertiajs/vue3';
-import { FilterX, Package, Plus, Edit3, Trash2, CheckCircle2, XCircle, AlertTriangle } from '@lucide/vue';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { FileSpreadsheet, FilterX, Package, Plus, Edit3, Trash2, CheckCircle2, XCircle, AlertTriangle, Download } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 type Product = {
@@ -59,6 +60,11 @@ defineOptions({
 const search = ref('');
 const categoryFilter = ref('');
 const stockFilter = ref('');
+const importOpen = ref(false);
+const importFileInput = ref<HTMLInputElement | null>(null);
+const importForm = useForm<{ file: File | null }>({
+    file: null,
+});
 
 const unitLabels: Record<string, string> = {
     kg: 'كجم',
@@ -170,6 +176,25 @@ function saveStock(product: Product) {
 function formatPrice(price: string): string {
     return Number(price).toLocaleString('ar-EG');
 }
+
+function onImportFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    importForm.file = input.files?.[0] ?? null;
+    importForm.clearErrors('file');
+}
+
+function submitImport(): void {
+    importForm.post('/admin/products/import', {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: (page) => {
+            if (!page.props.errors.file) {
+                importOpen.value = false;
+                importForm.reset();
+            }
+        },
+    });
+}
 </script>
 
 <template>
@@ -177,13 +202,21 @@ function formatPrice(price: string): string {
 
     <div class="space-y-6 pb-6">
         <AdminPageHeader
-            title="قائمة المنتجات والحلويات"
+            title="قائمة منتجات الفطير"
             subtitle="عرض وتعديل أسعار ومخزون منتجات عم مدبولي"
             :icon="Package"
             :badge="`${products.length} منتج`"
         >
             <template #actions>
                 <Can permission="products.create">
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-2xl border border-brand-green/20 bg-white px-4 py-2.5 text-sm font-bold text-brand-green shadow-sm transition hover:border-brand-orange/40 hover:text-brand-orange"
+                        @click="importOpen = true"
+                    >
+                        <FileSpreadsheet class="size-4" />
+                        رفع شيت إكسل
+                    </button>
                     <Link
                         href="/admin/products/create"
                         class="inline-flex items-center gap-2 rounded-2xl bg-brand-orange px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-brand-orange/20 transition hover:bg-brand-orange/90 active:scale-95"
@@ -194,6 +227,66 @@ function formatPrice(price: string): string {
                 </Can>
             </template>
         </AdminPageHeader>
+
+        <Dialog v-model:open="importOpen">
+            <DialogContent class="border-border bg-white text-brand-green sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle class="text-start text-brand-green">استيراد المنتجات من إكسل</DialogTitle>
+                    <DialogDescription class="text-start leading-6 text-brand-muted">
+                        الشيت فيه القسم، اسم المنتج، الوصف، السعر، وحدة البيع، والحجم وسعره لو موجودين.
+                        لو اسم المنتج موجود قبل كده، السعر والبيانات هتتحدث.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div class="space-y-4">
+                    <a
+                        href="/admin/products/import/template"
+                        class="inline-flex items-center gap-2 rounded-2xl border border-brand-orange/30 bg-brand-cream/60 px-4 py-2.5 text-sm font-bold text-brand-green transition hover:border-brand-orange"
+                    >
+                        <Download class="size-4 text-brand-orange" />
+                        تنزيل نموذج الشيت
+                    </a>
+
+                    <div class="rounded-2xl bg-brand-cream/40 px-4 py-3 text-xs font-semibold leading-6 text-brand-muted">
+                        وحدة البيع: قطعة أو كجم أو علبة.
+                        اكتب المنتج مرة واحدة. الحجم وسعره في عمودين، ولو فيه أكتر من حجم زود عمود حجم وعمود سعر الحجم في نفس الصف.
+                    </div>
+
+                    <div>
+                        <span class="mb-1.5 block text-xs font-bold text-brand-green">ملف الإكسل</span>
+                        <input
+                            ref="importFileInput"
+                            type="file"
+                            accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+                            class="hidden"
+                            @change="onImportFile"
+                        />
+                        <button
+                            type="button"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-brand-orange/40 bg-white px-4 py-3 text-sm font-bold text-brand-green transition hover:bg-brand-cream/50"
+                            @click="importFileInput?.click()"
+                        >
+                            <FileSpreadsheet class="size-4 text-brand-orange" />
+                            {{ importForm.file ? importForm.file.name : 'اختيار الشيت' }}
+                        </button>
+                    </div>
+
+                    <p v-if="importForm.errors.file" class="whitespace-pre-line text-xs font-bold leading-6 text-red-600">
+                        {{ importForm.errors.file }}
+                    </p>
+
+                    <button
+                        type="button"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-orange px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-orange/90 disabled:opacity-50"
+                        :disabled="importForm.processing || !importForm.file"
+                        @click="submitImport"
+                    >
+                        <FileSpreadsheet class="size-4" />
+                        {{ importForm.processing ? 'جاري الاستيراد...' : 'استيراد المنتجات' }}
+                    </button>
+                </div>
+            </DialogContent>
+        </Dialog>
 
         <AdminFilterBar title="تصفية البحث">
             <template #actions>
@@ -231,7 +324,7 @@ function formatPrice(price: string): string {
         <AdminEmptyState
             v-if="filteredProducts.length === 0"
             title="لم يتم العثور على أي منتج"
-            :description="hasActiveFilters ? 'لا توجد نتائج مطابقة لخيارات البحث الحالية' : 'ابدأ بإضافة أول صنف لقائمة الحلويات'"
+            :description="hasActiveFilters ? 'لا توجد نتائج مطابقة لخيارات البحث الحالية' : 'ابدأ بإضافة أول صنف لقائمة الفطير'"
             :icon="Package"
         >
             <Can permission="products.create">

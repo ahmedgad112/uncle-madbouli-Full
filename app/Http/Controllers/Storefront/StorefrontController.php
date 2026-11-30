@@ -481,7 +481,7 @@ class StorefrontController extends Controller
             'description' => $offer->description,
             'price' => $offer->price,
             'original_total' => $offer->productsOriginalTotal(),
-            'image' => $products[0]['image'] ?? null,
+            'image' => MediaUrl::resolve($offer->coverImagePath()),
             'products' => $products,
         ];
     }

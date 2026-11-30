@@ -20,6 +20,7 @@ test('admin can create a product with multiple images', function () {
         'price' => 250,
         'unit_type' => 'kg',
         'is_available' => true,
+        'stock_quantity' => 10,
         'images' => [
             UploadedFile::fake()->image('product-1.jpg'),
             UploadedFile::fake()->image('product-2.jpg'),
@@ -67,6 +68,7 @@ test('admin can remove existing product images on update', function () {
         'price' => $product->price,
         'unit_type' => $product->unit_type->value,
         'is_available' => true,
+        'stock_quantity' => $product->stock_quantity,
         'remove_image_ids' => [$firstImage->id],
         'images' => [
             UploadedFile::fake()->image('product-3.jpg'),

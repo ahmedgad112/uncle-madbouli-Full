@@ -1,5 +1,6 @@
 import DashboardController from './DashboardController'
 import ProductController from './ProductController'
+import AddonController from './AddonController'
 import CategoryController from './CategoryController'
 import BranchController from './BranchController'
 import CodeController from './CodeController'
@@ -15,6 +16,7 @@ import GovernorateController from './GovernorateController'
 const Admin = {
     DashboardController: Object.assign(DashboardController, DashboardController),
 ProductController: Object.assign(ProductController, ProductController),
+AddonController: Object.assign(AddonController, AddonController),
 CategoryController: Object.assign(CategoryController, CategoryController),
 BranchController: Object.assign(BranchController, BranchController),
 CodeController: Object.assign(CodeController, CodeController),

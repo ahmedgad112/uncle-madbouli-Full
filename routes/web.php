@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AddonController as AdminAddonController;
 use App\Http\Controllers\Admin\BranchController as AdminBranchController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CodeController as AdminCodeController;
@@ -93,6 +94,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/products', [AdminProductController::class, 'index'])
             ->middleware('permission:products.view')
             ->name('products.index');
+        Route::get('/products/import/template', [AdminProductController::class, 'importTemplate'])
+            ->middleware('permission:products.create')
+            ->name('products.import.template');
+        Route::post('/products/import', [AdminProductController::class, 'import'])
+            ->middleware('permission:products.create')
+            ->name('products.import');
         Route::get('/products/create', [AdminProductController::class, 'create'])
             ->middleware('permission:products.create')
             ->name('products.create');
@@ -114,6 +121,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
             ->middleware('permission:products.delete')
             ->name('products.destroy');
+
+        Route::get('/addons', [AdminAddonController::class, 'index'])
+            ->middleware('permission:products.view')
+            ->name('addons.index');
+        Route::post('/addons', [AdminAddonController::class, 'store'])
+            ->middleware('permission:products.create')
+            ->name('addons.store');
+        Route::put('/addons/{addon}', [AdminAddonController::class, 'update'])
+            ->middleware('permission:products.update')
+            ->name('addons.update');
+        Route::delete('/addons/{addon}', [AdminAddonController::class, 'destroy'])
+            ->middleware('permission:products.delete')
+            ->name('addons.destroy');
 
         Route::get('/categories', [AdminCategoryController::class, 'index'])
             ->middleware('permission:categories.view')

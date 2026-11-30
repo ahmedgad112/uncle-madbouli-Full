@@ -14,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string|null $description
  * @property string $price
+ * @property string|null $image
  * @property bool $is_active
  * @property Carbon|null $starts_at
  * @property Carbon|null $ends_at
@@ -30,6 +31,7 @@ class Offer extends Model
         'title',
         'description',
         'price',
+        'image',
         'is_active',
         'starts_at',
         'ends_at',
@@ -94,6 +96,15 @@ class Offer extends Model
         }
 
         return true;
+    }
+
+    public function coverImagePath(): ?string
+    {
+        if (filled($this->image)) {
+            return $this->image;
+        }
+
+        return $this->products->first()?->image;
     }
 
     public function productQuantity(Product $product): float

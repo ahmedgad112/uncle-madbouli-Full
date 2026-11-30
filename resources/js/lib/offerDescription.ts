@@ -159,7 +159,7 @@ export function formatOfferItemQuantity(quantity: number, unitType: ProductUnitT
     }
 
     if (unitType === 'piece') {
-        return formatCountedUnitInWords(quantity, 'قطعة', 'قطعتين', 'قطع');
+        return String(quantity);
     }
 
     return formatCountedUnitInWords(quantity, 'علبة', 'علبتين', 'علب');

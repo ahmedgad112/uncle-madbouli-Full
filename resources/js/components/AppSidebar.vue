@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Headphones, History, LayoutGrid, Layers, Package, Percent, Receipt, Shield, Store, Tag, Truck, UserRound, Users, BarChart3 } from '@lucide/vue';
+import { Headphones, History, LayoutGrid, Layers, Package, Percent, Receipt, Shield, Sparkles, Store, Tag, Truck, UserRound, Users, BarChart3 } from '@lucide/vue';
 import { computed } from 'vue';
 import { useCan } from '@/composables/useCan';
 import AppLogo from '@/components/AppLogo.vue';
@@ -45,6 +45,7 @@ const navGroups = computed<NavGroup[]>(() => {
     }
     if (can('products.view')) {
         catalogItems.push({ title: 'المنتجات', href: '/admin/products', icon: Package });
+        catalogItems.push({ title: 'الإضافات', href: '/admin/addons', icon: Sparkles });
     }
     if (can('branches.view')) {
         catalogItems.push({ title: 'الفروع', href: '/admin/branches', icon: Store });

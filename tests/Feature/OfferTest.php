@@ -2,9 +2,12 @@
 
 use App\Enums\UnitType;
 use App\Models\Customer;
+use App\Models\Governorate;
 use App\Models\Offer;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('admin can create and list offers with product quantities', function () {
     $admin = User::factory()->admin()->create();
@@ -175,9 +178,14 @@ test('storefront offers page shows currently active offers with quantities', fun
 });
 
 test('customer can add weighted offer to cart and checkout at offer price', function () {
+    $governorate = Governorate::factory()->create([
+        'delivery_fee' => 20,
+        'is_active' => true,
+    ]);
     $customer = Customer::factory()->create([
         'password' => 'password',
         'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
     ]);
     $kgProduct = Product::factory()->create([
         'price' => 100,
@@ -225,7 +233,8 @@ test('customer can add weighted offer to cart and checkout at offer price', func
     $this->assertDatabaseHas('orders', [
         'customer_id' => $customer->id,
         'subtotal' => 150,
-        'total_amount' => 150,
+        'delivery_fee' => 20,
+        'total_amount' => 170,
     ]);
 
     $orderItems = $customer->orders()->first()->items;
@@ -233,6 +242,79 @@ test('customer can add weighted offer to cart and checkout at offer price', func
     expect((float) $orderItems->sum('total_price'))->toBe(150.0);
     expect((float) $orderItems->firstWhere('product_id', $kgProduct->id)->quantity_or_weight)->toBe(1.5);
     expect((float) $orderItems->firstWhere('product_id', $pieceProduct->id)->quantity_or_weight)->toBe(2.0);
+});
+
+test('admin can upload replace and remove an offer image', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $products = Product::factory()->count(2)->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.offers.store'), [
+            'title' => 'عرض بصورة',
+            'price' => 120,
+            'is_active' => true,
+            'products' => [
+                ['product_id' => $products[0]->id, 'quantity' => 1],
+                ['product_id' => $products[1]->id, 'quantity' => 1],
+            ],
+            'image' => UploadedFile::fake()->image('offer.jpg'),
+        ])
+        ->assertRedirect(route('admin.offers.index'));
+
+    $offer = Offer::query()->where('title', 'عرض بصورة')->firstOrFail();
+
+    expect($offer->image)->not->toBeNull();
+    Storage::disk('public')->assertExists($offer->image);
+
+    $this->actingAs($admin)
+        ->get(route('storefront.offers'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->where('offers.0.image', Storage::url($offer->image)));
+
+    $original = $offer->image;
+    $replacement = UploadedFile::fake()->image('offer-new.jpg');
+
+    $this->actingAs($admin)
+        ->put(route('admin.offers.update', $offer), [
+            'title' => 'عرض بصورة',
+            'price' => 120,
+            'is_active' => true,
+            'remove_image' => false,
+            'products' => [
+                ['product_id' => $products[0]->id, 'quantity' => 1],
+                ['product_id' => $products[1]->id, 'quantity' => 1],
+            ],
+            'image' => $replacement,
+        ])
+        ->assertRedirect(route('admin.offers.index'));
+
+    $offer->refresh();
+
+    expect($offer->image)->not->toBe($original);
+    Storage::disk('public')->assertMissing($original);
+    Storage::disk('public')->assertExists($offer->image);
+
+    $this->actingAs($admin)
+        ->put(route('admin.offers.update', $offer), [
+            'title' => 'عرض بصورة',
+            'price' => 120,
+            'is_active' => true,
+            'remove_image' => true,
+            'products' => [
+                ['product_id' => $products[0]->id, 'quantity' => 1],
+                ['product_id' => $products[1]->id, 'quantity' => 1],
+            ],
+        ])
+        ->assertRedirect(route('admin.offers.index'));
+
+    $removed = $offer->image;
+    $offer->refresh();
+
+    expect($offer->image)->toBeNull();
+    Storage::disk('public')->assertMissing($removed);
 });
 
 test('user without permission cannot manage offers', function () {

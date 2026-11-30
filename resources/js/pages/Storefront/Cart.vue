@@ -62,17 +62,11 @@ const page = usePage();
 const cartState = useCartState();
 hydrateCart(props.cart);
 
-const cart = computed<Cart>(() => {
-    if (Array.isArray(cartState.items) && (cartState.count > 0 || cartState.items.length > 0 || cartState.subtotal > 0)) {
-        return {
-            count: cartState.count,
-            subtotal: cartState.subtotal,
-            items: cartState.items as CartItem[],
-        };
-    }
-
-    return props.cart;
-});
+const cart = computed<Cart>(() => ({
+    count: cartState.count,
+    subtotal: cartState.subtotal,
+    items: cartState.items as CartItem[],
+}));
 
 const { isServiceClosed, closedMessage, requireOrderingAvailable } = useStorefrontService();
 

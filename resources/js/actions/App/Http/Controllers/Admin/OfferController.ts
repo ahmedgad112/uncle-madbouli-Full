@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\OfferController::index
- * @see app/Http/Controllers/Admin/OfferController.php:18
+ * @see app/Http/Controllers/Admin/OfferController.php:22
  * @route '/admin/offers'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\OfferController::store
- * @see app/Http/Controllers/Admin/OfferController.php:39
+ * @see app/Http/Controllers/Admin/OfferController.php:43
  * @route '/admin/offers'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::store
- * @see app/Http/Controllers/Admin/OfferController.php:39
+ * @see app/Http/Controllers/Admin/OfferController.php:43
  * @route '/admin/offers'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::store
- * @see app/Http/Controllers/Admin/OfferController.php:39
+ * @see app/Http/Controllers/Admin/OfferController.php:43
  * @route '/admin/offers'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\OfferController::store
- * @see app/Http/Controllers/Admin/OfferController.php:39
+ * @see app/Http/Controllers/Admin/OfferController.php:43
  * @route '/admin/offers'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\OfferController::store
- * @see app/Http/Controllers/Admin/OfferController.php:39
+ * @see app/Http/Controllers/Admin/OfferController.php:43
  * @route '/admin/offers'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\OfferController::update
- * @see app/Http/Controllers/Admin/OfferController.php:72
+ * @see app/Http/Controllers/Admin/OfferController.php:79
  * @route '/admin/offers/{offer}'
  */
 export const update = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::update
- * @see app/Http/Controllers/Admin/OfferController.php:72
+ * @see app/Http/Controllers/Admin/OfferController.php:79
  * @route '/admin/offers/{offer}'
  */
 update.url = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { offer: number | { id: number } } | [offer: number | { id: 
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::update
- * @see app/Http/Controllers/Admin/OfferController.php:72
+ * @see app/Http/Controllers/Admin/OfferController.php:79
  * @route '/admin/offers/{offer}'
  */
 update.put = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ update.put = (args: { offer: number | { id: number } } | [offer: number | { id: 
 
     /**
 * @see \App\Http\Controllers\Admin\OfferController::update
- * @see app/Http/Controllers/Admin/OfferController.php:72
+ * @see app/Http/Controllers/Admin/OfferController.php:79
  * @route '/admin/offers/{offer}'
  */
     const updateForm = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.put = (args: { offer: number | { id: number } } | [offer: number | { id: 
 
             /**
 * @see \App\Http\Controllers\Admin\OfferController::update
- * @see app/Http/Controllers/Admin/OfferController.php:72
+ * @see app/Http/Controllers/Admin/OfferController.php:79
  * @route '/admin/offers/{offer}'
  */
         updateForm.put = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.put = (args: { offer: number | { id: number } } | [offer: number | { id: 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\OfferController::destroy
- * @see app/Http/Controllers/Admin/OfferController.php:103
+ * @see app/Http/Controllers/Admin/OfferController.php:113
  * @route '/admin/offers/{offer}'
  */
 export const destroy = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::destroy
- * @see app/Http/Controllers/Admin/OfferController.php:103
+ * @see app/Http/Controllers/Admin/OfferController.php:113
  * @route '/admin/offers/{offer}'
  */
 destroy.url = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { offer: number | { id: number } } | [offer: number | { id:
 
 /**
 * @see \App\Http\Controllers\Admin\OfferController::destroy
- * @see app/Http/Controllers/Admin/OfferController.php:103
+ * @see app/Http/Controllers/Admin/OfferController.php:113
  * @route '/admin/offers/{offer}'
  */
 destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { 
 
     /**
 * @see \App\Http\Controllers\Admin\OfferController::destroy
- * @see app/Http/Controllers/Admin/OfferController.php:103
+ * @see app/Http/Controllers/Admin/OfferController.php:113
  * @route '/admin/offers/{offer}'
  */
     const destroyForm = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { offer: number | { id: number } } | [offer: number | { 
 
             /**
 * @see \App\Http\Controllers\Admin\OfferController::destroy
- * @see app/Http/Controllers/Admin/OfferController.php:103
+ * @see app/Http/Controllers/Admin/OfferController.php:113
  * @route '/admin/offers/{offer}'
  */
         destroyForm.delete = (args: { offer: number | { id: number } } | [offer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

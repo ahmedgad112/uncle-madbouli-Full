@@ -275,7 +275,7 @@ function changeBranch(branchId: string): void {
                     تحديد فرع الكاشير
                 </h2>
                 <p class="text-sm font-semibold text-brand-muted">
-                    اختر الفرع لمتابعة طلباته وتغيير حالات تجهيز وتسليم الحلويات
+                    اختر الفرع لمتابعة طلباته وتغيير حالات تجهيز وتسليم الفطير
                 </p>
             </div>
 
@@ -443,7 +443,7 @@ function changeBranch(branchId: string): void {
                             <p
                                 class="text-[11px] font-black tracking-wider text-brand-green uppercase"
                             >
-                                محتويات الأصناف والحلويات:
+                                محتويات الأصناف:
                             </p>
                             <ul
                                 class="space-y-2 text-xs font-semibold text-brand-green"

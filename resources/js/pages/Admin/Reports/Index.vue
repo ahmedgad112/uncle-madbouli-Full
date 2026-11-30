@@ -461,7 +461,7 @@ function branchOrdersUrl(branchId: number): string {
             <div class="rounded-3xl border border-border/50 bg-white p-6 shadow-sm">
                 <div class="mb-4 flex items-center gap-2.5">
                     <Layers class="size-5 text-brand-orange" />
-                    <h2 class="text-base font-extrabold text-brand-green">مبيعات أقسام الحلويات</h2>
+                    <h2 class="text-base font-extrabold text-brand-green">مبيعات أقسام الفطير</h2>
                 </div>
                 <!-- Mobile list -->
                 <div class="space-y-3 md:hidden">
