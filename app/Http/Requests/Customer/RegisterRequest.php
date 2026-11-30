@@ -34,6 +34,16 @@ class RegisterRequest extends FormRequest
     /**
      * @return array<string, string>
      */
+    public function messages(): array
+    {
+        return [
+            'password.uncompromised' => 'كلمة المرور دي اتسرّبت قبل كده على الإنترنت ومش آمنة. اختار كلمة مرور مختلفة وما تكونش مستخدمة في مكان تاني.',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
     public function attributes(): array
     {
         return [

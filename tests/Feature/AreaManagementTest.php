@@ -4,6 +4,8 @@ use App\Models\Area;
 use App\Models\Customer;
 use App\Models\Governorate;
 use App\Models\User;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Validation\Rules\Password;
 
 test('admin can add governorates and areas', function () {
     $admin = User::factory()->admin()->create();
@@ -148,6 +150,34 @@ test('customer registration requires an area when the governorate has areas', fu
         ->assertSessionHasNoErrors();
 
     expect(Customer::findByPrimaryPhone('01098765432')?->area_id)->toBe($maadi->id);
+});
+
+test('customer registration shows an Arabic message for leaked passwords', function () {
+    $cairo = Governorate::factory()->create();
+
+    $this->app->instance(UncompromisedVerifier::class, new class implements UncompromisedVerifier
+    {
+        public function verify($data): bool
+        {
+            return false;
+        }
+    });
+    Password::defaults(fn (): ?Password => Password::min(8)->uncompromised());
+
+    try {
+        $this->post(route('customer.register.store'), [
+            'name' => 'أحمد محمد',
+            'phone' => '01098765432',
+            'address' => 'شارع 9',
+            'governorate_id' => $cairo->id,
+            'password' => 'Aa123456789@',
+            'password_confirmation' => 'Aa123456789@',
+        ])->assertSessionHasErrors(['password' => 'كلمة المرور دي اتسرّبت قبل كده على الإنترنت ومش آمنة. اختار كلمة مرور مختلفة وما تكونش مستخدمة في مكان تاني.']);
+    } finally {
+        Password::defaults(fn (): ?Password => null);
+    }
+
+    $this->assertGuest('customer');
 });
 
 test('customer registration does not require an area when the governorate has none', function () {
