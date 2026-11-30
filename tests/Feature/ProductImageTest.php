@@ -111,3 +111,30 @@ test('product detail page returns all product images', function () {
             ->component('Storefront/ProductDetail')
             ->has('product.images', 2));
 });
+
+test('a product created without an image uses the brand logo', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create();
+
+    $this->actingAs($admin)->post(route('admin.products.store'), [
+        'category_id' => $category->id,
+        'name' => 'منتج بدون صورة',
+        'price' => 40,
+        'unit_type' => 'piece',
+        'is_available' => true,
+    ])->assertRedirect(route('admin.products.index'));
+
+    $product = Product::query()->where('name', 'منتج بدون صورة')->first();
+
+    expect($product)->not->toBeNull()
+        ->and($product->image)->toBeNull()
+        ->and($product->displayImageUrl())->toBe(Product::PLACEHOLDER_IMAGE);
+
+    $this->get(route('storefront.menu'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->where('products', fn ($products): bool => collect($products)->contains(
+                fn (array $item): bool => $item['name'] === 'منتج بدون صورة'
+                    && $item['image'] === Product::PLACEHOLDER_IMAGE,
+            )));
+});

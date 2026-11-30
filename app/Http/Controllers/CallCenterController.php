@@ -29,7 +29,10 @@ class CallCenterController extends Controller
                 ->where('is_available', true)
                 ->with('category:id,name')
                 ->orderBy('name')
-                ->get(['id', 'name', 'price', 'unit_type', 'image', 'category_id']),
+                ->get(['id', 'name', 'price', 'unit_type', 'image', 'category_id'])
+                ->each(function (Product $product): void {
+                    $product->setAttribute('image', $product->displayImageUrl());
+                }),
             'branches' => Branch::query()
                 ->where('is_active', true)
                 ->orderBy('name', 'asc')

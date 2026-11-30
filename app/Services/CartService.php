@@ -305,7 +305,7 @@ class CartService
                 'unit_price' => $unitPrice,
                 'quantity' => $qty,
                 'total_price' => round($qty * $unitPrice, 2),
-                'image' => MediaUrl::resolve($product->image),
+                'image' => $product->displayImageUrl(),
                 'max_quantity' => (float) $product->stock_quantity,
                 'products' => [],
                 'original_total' => null,

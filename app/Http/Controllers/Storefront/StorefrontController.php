@@ -470,7 +470,7 @@ class StorefrontController extends Controller
             'id' => $product->id,
             'name' => $product->name,
             'price' => $product->price,
-            'image' => MediaUrl::resolve($product->image),
+            'image' => $product->displayImageUrl(),
             'quantity' => $offer->productQuantity($product),
             'unit_type' => $product->unit_type->value,
         ])->values()->all();

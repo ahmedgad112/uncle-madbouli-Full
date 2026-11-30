@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
 export const searchCustomer = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ searchCustomer.definition = {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
 searchCustomer.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ searchCustomer.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
 searchCustomer.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ searchCustomer.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
 searchCustomer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ searchCustomer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
     /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
     const searchCustomerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ searchCustomer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
             /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
         searchCustomerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ searchCustomer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
         })
             /**
 * @see \App\Http\Controllers\CallCenterController::searchCustomer
- * @see app/Http/Controllers/CallCenterController.php:42
+ * @see app/Http/Controllers/CallCenterController.php:45
  * @route '/call-center/customers/search'
  */
         searchCustomerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ searchCustomer.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
     searchCustomer.form = searchCustomerForm
 /**
 * @see \App\Http\Controllers\CallCenterController::storeCustomer
- * @see app/Http/Controllers/CallCenterController.php:57
+ * @see app/Http/Controllers/CallCenterController.php:60
  * @route '/call-center/customers'
  */
 export const storeCustomer = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ storeCustomer.definition = {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::storeCustomer
- * @see app/Http/Controllers/CallCenterController.php:57
+ * @see app/Http/Controllers/CallCenterController.php:60
  * @route '/call-center/customers'
  */
 storeCustomer.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ storeCustomer.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::storeCustomer
- * @see app/Http/Controllers/CallCenterController.php:57
+ * @see app/Http/Controllers/CallCenterController.php:60
  * @route '/call-center/customers'
  */
 storeCustomer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +191,7 @@ storeCustomer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CallCenterController::storeCustomer
- * @see app/Http/Controllers/CallCenterController.php:57
+ * @see app/Http/Controllers/CallCenterController.php:60
  * @route '/call-center/customers'
  */
     const storeCustomerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +201,7 @@ storeCustomer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CallCenterController::storeCustomer
- * @see app/Http/Controllers/CallCenterController.php:57
+ * @see app/Http/Controllers/CallCenterController.php:60
  * @route '/call-center/customers'
  */
         storeCustomerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,7 +212,7 @@ storeCustomer.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     storeCustomer.form = storeCustomerForm
 /**
 * @see \App\Http\Controllers\CallCenterController::storeOrder
- * @see app/Http/Controllers/CallCenterController.php:70
+ * @see app/Http/Controllers/CallCenterController.php:73
  * @route '/call-center/orders'
  */
 export const storeOrder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +227,7 @@ storeOrder.definition = {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::storeOrder
- * @see app/Http/Controllers/CallCenterController.php:70
+ * @see app/Http/Controllers/CallCenterController.php:73
  * @route '/call-center/orders'
  */
 storeOrder.url = (options?: RouteQueryOptions) => {
@@ -236,7 +236,7 @@ storeOrder.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CallCenterController::storeOrder
- * @see app/Http/Controllers/CallCenterController.php:70
+ * @see app/Http/Controllers/CallCenterController.php:73
  * @route '/call-center/orders'
  */
 storeOrder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -246,7 +246,7 @@ storeOrder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\CallCenterController::storeOrder
- * @see app/Http/Controllers/CallCenterController.php:70
+ * @see app/Http/Controllers/CallCenterController.php:73
  * @route '/call-center/orders'
  */
     const storeOrderForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -256,7 +256,7 @@ storeOrder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\CallCenterController::storeOrder
- * @see app/Http/Controllers/CallCenterController.php:70
+ * @see app/Http/Controllers/CallCenterController.php:73
  * @route '/call-center/orders'
  */
         storeOrderForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

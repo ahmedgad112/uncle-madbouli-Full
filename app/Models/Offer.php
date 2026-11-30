@@ -104,7 +104,13 @@ class Offer extends Model
             return $this->image;
         }
 
-        return $this->products->first()?->image;
+        $productImage = $this->products->first()?->image;
+
+        if (filled($productImage)) {
+            return $productImage;
+        }
+
+        return $this->products->isNotEmpty() ? Product::PLACEHOLDER_IMAGE : null;
     }
 
     public function productQuantity(Product $product): float

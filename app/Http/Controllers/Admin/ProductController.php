@@ -257,7 +257,7 @@ class ProductController extends Controller
             'description' => $product->description,
             'price' => $product->price,
             'unit_type' => $product->unit_type->value,
-            'image' => MediaUrl::resolve($product->image),
+            'image' => $product->displayImageUrl(),
             'is_available' => $product->is_available,
             'stock_quantity' => $product->stock_quantity,
             'low_stock_threshold' => $product->low_stock_threshold,

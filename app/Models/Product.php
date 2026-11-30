@@ -28,6 +28,8 @@ use Illuminate\Support\Carbon;
  */
 class Product extends Model
 {
+    public const PLACEHOLDER_IMAGE = '/images/brand-logo.png';
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
@@ -142,8 +144,19 @@ class Product extends Model
             return $urls;
         }
 
-        $cover = MediaUrl::resolve($this->image);
+        return [$this->displayImageUrl()];
+    }
 
-        return $cover !== null ? [$cover] : [];
+    public function displayImageUrl(): string
+    {
+        if ($this->relationLoaded('images') && $this->images->isNotEmpty()) {
+            $fromGallery = MediaUrl::resolve($this->images->first()?->path);
+
+            if ($fromGallery !== null) {
+                return $fromGallery;
+            }
+        }
+
+        return MediaUrl::resolve($this->image) ?? self::PLACEHOLDER_IMAGE;
     }
 }

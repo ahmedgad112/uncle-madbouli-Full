@@ -10,7 +10,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
-use App\Support\MediaUrl;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,7 +60,7 @@ class CategoryController extends Controller
                     'description' => $product->description,
                     'price' => $product->price,
                     'unit_type' => $product->unit_type->value,
-                    'image' => MediaUrl::resolve($product->image),
+                    'image' => $product->displayImageUrl(),
                     'is_available' => $product->is_available,
                 ])->values()->all()
                 : [],
