@@ -86,12 +86,23 @@ class Governorate extends Model
     }
 
     /**
-     * @return list<array{id: int, name: string, delivery_fee: float, is_active: bool}>
+     * @return HasMany<Area, $this>
+     */
+    public function areas(): HasMany
+    {
+        return $this->hasMany(Area::class);
+    }
+
+    /**
+     * @return list<array{id: int, name: string, delivery_fee: float, is_active: bool, areas: list<array{id: int, name: string, is_active: bool}>}>
      */
     public static function toOptions(bool $activeOnly = true): array
     {
         return static::query()
             ->when($activeOnly, fn (Builder $query): Builder => $query->active())
+            ->with(['areas' => fn ($query) => $query
+                ->when($activeOnly, fn ($areaQuery) => $areaQuery->active())
+                ->ordered()])
             ->ordered()
             ->get(['id', 'name', 'delivery_fee', 'is_active'])
             ->map(fn (self $governorate): array => [
@@ -99,6 +110,14 @@ class Governorate extends Model
                 'name' => $governorate->name,
                 'delivery_fee' => (float) $governorate->delivery_fee,
                 'is_active' => $governorate->is_active,
+                'areas' => $governorate->areas
+                    ->map(fn (Area $area): array => [
+                        'id' => $area->id,
+                        'name' => $area->name,
+                        'is_active' => $area->is_active,
+                    ])
+                    ->values()
+                    ->all(),
             ])
             ->all();
     }

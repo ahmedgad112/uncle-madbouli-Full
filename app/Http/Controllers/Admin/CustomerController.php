@@ -22,7 +22,7 @@ class CustomerController extends Controller
     {
         return Inertia::render('Admin/Customers/Index', [
             'customers' => Customer::query()
-                ->with('governorate:id,name')
+                ->with(['governorate:id,name', 'area:id,name'])
                 ->withCount(['orders', 'productReviews'])
                 ->orderByDesc('created_at')
                 ->get()
@@ -33,7 +33,7 @@ class CustomerController extends Controller
 
     public function show(Customer $customer): Response
     {
-        $customer->load('governorate:id,name');
+        $customer->load(['governorate:id,name', 'area:id,name']);
         $customer->loadCount(['orders', 'productReviews']);
 
         $orders = $customer->orders()
@@ -84,7 +84,7 @@ class CustomerController extends Controller
             return response()->json(['customer' => null]);
         }
 
-        $customer = Customer::findByAnyPhone($phone)?->loadMissing('governorate');
+        $customer = Customer::findByAnyPhone($phone)?->loadMissing(['governorate', 'area']);
 
         return response()->json([
             'customer' => $customer,
@@ -106,7 +106,7 @@ class CustomerController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'customer' => $customer->fresh(['governorate']),
+                'customer' => $customer->fresh(['governorate', 'area']),
                 'message' => 'Customer saved successfully.',
             ]);
         }
@@ -176,6 +176,8 @@ class CustomerController extends Controller
      *     address: string|null,
      *     governorate_id: int|null,
      *     governorate: string|null,
+     *     area_id: int|null,
+     *     area: string|null,
      *     notes: string|null,
      *     email: string|null,
      *     orders_count: int,
@@ -192,6 +194,8 @@ class CustomerController extends Controller
             'address' => $customer->address,
             'governorate_id' => $customer->governorate_id,
             'governorate' => $customer->governorate?->name,
+            'area_id' => $customer->area_id,
+            'area' => $customer->area?->name,
             'notes' => $customer->notes,
             'email' => $customer->email,
             'orders_count' => (int) ($customer->orders_count ?? 0),

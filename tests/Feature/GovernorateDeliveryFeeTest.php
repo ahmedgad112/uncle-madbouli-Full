@@ -23,7 +23,7 @@ test('admin can update governorate delivery fees', function () {
     expect($source)
         ->not->toContain('رسوم التوصيل الافتراضية')
         ->not->toContain('حفظ رسوم التوصيل')
-        ->toContain('أسعار التوصيل حسب المحافظة');
+        ->toContain('المحافظات والمناطق وأسعار التوصيل');
 
     $this->actingAs($admin)
         ->put(route('admin.governorates.update'), [

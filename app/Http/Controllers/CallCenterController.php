@@ -50,7 +50,7 @@ class CallCenterController extends Controller
             return response()->json(['customer' => null]);
         }
 
-        $customer = Customer::findByAnyPhone($phone)?->loadMissing('governorate');
+        $customer = Customer::findByAnyPhone($phone)?->loadMissing(['governorate', 'area']);
 
         return response()->json([
             'customer' => $customer,
@@ -65,7 +65,7 @@ class CallCenterController extends Controller
         );
 
         return response()->json([
-            'customer' => $customer->fresh(['governorate']),
+            'customer' => $customer->fresh(['governorate', 'area']),
             'message' => 'Customer saved successfully.',
         ]);
     }

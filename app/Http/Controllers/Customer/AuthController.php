@@ -57,7 +57,7 @@ class AuthController extends Controller
     public function register(RegisterRequest $request): RedirectResponse
     {
         $customer = Customer::query()->create(
-            $request->safe()->only(['name', 'phone', 'email', 'address', 'governorate_id', 'password']),
+            $request->safe()->only(['name', 'phone', 'email', 'address', 'governorate_id', 'area_id', 'password']),
         );
 
         Auth::guard('customer')->login($customer);

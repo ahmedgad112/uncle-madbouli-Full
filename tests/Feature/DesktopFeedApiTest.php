@@ -47,7 +47,7 @@ it('returns new website orders and customers for the desktop app', function (): 
         ->assertJsonPath('customers.0.name', 'جديد');
 });
 
-it('only returns orders and customers created today', function (): void {
+it('only returns orders created today, but customers from any date', function (): void {
     $oldCustomer = Customer::factory()->create([
         'name' => 'قديم',
         'created_at' => now()->subDay(),
@@ -68,9 +68,10 @@ it('only returns orders and customers created today', function (): void {
         ->getJson('/api/desktop/feed')
         ->assertOk()
         ->assertJsonCount(1, 'orders')
-        ->assertJsonCount(1, 'customers')
+        ->assertJsonCount(2, 'customers')
         ->assertJsonPath('orders.0.id', $todayOrder->id)
-        ->assertJsonPath('customers.0.id', $todayCustomer->id);
+        ->assertJsonPath('customers.0.name', 'قديم')
+        ->assertJsonPath('customers.1.name', 'اليوم');
 });
 
 it('returns an empty feed when there is nothing new', function (): void {

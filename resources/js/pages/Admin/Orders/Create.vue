@@ -25,6 +25,7 @@ type Customer = {
     secondary_phone: string | null;
     address: string | null;
     governorate_id?: number | null;
+    area_id?: number | null;
     notes: string | null;
     email: string | null;
 };
@@ -33,6 +34,7 @@ type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
+    areas: Array<{ id: number; name: string }>;
 };
 
 type CartItem = {
@@ -74,9 +76,14 @@ const customerForm = ref({
     secondary_phone: '',
     address: '',
     governorate_id: '' as number | '',
+    area_id: '' as number | '',
     notes: '',
     email: '',
 });
+
+const availableAreas = computed(
+    () => props.governorates.find((governorate) => governorate.id === Number(customerForm.value.governorate_id))?.areas ?? [],
+);
 
 const selectedProductId = ref<number | null>(null);
 const quantity = ref<number>(1);
@@ -135,6 +142,7 @@ function resetCustomerForm(phone: string): void {
         secondary_phone: '',
         address: '',
         governorate_id: '',
+        area_id: '',
         notes: '',
         email: '',
     };
@@ -158,6 +166,7 @@ function applyCustomer(data: Customer): void {
         secondary_phone: data.secondary_phone ?? '',
         address: data.address ?? '',
         governorate_id: data.governorate_id ?? '',
+        area_id: data.area_id ?? '',
         notes: data.notes ?? '',
         email: data.email ?? '',
     };
@@ -167,6 +176,10 @@ function applyCustomer(data: Customer): void {
 watch(
     () => customerForm.value.governorate_id,
     (id) => {
+        if (!availableAreas.value.some((area) => area.id === Number(customerForm.value.area_id))) {
+            customerForm.value.area_id = '';
+        }
+
         deliveryFee.value = feeForGovernorate(id);
     },
 );
@@ -369,6 +382,18 @@ function submitOrder(): void {
                                     :value="governorate.id"
                                 >
                                     {{ governorate.name }} ({{ governorate.delivery_fee }} ج.م)
+                                </option>
+                            </select>
+                        </div>
+                        <div v-if="availableAreas.length">
+                            <label class="mb-1 block text-xs font-semibold">المنطقة</label>
+                            <select
+                                v-model="customerForm.area_id"
+                                class="w-full rounded-xl border border-border px-3 py-2 text-sm"
+                            >
+                                <option value="">— اختر المنطقة —</option>
+                                <option v-for="area in availableAreas" :key="area.id" :value="area.id">
+                                    {{ area.name }}
                                 </option>
                             </select>
                         </div>

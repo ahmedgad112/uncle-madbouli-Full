@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Models\Customer;
+use App\Rules\AreaBelongsToGovernorate;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,6 +37,7 @@ class UpdateProfileRequest extends FormRequest
             ],
             'address' => ['required', 'string', 'max:500'],
             'governorate_id' => ['required', 'integer', Rule::exists('governorates', 'id')->where('is_active', true)],
+            'area_id' => ['nullable', 'integer', new AreaBelongsToGovernorate(requiredWhenGovernorateHasAreas: true)],
         ];
     }
 
@@ -46,6 +48,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'governorate_id' => 'المحافظة',
+            'area_id' => 'المنطقة',
         ];
     }
 
@@ -53,6 +56,10 @@ class UpdateProfileRequest extends FormRequest
     {
         if ($this->email === '' || $this->email === null) {
             $this->merge(['email' => null]);
+        }
+
+        if ($this->area_id === '' || $this->area_id === '0') {
+            $this->merge(['area_id' => null]);
         }
     }
 }

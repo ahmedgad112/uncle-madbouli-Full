@@ -9,6 +9,7 @@ import {
     FileText,
     Image as ImageIcon,
     Layout,
+    MapPin,
     Megaphone,
     MessageSquareQuote,
     Plus,
@@ -31,11 +32,33 @@ type PaymentMethodItem = {
 };
 
 
+type AreaOption = {
+    id: number;
+    name: string;
+    is_active: boolean;
+};
+
 type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
     is_active: boolean;
+    areas: AreaOption[];
+};
+
+type AreaRow = {
+    id: number | null;
+    name: string;
+    is_active: boolean;
+};
+
+type GovernorateRow = {
+    uid: string;
+    id: number | null;
+    name: string;
+    delivery_fee: number;
+    is_active: boolean;
+    areas: AreaRow[];
 };
 
 type ShopSettings = {
@@ -144,13 +167,66 @@ function withLiveBranchCount(stats: StatItem[]): StatItem[] {
     );
 }
 
-const governorateForm = useForm({
+let rowCounter = 0;
+
+function nextRowUid(): string {
+    rowCounter += 1;
+
+    return `governorate-row-${rowCounter}`;
+}
+
+const governorateForm = useForm<{ governorates: GovernorateRow[] }>({
     governorates: props.governorates.map((governorate) => ({
+        uid: nextRowUid(),
         id: governorate.id,
+        name: governorate.name,
         delivery_fee: governorate.delivery_fee,
         is_active: governorate.is_active,
+        areas: governorate.areas.map((area) => ({ ...area })),
     })),
 });
+
+const expandedGovernorates = ref<Record<string, boolean>>({});
+
+const governorateErrors = computed(() =>
+    Object.entries(governorateForm.errors)
+        .filter(([key]) => key === 'governorates' || key.startsWith('governorates.'))
+        .map(([, message]) => message),
+);
+
+function toggleGovernorateAreas(uid: string): void {
+    expandedGovernorates.value[uid] = !expandedGovernorates.value[uid];
+}
+
+function addGovernorate(): void {
+    const uid = nextRowUid();
+
+    governorateForm.governorates.push({
+        uid,
+        id: null,
+        name: '',
+        delivery_fee: 0,
+        is_active: true,
+        areas: [],
+    });
+    expandedGovernorates.value[uid] = true;
+}
+
+function removeGovernorate(index: number): void {
+    if (governorateForm.governorates.length <= 1) {
+        return;
+    }
+
+    governorateForm.governorates.splice(index, 1);
+}
+
+function addArea(governorateIndex: number): void {
+    governorateForm.governorates[governorateIndex].areas.push({ id: null, name: '', is_active: true });
+}
+
+function removeArea(governorateIndex: number, areaIndex: number): void {
+    governorateForm.governorates[governorateIndex].areas.splice(areaIndex, 1);
+}
 
 function clockValue(value: string | null | undefined, fallback: string): string {
     if (!value) {
@@ -538,49 +614,131 @@ function submitHero(): void {
                     <Truck class="size-4 stroke-[2.2]" />
                 </div>
                 <div>
-                    <h2 class="text-base font-extrabold text-white">أسعار التوصيل حسب المحافظة</h2>
-                    <p class="text-xs text-white/80">يُحسب سعر التوصيل للعميل تلقائياً حسب محافظته</p>
+                    <h2 class="text-base font-extrabold text-white">المحافظات والمناطق وأسعار التوصيل</h2>
+                    <p class="text-xs text-white/80">أضف المحافظات والمناطق ليختار منها العميل، ويُحسب سعر التوصيل حسب محافظته</p>
                 </div>
             </div>
-            <div class="p-6">
-                <p v-if="governorateForm.errors.governorates" class="mb-4 text-xs font-bold text-destructive">{{ governorateForm.errors.governorates }}</p>
-                <div class="overflow-hidden rounded-2xl border border-border/60">
-                    <div class="grid grid-cols-[1fr_7rem_5.5rem] gap-3 border-b border-border/60 bg-brand-cream/50 px-4 py-2.5 text-[11px] font-extrabold text-brand-muted uppercase">
-                        <span>المحافظة</span>
-                        <span>سعر التوصيل</span>
-                        <span class="text-center">نشطة</span>
-                    </div>
-                    <div
-                        v-for="(row, index) in governorateForm.governorates"
-                        :key="row.id"
-                        class="grid grid-cols-[1fr_7rem_5.5rem] items-center gap-3 border-b border-border/40 px-4 py-2.5 last:border-b-0"
-                    >
-                        <p class="text-sm font-bold text-brand-green">{{ governorates[index]?.name }}</p>
-                        <div class="relative">
+            <div class="space-y-3 p-6">
+                <ul v-if="governorateErrors.length" class="space-y-1 rounded-2xl border border-rose-200 bg-rose-50 p-3">
+                    <li v-for="message in governorateErrors" :key="message" class="text-xs font-bold text-destructive">{{ message }}</li>
+                </ul>
+
+                <div
+                    v-for="(row, index) in governorateForm.governorates"
+                    :key="row.uid"
+                    class="overflow-hidden rounded-2xl border border-border/60 bg-brand-cream/20"
+                >
+                    <div class="grid grid-cols-[1fr_6.5rem_auto] items-end gap-3 p-4 sm:grid-cols-[1fr_7rem_4.5rem_auto]">
+                        <div class="col-span-3 sm:col-span-1">
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">اسم المحافظة</label>
+                            <input
+                                v-model="row.name"
+                                type="text"
+                                required
+                                maxlength="255"
+                                placeholder="مثال: القاهرة"
+                                class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">سعر التوصيل</label>
                             <input
                                 v-model.number="row.delivery_fee"
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 required
-                                class="w-full rounded-xl border border-border bg-white px-2 py-2 text-sm font-black text-brand-orange focus:border-brand-orange focus:outline-none"
+                                class="w-full rounded-xl border border-border bg-white px-2 py-2.5 text-sm font-black text-brand-orange focus:border-brand-orange focus:outline-none"
                             />
                         </div>
-                        <label class="flex items-center justify-center">
+                        <label class="flex cursor-pointer items-center gap-2 pb-2.5">
                             <input
                                 v-model="row.is_active"
                                 type="checkbox"
                                 class="size-4 rounded border-amber-300 accent-brand-orange"
                             />
+                            <span class="text-xs font-bold text-brand-green">نشطة</span>
                         </label>
+                        <div class="flex items-center gap-2 pb-0.5">
+                            <button
+                                type="button"
+                                class="inline-flex items-center gap-1 rounded-xl border border-brand-green/20 bg-white px-3 py-2 text-[11px] font-bold text-brand-green transition hover:bg-brand-cream"
+                                @click="toggleGovernorateAreas(row.uid)"
+                            >
+                                <MapPin class="size-3.5" />
+                                المناطق ({{ row.areas.length }})
+                            </button>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 p-2 text-rose-700 transition hover:bg-rose-100 disabled:opacity-40"
+                                :disabled="governorateForm.governorates.length <= 1"
+                                :aria-label="`حذف ${row.name || 'المحافظة'}`"
+                                @click="removeGovernorate(index)"
+                            >
+                                <Trash2 class="size-3.5" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-if="expandedGovernorates[row.uid]" class="space-y-2 border-t border-border/50 bg-white/70 p-4">
+                        <p v-if="!row.areas.length" class="text-xs font-semibold text-brand-muted">
+                            لا توجد مناطق لهذه المحافظة. إن لم تضف مناطق فلن يُطلب من العميل اختيار منطقة.
+                        </p>
+                        <div
+                            v-for="(area, areaIndex) in row.areas"
+                            :key="area.id ?? `new-${areaIndex}`"
+                            class="flex items-center gap-3"
+                        >
+                            <input
+                                v-model="area.name"
+                                type="text"
+                                required
+                                maxlength="255"
+                                placeholder="اسم المنطقة"
+                                class="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                            />
+                            <label class="flex cursor-pointer items-center gap-2">
+                                <input
+                                    v-model="area.is_active"
+                                    type="checkbox"
+                                    class="size-4 rounded border-amber-300 accent-brand-orange"
+                                />
+                                <span class="text-xs font-bold text-brand-green">نشطة</span>
+                            </label>
+                            <button
+                                type="button"
+                                class="inline-flex items-center rounded-xl border border-rose-200 bg-rose-50 p-2 text-rose-700 transition hover:bg-rose-100"
+                                :aria-label="`حذف ${area.name || 'المنطقة'}`"
+                                @click="removeArea(index, areaIndex)"
+                            >
+                                <Trash2 class="size-3.5" />
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-xl border border-dashed border-brand-orange/40 bg-orange-50 px-3 py-2 text-xs font-bold text-brand-orange transition hover:bg-orange-100"
+                            @click="addArea(index)"
+                        >
+                            <Plus class="size-3.5" />
+                            إضافة منطقة
+                        </button>
                     </div>
                 </div>
+
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-2xl border border-dashed border-brand-orange/40 bg-orange-50 px-4 py-3 text-sm font-bold text-brand-orange transition hover:bg-orange-100"
+                    @click="addGovernorate"
+                >
+                    <Plus class="size-4" />
+                    إضافة محافظة
+                </button>
             </div>
             <Can permission="orders.update">
                 <div class="border-t border-border/40 bg-brand-cream/40 px-6 py-4">
                     <button type="submit" :disabled="governorateForm.processing" class="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-brand-orange via-amber-600 to-brand-orange py-3.5 text-sm font-black text-white shadow-lg shadow-brand-orange/20 transition hover:scale-[1.01] disabled:opacity-50 sm:w-auto sm:min-w-52 sm:px-8">
                         <CheckCircle2 class="size-4" />
-                        {{ governorateForm.processing ? 'جاري الحفظ...' : 'حفظ أسعار المحافظات' }}
+                        {{ governorateForm.processing ? 'جاري الحفظ...' : 'حفظ المحافظات والمناطق' }}
                     </button>
                 </div>
             </Can>

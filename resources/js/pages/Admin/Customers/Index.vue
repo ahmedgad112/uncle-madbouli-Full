@@ -9,7 +9,7 @@ import Can from '@/components/admin/Can.vue';
 import { show as showCustomer } from '@/actions/App/Http/Controllers/Admin/CustomerController';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { FilterX, Users, Plus, Phone, Mail, MapPin, Edit3, Trash2, ShoppingBag, Eye } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 type Customer = {
     id: number;
@@ -19,6 +19,8 @@ type Customer = {
     address: string | null;
     governorate_id: number | null;
     governorate: string | null;
+    area_id: number | null;
+    area: string | null;
     notes: string | null;
     email: string | null;
     orders_count: number;
@@ -29,6 +31,7 @@ type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
+    areas: Array<{ id: number; name: string }>;
 };
 
 const props = defineProps<{ customers: Customer[]; governorates: Governorate[] }>();
@@ -53,8 +56,22 @@ const form = useForm({
     email: '',
     address: '',
     governorate_id: '' as number | '',
+    area_id: '' as number | '',
     notes: '',
 });
+
+const availableAreas = computed(
+    () => props.governorates.find((governorate) => governorate.id === form.governorate_id)?.areas ?? [],
+);
+
+watch(
+    () => form.governorate_id,
+    () => {
+        if (!availableAreas.value.some((area) => area.id === form.area_id)) {
+            form.area_id = '';
+        }
+    },
+);
 
 function resetForm(customer: Customer | null = null): void {
     form.clearErrors();
@@ -64,6 +81,7 @@ function resetForm(customer: Customer | null = null): void {
     form.email = customer?.email ?? '';
     form.address = customer?.address ?? '';
     form.governorate_id = customer?.governorate_id ?? '';
+    form.area_id = customer?.area_id ?? '';
     form.notes = customer?.notes ?? '';
 }
 
@@ -244,6 +262,21 @@ function deleteCustomer(customer: Customer) {
                             </select>
                         </div>
 
+                        <div v-if="availableAreas.length" class="sm:col-span-2">
+                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">المنطقة</label>
+                            <select
+                                v-model="form.area_id"
+                                name="area_id"
+                                class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                            >
+                                <option value="">— بدون منطقة —</option>
+                                <option v-for="area in availableAreas" :key="area.id" :value="area.id">
+                                    {{ area.name }}
+                                </option>
+                            </select>
+                            <p v-if="form.errors.area_id" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.area_id }}</p>
+                        </div>
+
                         <div class="sm:col-span-2">
                             <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">عنوان التوصيل المفضل</label>
                             <textarea
@@ -334,7 +367,7 @@ function deleteCustomer(customer: Customer) {
                         <span dir="ltr">{{ customer.email }}</span>
                     </AdminCardRow>
                     <AdminCardRow label="المحافظة">
-                        {{ customer.governorate ?? '—' }}
+                        {{ customer.governorate ?? '—' }}<template v-if="customer.area"> — {{ customer.area }}</template>
                     </AdminCardRow>
                     <AdminCardRow label="العنوان المفضّل">
                         {{ customer.address ?? '—' }}
@@ -415,6 +448,7 @@ function deleteCustomer(customer: Customer) {
                                     <MapPin class="size-3.5 text-brand-orange shrink-0 mt-0.5" />
                                     <span class="line-clamp-2 leading-relaxed">
                                         <template v-if="customer.governorate">{{ customer.governorate }} — </template>
+                                        <template v-if="customer.area">{{ customer.area }} — </template>
                                         {{ customer.address ?? '' }}
                                     </span>
                                 </span>

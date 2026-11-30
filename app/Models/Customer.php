@@ -23,13 +23,14 @@ use Spatie\LaravelCipherSweet\Contracts\CipherSweetEncrypted;
  * @property string|null $secondary_phone
  * @property string|null $address
  * @property int|null $governorate_id
+ * @property int|null $area_id
  * @property string|null $notes
  * @property string|null $email
  * @property string|null $google_id
  * @property string|null $password
  * @property string|null $remember_token
  */
-#[Fillable(['name', 'phone', 'secondary_phone', 'address', 'governorate_id', 'notes', 'email', 'google_id', 'password'])]
+#[Fillable(['name', 'phone', 'secondary_phone', 'address', 'governorate_id', 'area_id', 'notes', 'email', 'google_id', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class Customer extends Authenticatable implements CipherSweetEncrypted
 {
@@ -130,6 +131,14 @@ class Customer extends Authenticatable implements CipherSweetEncrypted
     public function governorate(): BelongsTo
     {
         return $this->belongsTo(Governorate::class);
+    }
+
+    /**
+     * @return BelongsTo<Area, $this>
+     */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function hasActiveGovernorate(): bool

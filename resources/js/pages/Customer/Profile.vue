@@ -9,7 +9,7 @@ import {
     User,
 } from '@lucide/vue';
 import { Form, Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { link as linkGoogle, unlink as unlinkGoogle } from '@/actions/App/Http/Controllers/Customer/GoogleAuthController';
 import IconBadge from '@/components/storefront/IconBadge.vue';
 
@@ -21,12 +21,14 @@ const props = defineProps<{
         email: string | null;
         address: string | null;
         governorate_id: number | null;
+        area_id: number | null;
         google_id: string | null;
     };
     governorates: Array<{
         id: number;
         name: string;
         delivery_fee: number;
+        areas: Array<{ id: number; name: string }>;
     }>;
 }>();
 
@@ -38,7 +40,21 @@ const profileForm = useForm({
     email: props.customer.email ?? '',
     address: props.customer.address ?? '',
     governorate_id: props.customer.governorate_id ?? '',
+    area_id: props.customer.area_id ?? '',
 });
+
+const availableAreas = computed(
+    () => props.governorates.find((governorate) => governorate.id === profileForm.governorate_id)?.areas ?? [],
+);
+
+watch(
+    () => profileForm.governorate_id,
+    () => {
+        if (!availableAreas.value.some((area) => area.id === profileForm.area_id)) {
+            profileForm.area_id = '';
+        }
+    },
+);
 
 function updateProfile(): void {
     profileForm.put('/customer/profile', { preserveScroll: true });
@@ -146,6 +162,23 @@ function updateProfile(): void {
                         </option>
                     </select>
                     <p v-if="profileForm.errors.governorate_id" class="mt-1 text-sm text-destructive">{{ profileForm.errors.governorate_id }}</p>
+                </div>
+                <div v-if="availableAreas.length">
+                    <label class="mb-1.5 flex items-center gap-2 text-sm font-bold text-brand-green">
+                        <MapPin class="size-4 text-brand-orange" />
+                        المنطقة
+                    </label>
+                    <select
+                        v-model="profileForm.area_id"
+                        required
+                        class="w-full rounded-xl border-2 border-border bg-brand-cream/50 px-3 py-2.5 text-sm focus:border-brand-orange focus:outline-none sm:rounded-2xl sm:px-4 sm:py-3 sm:text-base"
+                    >
+                        <option value="" disabled>اختر منطقتك</option>
+                        <option v-for="area in availableAreas" :key="area.id" :value="area.id">
+                            {{ area.name }}
+                        </option>
+                    </select>
+                    <p v-if="profileForm.errors.area_id" class="mt-1 text-sm text-destructive">{{ profileForm.errors.area_id }}</p>
                 </div>
                 <div>
                     <label class="mb-1.5 flex items-center gap-2 text-sm font-bold text-brand-green">

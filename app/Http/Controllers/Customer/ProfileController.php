@@ -20,6 +20,7 @@ class ProfileController extends Controller
             'customer' => [
                 ...$customer->only(['id', 'name', 'phone', 'email', 'address', 'google_id']),
                 'governorate_id' => $customer->governorate_id,
+                'area_id' => $customer->area_id,
             ],
             'governorates' => Governorate::toOptions(),
         ]);
@@ -30,7 +31,7 @@ class ProfileController extends Controller
         $customer = $request->user('customer');
         $customer->decryptNow();
 
-        $customer->update($request->safe()->only(['name', 'phone', 'email', 'address', 'governorate_id']));
+        $customer->update($request->safe()->only(['name', 'phone', 'email', 'address', 'governorate_id', 'area_id']));
 
         Inertia::flash('toast', [
             'type' => 'success',

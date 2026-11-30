@@ -23,8 +23,9 @@ class DesktopAlertFeedService
 
         $orders = Order::query()
             ->with([
-                'customer:id,name,phone,address,governorate_id',
+                'customer:id,name,phone,address,governorate_id,area_id',
                 'customer.governorate:id,name',
+                'customer.area:id,name',
                 'branch:id,name',
                 'items.product:id,name',
             ])
@@ -37,9 +38,10 @@ class DesktopAlertFeedService
             ->values()
             ->all();
 
+        // Customers are sent from any date: every website account must reach the desktop once.
+        // Orders stay limited to today so old history never gets re-imported as live orders.
         $customers = Customer::query()
-            ->with('governorate:id,name')
-            ->where('created_at', '>=', $todayStart)
+            ->with(['governorate:id,name', 'area:id,name'])
             ->where('id', '>', $afterCustomerId)
             ->orderBy('id')
             ->limit($limit)
@@ -86,6 +88,7 @@ class DesktopAlertFeedService
                 'phone' => $customer->phone,
                 'address' => $customer->address,
                 'governorate' => $customer->governorate?->name,
+                'area' => $customer->area?->name,
             ],
             'items' => $order->items
                 ->map(fn (OrderItem $item): array => [
@@ -117,6 +120,7 @@ class DesktopAlertFeedService
             'email' => $customer->email,
             'address' => $customer->address,
             'governorate' => $customer->governorate?->name,
+            'area' => $customer->area?->name,
             'created_at' => $customer->created_at?->toIso8601String(),
         ];
     }

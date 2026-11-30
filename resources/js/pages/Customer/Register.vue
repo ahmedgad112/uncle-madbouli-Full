@@ -10,7 +10,7 @@ import {
     XCircle,
 } from '@lucide/vue';
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import RevealPasswordInput from '@/components/storefront/RevealPasswordInput.vue';
 import {
@@ -22,11 +22,26 @@ type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
+    areas: Array<{ id: number; name: string }>;
 };
 
-defineProps<{
+const props = defineProps<{
     governorates: Governorate[];
 }>();
+
+const selectedGovernorateId = ref<number | ''>('');
+const selectedAreaId = ref<number | ''>('');
+
+const availableAreas = computed(
+    () =>
+        props.governorates.find(
+            (governorate) => governorate.id === selectedGovernorateId.value,
+        )?.areas ?? [],
+);
+
+watch(selectedGovernorateId, () => {
+    selectedAreaId.value = '';
+});
 
 const password = ref('');
 const passwordConfirmation = ref('');
@@ -228,11 +243,12 @@ const strengthTextClass = computed(() => {
                                 المحافظة
                             </label>
                             <select
+                                v-model="selectedGovernorateId"
                                 name="governorate_id"
                                 required
                                 class="w-full rounded-xl border border-amber-200 bg-white/80 px-3 py-2.5 text-sm text-brand-green shadow-sm transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-base"
                             >
-                                <option value="" disabled selected>اختر محافظتك</option>
+                                <option value="" disabled>اختر محافظتك</option>
                                 <option
                                     v-for="governorate in governorates"
                                     :key="governorate.id"
@@ -246,6 +262,35 @@ const strengthTextClass = computed(() => {
                                 class="mt-1 text-xs font-bold text-red-600"
                             >
                                 {{ errors.governorate_id }}
+                            </p>
+                        </div>
+                        <div v-if="availableAreas.length" class="md:col-span-2">
+                            <label
+                                class="mb-2 flex items-center gap-2 text-sm font-bold text-brand-green"
+                            >
+                                <MapPin class="size-4 text-brand-orange" />
+                                المنطقة
+                            </label>
+                            <select
+                                v-model="selectedAreaId"
+                                name="area_id"
+                                required
+                                class="w-full rounded-xl border border-amber-200 bg-white/80 px-3 py-2.5 text-sm text-brand-green shadow-sm transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-base"
+                            >
+                                <option value="" disabled>اختر منطقتك</option>
+                                <option
+                                    v-for="area in availableAreas"
+                                    :key="area.id"
+                                    :value="area.id"
+                                >
+                                    {{ area.name }}
+                                </option>
+                            </select>
+                            <p
+                                v-if="errors.area_id"
+                                class="mt-1 text-xs font-bold text-red-600"
+                            >
+                                {{ errors.area_id }}
                             </p>
                         </div>
                         <div class="md:col-span-2">
