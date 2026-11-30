@@ -8,6 +8,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShopSetting;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('product detail page shows best sellers and other products', function () {
     $featured = Product::factory()->create(['name' => 'كنافة', 'is_available' => true]);
@@ -346,21 +348,207 @@ test('authenticated customer can checkout and create pending order', function ()
         'quantity' => 2,
     ]);
 
+    Storage::fake('public');
+
     $this->post(route('checkout.store'), [
         'fulfillment_type' => 'delivery',
         'payment_method' => 'instapay',
+        'payment_sender_number' => '01099998877',
+        'payment_reference' => 'REF-12345',
+        'payment_proof' => UploadedFile::fake()->image('transfer.jpg'),
     ])->assertRedirect(route('customer.orders.index'));
 
-    $this->assertDatabaseHas('orders', [
-        'status' => 'pending',
+    $order = Order::query()->where('customer_id', $customer->id)->first();
+
+    expect($order)->not->toBeNull()
+        ->and($order->status->value)->toBe('pending')
+        ->and($order->fulfillment_type->value)->toBe('delivery')
+        ->and($order->payment_method)->toBe('instapay')
+        ->and($order->payment_method_label)->toBe('إنستا باي')
+        ->and($order->payment_account)->toBe('01055556666')
+        ->and($order->payment_sender_number)->toBe('01099998877')
+        ->and($order->payment_reference)->toBe('REF-12345')
+        ->and((float) $order->total_amount)->toBe(400.0)
+        ->and((float) $order->delivery_fee)->toBe(0.0);
+
+    Storage::disk('public')->assertExists($order->payment_proof);
+});
+
+test('transfer checkout can omit the reference number', function () {
+    ShopSetting::current()->update([
+        'delivery_fee' => 0,
+        'payment_methods' => [
+            [
+                'key' => 'vodafone_cash',
+                'label' => 'فودافون كاش',
+                'account_number' => '01000001111',
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'الجيزة',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 50, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    Storage::fake('public');
+
+    $this->post(route('checkout.store'), [
+        'fulfillment_type' => 'delivery',
+        'payment_method' => 'vodafone_cash',
+        'payment_sender_number' => '01012344321',
+        'payment_proof' => UploadedFile::fake()->image('proof.png'),
+    ])->assertRedirect(route('customer.orders.index'));
+
+    $order = Order::query()->where('customer_id', $customer->id)->first();
+
+    expect($order)->not->toBeNull()
+        ->and($order->payment_sender_number)->toBe('01012344321')
+        ->and($order->payment_reference)->toBeNull();
+
+    Storage::disk('public')->assertExists($order->payment_proof);
+});
+
+test('transfer checkout requires the sender number and a proof image', function () {
+    ShopSetting::current()->update([
+        'payment_methods' => [
+            [
+                'key' => 'instapay',
+                'label' => 'إنستا باي',
+                'account_number' => '01055556666',
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 80, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->post(route('checkout.store'), [
         'fulfillment_type' => 'delivery',
         'payment_method' => 'instapay',
-        'payment_method_label' => 'إنستا باي',
-        'payment_account' => '01055556666',
-        'total_amount' => 400,
-        'delivery_fee' => 0,
-        'customer_id' => $customer->id,
+    ])->assertSessionHasErrors([
+        'payment_sender_number' => 'يرجى إدخال الرقم الذي حوّلت منه.',
+        'payment_proof' => 'يرجى رفع صورة إثبات التحويل.',
     ]);
+
+    expect(Order::query()->count())->toBe(0);
+});
+
+test('transfer checkout rejects a non image proof', function () {
+    ShopSetting::current()->update([
+        'payment_methods' => [
+            [
+                'key' => 'instapay',
+                'label' => 'إنستا باي',
+                'account_number' => '01055556666',
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 80, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->post(route('checkout.store'), [
+        'fulfillment_type' => 'delivery',
+        'payment_method' => 'instapay',
+        'payment_sender_number' => '01099998877',
+        'payment_proof' => UploadedFile::fake()->create('transfer.pdf', 100, 'application/pdf'),
+    ])->assertSessionHasErrors([
+        'payment_proof' => 'صورة التحويل يجب أن تكون ملف صورة.',
+    ]);
+});
+
+test('order details include the transfer proof for the customer and admin', function () {
+    ShopSetting::current()->update([
+        'delivery_fee' => 0,
+        'payment_methods' => [
+            [
+                'key' => 'instapay',
+                'label' => 'إنستا باي',
+                'account_number' => '01055556666',
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'القاهرة',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 90, 'is_available' => true]);
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    Storage::fake('public');
+
+    $this->post(route('checkout.store'), [
+        'fulfillment_type' => 'delivery',
+        'payment_method' => 'instapay',
+        'payment_sender_number' => '01088887777',
+        'payment_reference' => 'OP-77',
+        'payment_proof' => UploadedFile::fake()->image('receipt.webp'),
+    ])->assertRedirect(route('customer.orders.index'));
+
+    $order = Order::query()->where('customer_id', $customer->id)->first();
+    $proofUrl = $order->paymentProofUrl();
+
+    $this->get(route('customer.orders.show', $order))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Customer/OrderShow')
+            ->where('order.payment_sender_number', '01088887777')
+            ->where('order.payment_reference', 'OP-77')
+            ->where('order.payment_proof_url', $proofUrl));
+
+    $this->actingAs($admin)
+        ->get(route('admin.orders.show', $order))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/Orders/Show')
+            ->where('order.payment_sender_number', '01088887777')
+            ->where('order.payment_reference', 'OP-77')
+            ->where('order.payment_proof_url', $proofUrl));
 });
 
 test('checkout requires a payment method', function () {
@@ -413,6 +601,9 @@ test('authenticated customer can checkout with branch pickup', function () {
         'status' => 'assigned',
         'fulfillment_type' => 'pickup',
         'payment_method' => 'cash_on_delivery',
+        'payment_sender_number' => null,
+        'payment_reference' => null,
+        'payment_proof' => null,
         'branch_id' => $branch->id,
         'total_amount' => 150,
         'delivery_fee' => 0,

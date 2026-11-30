@@ -18,10 +18,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class CheckoutController extends Controller
 {
@@ -192,50 +194,66 @@ class CheckoutController extends Controller
             ]);
         }
 
-        $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status, $paymentMethod): Order {
-            $order = Order::query()->create([
-                'order_number' => Order::generateOrderNumber(),
-                'customer_id' => $customer->id,
-                'created_by_id' => null,
-                'branch_id' => $branchId,
-                'fulfillment_type' => $fulfillmentType,
-                'payment_method' => $paymentMethod['key'],
-                'payment_method_label' => $paymentMethod['label'],
-                'payment_account' => $paymentMethod['account_number'],
-                'status' => $status,
-                'subtotal' => $subtotal,
-                'discount_code_id' => $discountCode?->id,
-                'discount_code' => $discountCode?->code,
-                'discount_amount' => $discountAmount,
-                'delivery_fee' => $deliveryFee,
-                'total_amount' => $totalAmount,
-                'order_notes' => $request->validated('order_notes'),
-            ]);
+        $requiresTransferProof = Order::paymentMethodRequiresTransferProof($paymentMethod['key']);
+        $proofPath = $requiresTransferProof
+            ? $request->file('payment_proof')?->store('payment-proofs', 'public')
+            : null;
 
-            foreach ($validatedItems as $item) {
-                $order->items()->create([
-                    'product_id' => $item['product']->id,
-                    'size_id' => $item['size_id'] ?? null,
-                    'size_label' => $item['size_label'] ?? null,
-                    'addons' => $item['addons'] ?? [],
-                    'notes' => $item['notes'] ?? null,
-                    'quantity_or_weight' => (string) $item['quantity'],
-                    'unit_price' => $item['unit_price'],
-                    'total_price' => $item['total_price'],
+        try {
+            $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status, $paymentMethod, $requiresTransferProof, $proofPath): Order {
+                $order = Order::query()->create([
+                    'order_number' => Order::generateOrderNumber(),
+                    'customer_id' => $customer->id,
+                    'created_by_id' => null,
+                    'branch_id' => $branchId,
+                    'fulfillment_type' => $fulfillmentType,
+                    'payment_method' => $paymentMethod['key'],
+                    'payment_method_label' => $paymentMethod['label'],
+                    'payment_account' => $paymentMethod['account_number'],
+                    'payment_sender_number' => $requiresTransferProof ? $request->validated('payment_sender_number') : null,
+                    'payment_reference' => $requiresTransferProof ? $request->validated('payment_reference') : null,
+                    'payment_proof' => $proofPath,
+                    'status' => $status,
+                    'subtotal' => $subtotal,
+                    'discount_code_id' => $discountCode?->id,
+                    'discount_code' => $discountCode?->code,
+                    'discount_amount' => $discountAmount,
+                    'delivery_fee' => $deliveryFee,
+                    'total_amount' => $totalAmount,
+                    'order_notes' => $request->validated('order_notes'),
                 ]);
+
+                foreach ($validatedItems as $item) {
+                    $order->items()->create([
+                        'product_id' => $item['product']->id,
+                        'size_id' => $item['size_id'] ?? null,
+                        'size_label' => $item['size_label'] ?? null,
+                        'addons' => $item['addons'] ?? [],
+                        'notes' => $item['notes'] ?? null,
+                        'quantity_or_weight' => (string) $item['quantity'],
+                        'unit_price' => $item['unit_price'],
+                        'total_price' => $item['total_price'],
+                    ]);
+                }
+
+                app(StockService::class)->decrementForOrder(
+                    collect($validatedItems)->map(fn (array $item): array => [
+                        'product' => $item['product'],
+                        'quantity' => $item['quantity'],
+                    ])->all(),
+                );
+
+                $discountCode?->incrementUsage();
+
+                return $order;
+            });
+        } catch (Throwable $exception) {
+            if (is_string($proofPath)) {
+                Storage::disk('public')->delete($proofPath);
             }
 
-            app(StockService::class)->decrementForOrder(
-                collect($validatedItems)->map(fn (array $item): array => [
-                    'product' => $item['product'],
-                    'quantity' => $item['quantity'],
-                ])->all(),
-            );
-
-            $discountCode?->incrementUsage();
-
-            return $order;
-        });
+            throw $exception;
+        }
 
         $this->cart->clear();
         $this->discountCodes->clear();

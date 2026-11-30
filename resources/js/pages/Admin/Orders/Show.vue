@@ -2,6 +2,7 @@
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import Can from '@/components/admin/Can.vue';
 import OrderDetailsPanel from '@/components/admin/OrderDetailsPanel.vue';
+import PaymentTransferDetails from '@/components/PaymentTransferDetails.vue';
 import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
 import { buildOrderFilterParams, type OrderFilterValues } from '@/composables/useOrderFilters';
 import { useAutoRefresh } from '@/composables/useAutoRefresh';
@@ -34,6 +35,9 @@ type Order = {
     payment_method: string | null;
     payment_method_label: string | null;
     payment_account: string | null;
+    payment_sender_number: string | null;
+    payment_reference: string | null;
+    payment_proof_url: string | null;
     subtotal: string;
     delivery_fee: string;
     total_amount: string;
@@ -245,8 +249,15 @@ function deleteOrder(): void {
             </div>
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">طريقة الدفع</p>
-                <p class="mt-1 font-bold text-brand-green">{{ order.payment_method_label ?? '—' }}</p>
-                <p v-if="order.payment_account" class="mt-0.5 text-sm text-brand-muted" dir="ltr">{{ order.payment_account }}</p>
+                <p v-if="!order.payment_method_label" class="mt-1 font-bold text-brand-green">—</p>
+                <PaymentTransferDetails
+                    v-else
+                    class="mt-1"
+                    :method-label="order.payment_method_label"
+                    :account-number="order.payment_account"
+                    :sender-number="order.payment_sender_number"
+                    :reference="order.payment_reference"
+                />
             </div>
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">الفرع</p>

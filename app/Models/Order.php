@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Support\MediaUrl;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -20,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $payment_method
  * @property string|null $payment_method_label
  * @property string|null $payment_account
+ * @property string|null $payment_sender_number
+ * @property string|null $payment_reference
+ * @property string|null $payment_proof
  * @property OrderStatus $status
  * @property string $subtotal
  * @property string $delivery_fee
@@ -43,6 +49,9 @@ class Order extends Model
         'payment_method',
         'payment_method_label',
         'payment_account',
+        'payment_sender_number',
+        'payment_reference',
+        'payment_proof',
         'status',
         'subtotal',
         'discount_code_id',
@@ -52,6 +61,25 @@ class Order extends Model
         'total_amount',
         'order_notes',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Order $order): void {
+            if (filled($order->payment_proof)) {
+                Storage::disk('public')->delete($order->payment_proof);
+            }
+        });
+    }
+
+    public static function paymentMethodRequiresTransferProof(?string $paymentMethod): bool
+    {
+        return filled($paymentMethod) && $paymentMethod !== PaymentMethod::CashOnDelivery->value;
+    }
+
+    public function paymentProofUrl(): ?string
+    {
+        return MediaUrl::resolve($this->payment_proof);
+    }
 
     /**
      * @return array<string, string>

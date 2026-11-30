@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue';
 import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import PaymentTransferDetails from '@/components/PaymentTransferDetails.vue';
 import IconBadge from '@/components/storefront/IconBadge.vue';
 import StarRating from '@/components/storefront/StarRating.vue';
 import { useAutoRefresh } from '@/composables/useAutoRefresh';
@@ -73,6 +74,9 @@ type Order = {
     payment_method: string | null;
     payment_method_label: string | null;
     payment_account: string | null;
+    payment_sender_number: string | null;
+    payment_reference: string | null;
+    payment_proof_url: string | null;
     created_at: string | null;
     updated_at: string | null;
     items: OrderItem[];
@@ -257,6 +261,17 @@ function confirmDelete(event: SubmitEvent): void {
                     <Store class="size-4 text-brand-orange" />
                     الفرع: {{ order.branch_name }}
                 </span>
+            </div>
+
+            <div
+                v-if="order.payment_sender_number || order.payment_reference || order.payment_proof_url"
+                class="mb-4 rounded-2xl bg-brand-cream/50 p-4"
+            >
+                <PaymentTransferDetails
+                    :sender-number="order.payment_sender_number"
+                    :reference="order.payment_reference"
+                    :proof-url="order.payment_proof_url"
+                />
             </div>
 
             <ul class="space-y-3 border-b border-border pb-4">

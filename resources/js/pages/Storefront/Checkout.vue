@@ -8,6 +8,7 @@ import {
     MessageSquare,
     Phone,
     Store,
+    ImagePlus,
     Tag,
     Truck,
     User,
@@ -15,7 +16,7 @@ import {
     X,
 } from '@lucide/vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type CartItem = {
@@ -89,8 +90,13 @@ const form = useForm({
     fulfillment_type: props.checkout_preferences.fulfillment_type,
     branch_id: props.checkout_preferences.branch_id,
     payment_method: props.payment_methods[0]?.key ?? '',
+    payment_sender_number: '',
+    payment_reference: '',
+    payment_proof: null as File | null,
     order_notes: '',
 });
+
+const proofPreviewUrl = ref<string | null>(null);
 
 const discountForm = useForm({
     code: '',
@@ -111,6 +117,10 @@ const selectedPaymentMethod = computed(() =>
     props.payment_methods.find((method) => method.key === form.payment_method) ?? null,
 );
 
+const requiresTransferProof = computed(
+    () => form.payment_method !== '' && form.payment_method !== 'cash_on_delivery',
+);
+
 const effectiveDeliveryFee = computed(() => (isPickup.value ? 0 : props.delivery_fee));
 
 const selectedBranch = computed(() =>
@@ -126,11 +136,19 @@ const payableTotal = computed(() => {
 });
 
 const canSubmit = computed(() => {
-    if (isPickup.value) {
-        return form.branch_id !== null;
+    const hasFulfillment = isPickup.value
+        ? form.branch_id !== null
+        : Boolean(props.customer.address && props.customer.governorate);
+
+    if (!hasFulfillment) {
+        return false;
     }
 
-    return Boolean(props.customer.address && props.customer.governorate);
+    if (requiresTransferProof.value) {
+        return form.payment_sender_number.trim() !== '' && form.payment_proof !== null;
+    }
+
+    return true;
 });
 
 function setFulfillmentType(type: FulfillmentType): void {
@@ -141,12 +159,27 @@ function setFulfillmentType(type: FulfillmentType): void {
     }
 }
 
+function onProofChange(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    form.payment_proof = file;
+
+    if (proofPreviewUrl.value) {
+        URL.revokeObjectURL(proofPreviewUrl.value);
+        proofPreviewUrl.value = null;
+    }
+
+    proofPreviewUrl.value = file ? URL.createObjectURL(file) : null;
+}
+
 function submit(): void {
     if (isServiceClosed.value) {
         return;
     }
 
-    form.post('/checkout', { preserveScroll: true });
+    form.post('/checkout', {
+        forceFormData: true,
+        preserveScroll: true,
+    });
 }
 
 function applyDiscount(): void {
@@ -451,7 +484,66 @@ function removeDiscount(): void {
                             <div>
                                 <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
                                 <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
-                                <p class="mt-1 text-xs opacity-70">بعد التحويل اكتب رقم العملية في الملاحظات إن أمكن.</p>
+                            </div>
+                        </div>
+
+                        <div v-if="requiresTransferProof" class="mt-4 space-y-4">
+                            <div class="field" :class="{ 'has-error': form.errors.payment_proof }">
+                                <label for="payment_proof">صورة التحويل</label>
+                                <label
+                                    for="payment_proof"
+                                    class="mt-2 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-white px-4 py-5 text-center"
+                                >
+                                    <img
+                                        v-if="proofPreviewUrl"
+                                        :src="proofPreviewUrl"
+                                        alt="معاينة صورة التحويل"
+                                        class="max-h-40 rounded-xl object-contain"
+                                    />
+                                    <ImagePlus v-else class="size-6 opacity-60" />
+                                    <span class="text-sm font-semibold">
+                                        {{ form.payment_proof ? 'تغيير الصورة' : 'ارفع صورة إثبات التحويل' }}
+                                    </span>
+                                </label>
+                                <input
+                                    id="payment_proof"
+                                    class="sr-only"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    @change="onProofChange"
+                                />
+                                <span v-if="form.errors.payment_proof" class="field__error">{{ form.errors.payment_proof }}</span>
+                            </div>
+
+                            <div class="field" :class="{ 'has-error': form.errors.payment_sender_number }">
+                                <label for="payment_sender_number">الرقم الذي حوّلت منه</label>
+                                <input
+                                    id="payment_sender_number"
+                                    v-model="form.payment_sender_number"
+                                    name="payment_sender_number"
+                                    type="text"
+                                    inputmode="tel"
+                                    dir="ltr"
+                                    placeholder="01xxxxxxxxx"
+                                />
+                                <span v-if="form.errors.payment_sender_number" class="field__error">
+                                    {{ form.errors.payment_sender_number }}
+                                </span>
+                            </div>
+
+                            <div class="field" :class="{ 'has-error': form.errors.payment_reference }">
+                                <label for="payment_reference">الرقم المرجعي (اختياري)</label>
+                                <input
+                                    id="payment_reference"
+                                    v-model="form.payment_reference"
+                                    name="payment_reference"
+                                    type="text"
+                                    dir="ltr"
+                                    placeholder="رقم العملية إن وجد"
+                                />
+                                <span v-if="form.errors.payment_reference" class="field__error">
+                                    {{ form.errors.payment_reference }}
+                                </span>
                             </div>
                         </div>
 

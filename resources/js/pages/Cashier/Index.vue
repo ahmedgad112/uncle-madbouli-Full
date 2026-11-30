@@ -20,6 +20,7 @@ import {
 } from '@lucide/vue';
 import { ref } from 'vue';
 import NewOrderSoundToggle from '@/components/NewOrderSoundToggle.vue';
+import PaymentTransferDetails from '@/components/PaymentTransferDetails.vue';
 import OrderReceiptModal from '@/components/OrderReceiptModal.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -57,6 +58,11 @@ type CashierOrder = {
     status_label: string;
     fulfillment_type: string;
     fulfillment_type_label: string;
+    payment_method_label: string | null;
+    payment_account: string | null;
+    payment_sender_number: string | null;
+    payment_reference: string | null;
+    payment_proof_url: string | null;
     subtotal: string;
     delivery_fee: string;
     total_amount: string;
@@ -512,6 +518,19 @@ function changeBranch(branchId: string): void {
                                     ج.م</span
                                 >
                             </div>
+                        </div>
+
+                        <div
+                            v-if="order.payment_method_label || order.payment_sender_number || order.payment_proof_url"
+                            class="mt-3 rounded-xl border border-border/50 bg-white p-2.5"
+                        >
+                            <PaymentTransferDetails
+                                :method-label="order.payment_method_label"
+                                :account-number="order.payment_account"
+                                :sender-number="order.payment_sender_number"
+                                :reference="order.payment_reference"
+                                :proof-url="order.payment_proof_url"
+                            />
                         </div>
 
                         <!-- Order Notes -->

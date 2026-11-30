@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/collapsible';
 import { ChevronDown } from '@lucide/vue';
 import { ref } from 'vue';
+import PaymentTransferDetails from '@/components/PaymentTransferDetails.vue';
 import { fulfillmentTypeLabel, fulfillmentTypeStyles } from '@/lib/fulfillmentTypeLabels';
 
 type OrderItem = {
@@ -34,6 +35,11 @@ type OrderDetails = {
     delivery_fee: string;
     total_amount: string;
     order_notes?: string | null;
+    payment_method_label?: string | null;
+    payment_account?: string | null;
+    payment_sender_number?: string | null;
+    payment_reference?: string | null;
+    payment_proof_url?: string | null;
     customer: OrderCustomer | null;
     items: OrderItem[];
 };
@@ -90,6 +96,18 @@ function unitLabel(unitType: string | null): string {
             <div v-if="order.customer?.address && order.fulfillment_type !== 'pickup'" class="text-sm">
                 <p class="text-xs font-semibold text-brand-muted">عنوان التوصيل</p>
                 <p class="mt-1 text-brand-green">{{ order.customer.address }}</p>
+            </div>
+
+            <div
+                v-if="order.payment_sender_number || order.payment_reference || order.payment_proof_url"
+                class="rounded-xl border border-border/50 bg-white p-4"
+            >
+                <p class="mb-2 text-xs font-semibold text-brand-muted">بيانات التحويل</p>
+                <PaymentTransferDetails
+                    :sender-number="order.payment_sender_number"
+                    :reference="order.payment_reference"
+                    :proof-url="order.payment_proof_url"
+                />
             </div>
 
             <div>
@@ -184,6 +202,18 @@ function unitLabel(unitType: string | null): string {
         <div v-if="order.customer?.address && order.fulfillment_type !== 'pickup'" class="text-sm">
             <p class="text-xs font-semibold text-brand-muted">عنوان التوصيل</p>
             <p class="mt-1 text-brand-green">{{ order.customer.address }}</p>
+        </div>
+
+        <div
+            v-if="order.payment_sender_number || order.payment_reference || order.payment_proof_url"
+            class="rounded-xl border border-border/50 bg-white p-4"
+        >
+            <p class="mb-2 text-xs font-semibold text-brand-muted">بيانات التحويل</p>
+            <PaymentTransferDetails
+                :sender-number="order.payment_sender_number"
+                :reference="order.payment_reference"
+                :proof-url="order.payment_proof_url"
+            />
         </div>
 
         <div>
