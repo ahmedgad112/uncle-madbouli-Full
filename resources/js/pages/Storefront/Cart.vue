@@ -5,9 +5,10 @@ import {
     Plus,
     ShoppingBag,
     Sparkles,
+    Trash2,
 } from '@lucide/vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import {
     removeCartLine,
     removeOfferLine,
@@ -16,6 +17,15 @@ import {
 } from '@/lib/cartRequests';
 import { setCart, useCartState } from '@/lib/cartStore';
 import { useStorefrontService } from '@/lib/storefrontService';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 type CartProductRef = {
     id: number;
@@ -126,11 +136,31 @@ function customizationLabel(item: CartItem): string | null {
     return parts.length > 0 ? parts.join(' · ') : null;
 }
 
+const pendingRemove = ref<CartItem | null>(null);
+const removing = ref(false);
+
+const confirmOpen = computed({
+    get: () => pendingRemove.value !== null,
+    set: (open: boolean) => {
+        if (!open && !removing.value) {
+            pendingRemove.value = null;
+        }
+    },
+});
+
+const pendingRemoveKind = computed(() => {
+    return pendingRemove.value?.type === 'offer' ? 'العرض' : 'المنتج';
+});
+
+function askRemoveCartItem(item: CartItem): void {
+    pendingRemove.value = item;
+}
+
 function updateQuantity(item: CartItem, quantity: number): void {
     requireOrderingAvailable(() => {
         if (item.type === 'offer') {
             if (quantity <= 0) {
-                removeOffer(item.offer_id!);
+                askRemoveCartItem(item);
 
                 return;
             }
@@ -144,7 +174,7 @@ function updateQuantity(item: CartItem, quantity: number): void {
         }
 
         if (quantity <= 0) {
-            removeCartItem(item);
+            askRemoveCartItem(item);
 
             return;
         }
@@ -156,26 +186,26 @@ function updateQuantity(item: CartItem, quantity: number): void {
     });
 }
 
-function removeOffer(offerId: number): void {
-    if (! confirm('هل تريد حذف هذا العرض من السلة؟')) {
+async function confirmRemoveCartItem(): Promise<void> {
+    const item = pendingRemove.value;
+
+    if (!item || removing.value) {
         return;
     }
 
-    void removeOfferLine(offerId);
-}
+    removing.value = true;
 
-function removeCartItem(item: CartItem): void {
-    if (item.type === 'offer') {
-        removeOffer(item.offer_id!);
+    try {
+        if (item.type === 'offer') {
+            await removeOfferLine(item.offer_id!);
+        } else {
+            await removeCartLine(item.line_key);
+        }
 
-        return;
+        pendingRemove.value = null;
+    } finally {
+        removing.value = false;
     }
-
-    if (! confirm('هل تريد حذف هذا المنتج من السلة؟')) {
-        return;
-    }
-
-    void removeCartLine(item.line_key);
 }
 </script>
 
@@ -294,9 +324,10 @@ function removeCartItem(item: CartItem): void {
                                     <button
                                         type="button"
                                         class="remove-btn"
-                                        @click="removeCartItem(item)"
+                                        :aria-label="`حذف ${item.name}`"
+                                        @click="askRemoveCartItem(item)"
                                     >
-                                        <i class="fa-solid fa-trash-can" aria-hidden="true" />
+                                        <Trash2 class="size-3.5" aria-hidden="true" />
                                         <span>حذف</span>
                                     </button>
                                 </div>
@@ -381,4 +412,54 @@ function removeCartItem(item: CartItem): void {
             </Link>
         </div>
     </section>
+
+    <Dialog v-model:open="confirmOpen">
+        <DialogContent
+            class="max-w-md gap-5 rounded-[24px] border p-6 text-right shadow-[var(--shadow-modal)] sm:max-w-md !bg-[var(--color-surface)] !text-[var(--color-text)] !border-[var(--color-border)]"
+            :show-close-button="false"
+            dir="rtl"
+        >
+            <DialogHeader class="items-start space-y-2 text-right sm:text-right">
+                <div
+                    class="mb-1 inline-flex size-11 items-center justify-center rounded-2xl"
+                    style="background: var(--color-error-bg); color: var(--color-error)"
+                >
+                    <Trash2 class="size-5" aria-hidden="true" />
+                </div>
+                <DialogTitle
+                    class="font-[family-name:var(--font-display)] text-xl font-black !text-[var(--color-primary)]"
+                >
+                    حذف من السلة
+                </DialogTitle>
+                <DialogDescription class="text-sm font-semibold leading-6 !text-[var(--color-text-muted)]">
+                    هل تريد حذف
+                    <span class="font-black !text-[var(--color-primary)]">
+                        {{ pendingRemove?.name ?? pendingRemoveKind }}
+                    </span>
+                    من سلة الطلبات؟
+                </DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter class="gap-2 sm:justify-start">
+                <DialogClose as-child>
+                    <button
+                        type="button"
+                        class="btn btn--outline"
+                        :disabled="removing"
+                    >
+                        إلغاء
+                    </button>
+                </DialogClose>
+                <button
+                    type="button"
+                    class="btn btn--primary"
+                    style="background: var(--color-error); border-color: var(--color-error)"
+                    :disabled="removing"
+                    @click="confirmRemoveCartItem"
+                >
+                    {{ removing ? 'جاري الحذف...' : 'تأكيد الحذف' }}
+                </button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
 </template>
