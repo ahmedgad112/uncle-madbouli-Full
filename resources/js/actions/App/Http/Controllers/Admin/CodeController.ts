@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CodeController::index
- * @see app/Http/Controllers/Admin/CodeController.php:16
+ * @see app/Http/Controllers/Admin/CodeController.php:19
  * @route '/admin/codes'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\CodeController::store
- * @see app/Http/Controllers/Admin/CodeController.php:37
+ * @see app/Http/Controllers/Admin/CodeController.php:41
  * @route '/admin/codes'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::store
- * @see app/Http/Controllers/Admin/CodeController.php:37
+ * @see app/Http/Controllers/Admin/CodeController.php:41
  * @route '/admin/codes'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::store
- * @see app/Http/Controllers/Admin/CodeController.php:37
+ * @see app/Http/Controllers/Admin/CodeController.php:41
  * @route '/admin/codes'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CodeController::store
- * @see app/Http/Controllers/Admin/CodeController.php:37
+ * @see app/Http/Controllers/Admin/CodeController.php:41
  * @route '/admin/codes'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CodeController::store
- * @see app/Http/Controllers/Admin/CodeController.php:37
+ * @see app/Http/Controllers/Admin/CodeController.php:41
  * @route '/admin/codes'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -133,8 +133,63 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     store.form = storeForm
 /**
+* @see \App\Http\Controllers\Admin\CodeController::bulkStore
+ * @see app/Http/Controllers/Admin/CodeController.php:59
+ * @route '/admin/codes/bulk'
+ */
+export const bulkStore = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: bulkStore.url(options),
+    method: 'post',
+})
+
+bulkStore.definition = {
+    methods: ["post"],
+    url: '/admin/codes/bulk',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\CodeController::bulkStore
+ * @see app/Http/Controllers/Admin/CodeController.php:59
+ * @route '/admin/codes/bulk'
+ */
+bulkStore.url = (options?: RouteQueryOptions) => {
+    return bulkStore.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\CodeController::bulkStore
+ * @see app/Http/Controllers/Admin/CodeController.php:59
+ * @route '/admin/codes/bulk'
+ */
+bulkStore.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: bulkStore.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Admin\CodeController::bulkStore
+ * @see app/Http/Controllers/Admin/CodeController.php:59
+ * @route '/admin/codes/bulk'
+ */
+    const bulkStoreForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: bulkStore.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Admin\CodeController::bulkStore
+ * @see app/Http/Controllers/Admin/CodeController.php:59
+ * @route '/admin/codes/bulk'
+ */
+        bulkStoreForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: bulkStore.url(options),
+            method: 'post',
+        })
+    
+    bulkStore.form = bulkStoreForm
+/**
 * @see \App\Http\Controllers\Admin\CodeController::update
- * @see app/Http/Controllers/Admin/CodeController.php:55
+ * @see app/Http/Controllers/Admin/CodeController.php:110
  * @route '/admin/codes/{discountCode}'
  */
 export const update = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +204,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::update
- * @see app/Http/Controllers/Admin/CodeController.php:55
+ * @see app/Http/Controllers/Admin/CodeController.php:110
  * @route '/admin/codes/{discountCode}'
  */
 update.url = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +237,7 @@ update.url = (args: { discountCode: number | { id: number } } | [discountCode: n
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::update
- * @see app/Http/Controllers/Admin/CodeController.php:55
+ * @see app/Http/Controllers/Admin/CodeController.php:110
  * @route '/admin/codes/{discountCode}'
  */
 update.put = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +247,7 @@ update.put = (args: { discountCode: number | { id: number } } | [discountCode: n
 
     /**
 * @see \App\Http\Controllers\Admin\CodeController::update
- * @see app/Http/Controllers/Admin/CodeController.php:55
+ * @see app/Http/Controllers/Admin/CodeController.php:110
  * @route '/admin/codes/{discountCode}'
  */
     const updateForm = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +262,7 @@ update.put = (args: { discountCode: number | { id: number } } | [discountCode: n
 
             /**
 * @see \App\Http\Controllers\Admin\CodeController::update
- * @see app/Http/Controllers/Admin/CodeController.php:55
+ * @see app/Http/Controllers/Admin/CodeController.php:110
  * @route '/admin/codes/{discountCode}'
  */
         updateForm.put = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +278,7 @@ update.put = (args: { discountCode: number | { id: number } } | [discountCode: n
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\CodeController::destroy
- * @see app/Http/Controllers/Admin/CodeController.php:73
+ * @see app/Http/Controllers/Admin/CodeController.php:128
  * @route '/admin/codes/{discountCode}'
  */
 export const destroy = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +293,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::destroy
- * @see app/Http/Controllers/Admin/CodeController.php:73
+ * @see app/Http/Controllers/Admin/CodeController.php:128
  * @route '/admin/codes/{discountCode}'
  */
 destroy.url = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +326,7 @@ destroy.url = (args: { discountCode: number | { id: number } } | [discountCode: 
 
 /**
 * @see \App\Http\Controllers\Admin\CodeController::destroy
- * @see app/Http/Controllers/Admin/CodeController.php:73
+ * @see app/Http/Controllers/Admin/CodeController.php:128
  * @route '/admin/codes/{discountCode}'
  */
 destroy.delete = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +336,7 @@ destroy.delete = (args: { discountCode: number | { id: number } } | [discountCod
 
     /**
 * @see \App\Http\Controllers\Admin\CodeController::destroy
- * @see app/Http/Controllers/Admin/CodeController.php:73
+ * @see app/Http/Controllers/Admin/CodeController.php:128
  * @route '/admin/codes/{discountCode}'
  */
     const destroyForm = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +351,7 @@ destroy.delete = (args: { discountCode: number | { id: number } } | [discountCod
 
             /**
 * @see \App\Http\Controllers\Admin\CodeController::destroy
- * @see app/Http/Controllers/Admin/CodeController.php:73
+ * @see app/Http/Controllers/Admin/CodeController.php:128
  * @route '/admin/codes/{discountCode}'
  */
         destroyForm.delete = (args: { discountCode: number | { id: number } } | [discountCode: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -310,6 +365,6 @@ destroy.delete = (args: { discountCode: number | { id: number } } | [discountCod
         })
     
     destroy.form = destroyForm
-const CodeController = { index, store, update, destroy }
+const CodeController = { index, store, bulkStore, update, destroy }
 
 export default CodeController

@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreBulkDiscountCodesRequest;
 use App\Http\Requests\Admin\StoreDiscountCodeRequest;
 use App\Http\Requests\Admin\UpdateDiscountCodeRequest;
 use App\Models\DiscountCode;
 use App\Services\ActivityLogger;
+use App\Services\DiscountCodeGenerator;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,6 +22,7 @@ class CodeController extends Controller
             'codes' => DiscountCode::query()
                 ->withCount('orders')
                 ->orderByDesc('created_at')
+                ->orderByDesc('id')
                 ->get()
                 ->map(fn (DiscountCode $code): array => [
                     'id' => $code->id,
@@ -47,6 +51,57 @@ class CodeController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'تم إنشاء الكود بنجاح.',
+        ]);
+
+        return redirect()->route('admin.codes.index');
+    }
+
+    public function bulkStore(
+        StoreBulkDiscountCodesRequest $request,
+        DiscountCodeGenerator $generator,
+        ActivityLogger $activityLogger,
+    ): RedirectResponse {
+        $validated = $request->validated();
+
+        /** @var list<string> $codes */
+        $codes = $validated['mode'] === 'generate'
+            ? $generator->generateUnique(
+                quantity: (int) $validated['quantity'],
+                prefix: $validated['prefix'] ?? null,
+            )
+            : array_values($validated['codes']);
+
+        $attributes = [
+            'discount_percentage' => $validated['discount_percentage'],
+            'is_active' => $validated['is_active'],
+            'max_uses' => $validated['max_uses'] ?? null,
+            'expires_at' => $validated['expires_at'] ?? null,
+        ];
+
+        DB::transaction(function () use ($codes, $attributes): void {
+            foreach ($codes as $code) {
+                DiscountCode::query()->create([
+                    ...$attributes,
+                    'code' => $code,
+                ]);
+            }
+        });
+
+        $activityLogger->log(
+            action: 'discount_code.bulk_created',
+            description: 'Bulk discount codes created: '.count($codes),
+            properties: [
+                'count' => count($codes),
+                'codes' => $codes,
+                'discount_percentage' => $attributes['discount_percentage'],
+                'max_uses' => $attributes['max_uses'],
+                'expires_at' => $attributes['expires_at'],
+            ],
+        );
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'تم إنشاء '.count($codes).' كود خصم بنجاح.',
         ]);
 
         return redirect()->route('admin.codes.index');

@@ -185,6 +185,97 @@ test('admin can delete discount code', function () {
     $this->assertDatabaseMissing('discount_codes', ['id' => $code->id]);
 });
 
+test('admin can bulk create discount codes manually', function () {
+    $admin = User::factory()->admin()->create();
+    $expiresAt = now()->addDays(10)->toDateTimeString();
+
+    $this->actingAs($admin)
+        ->post(route('admin.codes.bulk-store'), [
+            'mode' => 'manual',
+            'codes' => ['eid01', 'eid02', 'eid03'],
+            'discount_percentage' => 15,
+            'is_active' => true,
+            'max_uses' => 1,
+            'expires_at' => $expiresAt,
+        ])
+        ->assertRedirect(route('admin.codes.index'));
+
+    expect(DiscountCode::query()->count())->toBe(3);
+
+    $this->assertDatabaseHas('discount_codes', [
+        'code' => 'EID01',
+        'discount_percentage' => 15,
+        'max_uses' => 1,
+        'is_active' => true,
+    ]);
+
+    $this->assertDatabaseHas('discount_codes', [
+        'code' => 'EID02',
+        'discount_percentage' => 15,
+        'max_uses' => 1,
+    ]);
+
+    $this->assertDatabaseHas('discount_codes', [
+        'code' => 'EID03',
+        'discount_percentage' => 15,
+        'max_uses' => 1,
+    ]);
+});
+
+test('admin can bulk generate discount codes with shared limits', function () {
+    $admin = User::factory()->admin()->create();
+    $expiresAt = now()->addWeek()->toDateTimeString();
+
+    $this->actingAs($admin)
+        ->post(route('admin.codes.bulk-store'), [
+            'mode' => 'generate',
+            'quantity' => 4,
+            'prefix' => 'ramadan',
+            'discount_percentage' => 20,
+            'is_active' => true,
+            'max_uses' => 5,
+            'expires_at' => $expiresAt,
+        ])
+        ->assertRedirect(route('admin.codes.index'));
+
+    $codes = DiscountCode::query()->orderBy('code')->get();
+
+    expect($codes)->toHaveCount(4);
+    expect($codes->every(fn (DiscountCode $code): bool => str_starts_with($code->code, 'RAMADAN-')))->toBeTrue();
+    expect($codes->every(fn (DiscountCode $code): bool => (float) $code->discount_percentage === 20.0))->toBeTrue();
+    expect($codes->every(fn (DiscountCode $code): bool => $code->max_uses === 5))->toBeTrue();
+    expect($codes->pluck('code')->unique())->toHaveCount(4);
+});
+
+test('bulk create rejects duplicate discount codes', function () {
+    $admin = User::factory()->admin()->create();
+    DiscountCode::factory()->create(['code' => 'TAKEN10']);
+
+    $this->actingAs($admin)
+        ->post(route('admin.codes.bulk-store'), [
+            'mode' => 'manual',
+            'codes' => ['NEW11', 'TAKEN10'],
+            'discount_percentage' => 10,
+            'is_active' => true,
+        ])
+        ->assertSessionHasErrors('codes.1');
+
+    expect(DiscountCode::query()->where('code', 'NEW11')->exists())->toBeFalse();
+});
+
+test('cashier cannot bulk create discount codes', function () {
+    $cashier = User::factory()->cashier()->create();
+
+    $this->actingAs($cashier)
+        ->post(route('admin.codes.bulk-store'), [
+            'mode' => 'generate',
+            'quantity' => 3,
+            'discount_percentage' => 10,
+            'is_active' => true,
+        ])
+        ->assertForbidden();
+});
+
 test('cashier cannot access admin codes page', function () {
     $cashier = User::factory()->cashier()->create();
 

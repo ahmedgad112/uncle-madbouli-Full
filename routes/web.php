@@ -170,6 +170,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/codes', [AdminCodeController::class, 'store'])
             ->middleware('permission:codes.create')
             ->name('codes.store');
+        Route::post('/codes/bulk', [AdminCodeController::class, 'bulkStore'])
+            ->middleware('permission:codes.create')
+            ->name('codes.bulk-store');
         Route::put('/codes/{discountCode}', [AdminCodeController::class, 'update'])
             ->middleware('permission:codes.update')
             ->name('codes.update');

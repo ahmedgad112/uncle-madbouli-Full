@@ -3,8 +3,8 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import AdminEmptyState from '@/components/admin/AdminEmptyState.vue';
 import Can from '@/components/admin/Can.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Tag, Plus, Percent, Calendar, Clock, CheckCircle2, XCircle, Edit3, Trash2, Ticket } from '@lucide/vue';
-import { ref } from 'vue';
+import { Tag, Plus, CheckCircle2, XCircle, Edit3, Trash2, Ticket, Layers } from '@lucide/vue';
+import { computed, ref } from 'vue';
 
 type DiscountCode = {
     id: number;
@@ -31,27 +31,46 @@ defineOptions({
 
 const showForm = ref(false);
 const editingCode = ref<DiscountCode | null>(null);
+const createMode = ref<'single' | 'bulk'>('single');
+const bulkMode = ref<'manual' | 'generate'>('generate');
 
 const form = useForm({
     code: '',
+    codes_text: '',
+    quantity: 5,
+    prefix: '',
     discount_percentage: 10,
     is_active: true,
     max_uses: '' as string | number,
     expires_at: '',
 });
 
+const formTitle = computed(() => {
+    if (editingCode.value) {
+        return 'تعديل كود الخصم';
+    }
+
+    return createMode.value === 'bulk' ? 'إنشاء عدة أكواد خصم' : 'إضافة كود جديد';
+});
+
 function resetForm(code: DiscountCode | null = null): void {
     form.clearErrors();
     form.code = code?.code ?? '';
+    form.codes_text = '';
+    form.quantity = 5;
+    form.prefix = '';
     form.discount_percentage = code ? Number(code.discount_percentage) : 10;
     form.is_active = code?.is_active ?? true;
     form.max_uses = code?.max_uses ?? '';
     form.expires_at = code?.expires_at ? code.expires_at.slice(0, 16) : '';
+    createMode.value = 'single';
+    bulkMode.value = 'generate';
 }
 
-function openCreate(): void {
+function openCreate(mode: 'single' | 'bulk' = 'single'): void {
     editingCode.value = null;
     resetForm();
+    createMode.value = mode;
     showForm.value = true;
 }
 
@@ -61,13 +80,16 @@ function openEdit(code: DiscountCode): void {
     showForm.value = true;
 }
 
-function submit(): void {
-    const payload = {
-        ...form.data(),
+function sharedPayload() {
+    return {
+        discount_percentage: form.discount_percentage,
+        is_active: form.is_active,
         max_uses: form.max_uses === '' ? null : Number(form.max_uses),
         expires_at: form.expires_at === '' ? null : form.expires_at,
     };
+}
 
+function submit(): void {
     const options = {
         preserveScroll: true,
         onSuccess: () => {
@@ -76,10 +98,45 @@ function submit(): void {
     };
 
     if (editingCode.value) {
-        form.transform(() => payload).put(`/admin/codes/${editingCode.value.id}`, options);
-    } else {
-        form.transform(() => payload).post('/admin/codes', options);
+        form
+            .transform(() => ({
+                code: form.code,
+                ...sharedPayload(),
+            }))
+            .put(`/admin/codes/${editingCode.value.id}`, options);
+
+        return;
     }
+
+    if (createMode.value === 'bulk') {
+        const payload =
+            bulkMode.value === 'manual'
+                ? {
+                      mode: 'manual' as const,
+                      codes: form.codes_text
+                          .split(/\r?\n/)
+                          .map((code) => code.trim())
+                          .filter((code) => code !== ''),
+                      ...sharedPayload(),
+                  }
+                : {
+                      mode: 'generate' as const,
+                      quantity: Number(form.quantity),
+                      prefix: form.prefix.trim() === '' ? null : form.prefix.trim(),
+                      ...sharedPayload(),
+                  };
+
+        form.transform(() => payload).post('/admin/codes/bulk', options);
+
+        return;
+    }
+
+    form
+        .transform(() => ({
+            code: form.code,
+            ...sharedPayload(),
+        }))
+        .post('/admin/codes', options);
 }
 
 function deleteCode(id: number): void {
@@ -110,14 +167,24 @@ function formatDate(value: string | null): string {
         >
             <template #actions>
                 <Can permission="codes.create">
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-2 rounded-2xl bg-brand-orange px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-brand-orange/20 transition hover:bg-brand-orange/90 active:scale-95"
-                        @click="openCreate"
-                    >
-                        <Plus class="size-4 stroke-[2.5]" />
-                        إنشاء كود جديد
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-2xl border border-brand-orange/40 bg-white px-5 py-2.5 text-sm font-bold text-brand-orange shadow-sm transition hover:bg-brand-orange/5 active:scale-95"
+                            @click="openCreate('bulk')"
+                        >
+                            <Layers class="size-4 stroke-[2.5]" />
+                            إنشاء عدة أكواد
+                        </button>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-2xl bg-brand-orange px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-brand-orange/20 transition hover:bg-brand-orange/90 active:scale-95"
+                            @click="openCreate('single')"
+                        >
+                            <Plus class="size-4 stroke-[2.5]" />
+                            إنشاء كود جديد
+                        </button>
+                    </div>
                 </Can>
             </template>
         </AdminPageHeader>
@@ -138,7 +205,7 @@ function formatDate(value: string | null): string {
                 <form class="space-y-4" @submit.prevent="submit">
                     <div class="flex items-center justify-between border-b border-border/40 pb-3">
                         <h2 class="text-lg font-black text-brand-green">
-                            {{ editingCode ? 'تعديل كود الخصم' : 'إضافة كود جديد' }}
+                            {{ formTitle }}
                         </h2>
                         <button
                             type="button"
@@ -149,8 +216,38 @@ function formatDate(value: string | null): string {
                         </button>
                     </div>
 
+                    <div
+                        v-if="!editingCode && createMode === 'bulk'"
+                        class="flex flex-wrap gap-2 rounded-2xl bg-white p-2 ring-1 ring-border/50"
+                    >
+                        <button
+                            type="button"
+                            class="rounded-xl px-4 py-2 text-sm font-bold transition"
+                            :class="
+                                bulkMode === 'generate'
+                                    ? 'bg-brand-orange text-white'
+                                    : 'text-brand-muted hover:bg-brand-cream'
+                            "
+                            @click="bulkMode = 'generate'"
+                        >
+                            توليد تلقائي
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-xl px-4 py-2 text-sm font-bold transition"
+                            :class="
+                                bulkMode === 'manual'
+                                    ? 'bg-brand-orange text-white'
+                                    : 'text-brand-muted hover:bg-brand-cream'
+                            "
+                            @click="bulkMode = 'manual'"
+                        >
+                            كتابة الأكواد يدويًا
+                        </button>
+                    </div>
+
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
+                        <div v-if="editingCode || createMode === 'single'">
                             <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">رمز الكود <span class="text-brand-orange">*</span></label>
                             <input
                                 v-model="form.code"
@@ -162,6 +259,54 @@ function formatDate(value: string | null): string {
                                 placeholder="EID2026"
                             />
                             <p v-if="form.errors.code" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.code }}</p>
+                        </div>
+
+                        <template v-else-if="bulkMode === 'generate'">
+                            <div>
+                                <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">عدد الأكواد <span class="text-brand-orange">*</span></label>
+                                <input
+                                    v-model="form.quantity"
+                                    name="quantity"
+                                    type="number"
+                                    min="1"
+                                    max="50"
+                                    required
+                                    class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-bold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                                />
+                                <p class="mt-1 text-[11px] font-semibold text-brand-muted">من 1 إلى 50 كود في المرة الواحدة</p>
+                                <p v-if="form.errors.quantity" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.quantity }}</p>
+                            </div>
+
+                            <div>
+                                <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">بادئة اختيارية</label>
+                                <input
+                                    v-model="form.prefix"
+                                    name="prefix"
+                                    type="text"
+                                    dir="ltr"
+                                    maxlength="20"
+                                    class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 font-mono text-sm font-black tracking-widest text-brand-orange uppercase transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                                    placeholder="RAMADAN"
+                                />
+                                <p class="mt-1 text-[11px] font-semibold text-brand-muted">مثال: RAMADAN-A3F9K2</p>
+                                <p v-if="form.errors.prefix" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.prefix }}</p>
+                            </div>
+                        </template>
+
+                        <div v-else class="sm:col-span-2">
+                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">الأكواد <span class="text-brand-orange">*</span></label>
+                            <textarea
+                                v-model="form.codes_text"
+                                name="codes"
+                                rows="5"
+                                required
+                                dir="ltr"
+                                class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 font-mono text-sm font-bold tracking-wider text-brand-orange uppercase transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
+                                placeholder="EID01&#10;EID02&#10;EID03"
+                            />
+                            <p class="mt-1 text-[11px] font-semibold text-brand-muted">اكتب كل كود في سطر مستقل (حتى 50 كود)</p>
+                            <p v-if="form.errors.codes" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.codes }}</p>
+                            <p v-if="form.errors['codes.0']" class="mt-1 text-xs font-bold text-destructive">{{ form.errors['codes.0'] }}</p>
                         </div>
 
                         <div>
@@ -191,6 +336,7 @@ function formatDate(value: string | null): string {
                                 class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
                                 placeholder="اكتب رقم أو اتركه خالي بدون حد"
                             />
+                            <p class="mt-1 text-[11px] font-semibold text-brand-muted">عدد المرات المسموح باستخدام كل كود</p>
                         </div>
 
                         <div>
@@ -201,6 +347,7 @@ function formatDate(value: string | null): string {
                                 type="datetime-local"
                                 class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20"
                             />
+                            <p v-if="form.errors.expires_at" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.expires_at }}</p>
                         </div>
                     </div>
 
@@ -215,7 +362,9 @@ function formatDate(value: string | null): string {
                             :disabled="form.processing"
                             class="rounded-2xl bg-brand-orange px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-orange/90 disabled:opacity-50"
                         >
-                            {{ form.processing ? 'جاري الحفظ...' : 'حفظ الكود' }}
+                            <template v-if="form.processing">جاري الحفظ...</template>
+                            <template v-else-if="!editingCode && createMode === 'bulk'">إنشاء الأكواد</template>
+                            <template v-else>حفظ الكود</template>
                         </button>
                         <button
                             type="button"
@@ -311,4 +460,3 @@ function formatDate(value: string | null): string {
         </div>
     </div>
 </template>
-
