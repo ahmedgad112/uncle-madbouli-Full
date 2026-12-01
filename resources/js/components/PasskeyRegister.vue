@@ -60,42 +60,51 @@ const handleCancel = () => {
 </script>
 
 <template>
-    <div v-if="!isSupported" class="text-sm text-muted-foreground">
-        Passkeys are not supported in this browser.
+    <div v-if="!isSupported" class="text-sm font-semibold text-brand-muted">
+        مفاتيح المرور غير مدعومة في هذا المتصفح.
     </div>
 
-    <Button v-else-if="!showForm" variant="outline" @click="showForm = true">
-        Add passkey
+    <Button
+        v-else-if="!showForm"
+        variant="outline"
+        class="rounded-2xl font-bold text-brand-green"
+        @click="showForm = true"
+    >
+        إضافة مفتاح مرور
     </Button>
 
     <form
         v-else
         @submit="handleSubmit"
-        class="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
+        class="space-y-4 rounded-2xl border border-border/70 bg-brand-cream/30 p-4"
     >
         <div class="grid gap-2">
-            <Label for="passkey-name">Passkey name</Label>
+            <Label for="passkey-name" class="font-bold text-brand-green">اسم مفتاح المرور</Label>
             <Input
                 id="passkey-name"
                 type="text"
                 v-model="name"
-                placeholder="e.g., MacBook Pro, iPhone"
-                class="mt-1 block w-full border-foreground/20"
+                placeholder="مثال: هاتف أندرويد، لابتوب العمل"
+                class="mt-1 block h-11 w-full rounded-2xl border-border bg-white px-4 text-sm font-semibold text-brand-green"
                 autofocus
             />
-            <p class="text-xs text-muted-foreground">
-                A name helps you identify this passkey later.
+            <p class="text-xs font-semibold text-brand-muted">
+                الاسم يساعدك على تمييز المفتاح لاحقًا.
             </p>
         </div>
 
         <InputError v-if="error" :message="error" />
 
         <div class="flex gap-2">
-            <Button type="submit" :disabled="isLoading || !name.trim()">
-                {{ isLoading ? 'Registering...' : 'Register passkey' }}
+            <Button
+                type="submit"
+                :disabled="isLoading || !name.trim()"
+                class="rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
+            >
+                {{ isLoading ? 'جاري التسجيل...' : 'تسجيل مفتاح المرور' }}
             </Button>
-            <Button type="button" variant="ghost" @click="handleCancel">
-                Cancel
+            <Button type="button" variant="ghost" class="font-bold text-brand-muted" @click="handleCancel">
+                إلغاء
             </Button>
         </div>
     </form>

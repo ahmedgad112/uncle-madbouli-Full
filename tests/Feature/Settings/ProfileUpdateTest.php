@@ -19,6 +19,9 @@ class ProfileUpdateTest extends TestCase
             ->get(route('profile.edit'));
 
         $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('settings/Profile')
+            ->has('passwordRules'));
     }
 
     public function test_profile_information_can_be_updated()

@@ -2,7 +2,6 @@
 import { Form } from '@inertiajs/vue3';
 import { ShieldCheck } from '@lucide/vue';
 import { onUnmounted, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.vue';
 import { Button } from '@/components/ui/button';
@@ -28,26 +27,28 @@ onUnmounted(() => clearTwoFactorAuthData());
 </script>
 
 <template>
-    <div v-if="canManageTwoFactor" class="space-y-6">
-        <Heading
-            variant="small"
-            title="Two-factor authentication"
-            description="Manage your two-factor authentication settings"
-        />
+    <div v-if="canManageTwoFactor" class="space-y-5">
+        <div class="border-b border-border/50 pb-4">
+            <h2 class="text-lg font-black text-brand-green">التحقق بخطوتين</h2>
+            <p class="mt-1 text-sm font-semibold text-brand-muted">
+                أضف طبقة حماية إضافية عند تسجيل الدخول
+            </p>
+        </div>
 
-        <div
-            v-if="!twoFactorEnabled"
-            class="flex flex-col items-start justify-start space-y-4"
-        >
-            <p class="text-sm text-muted-foreground">
-                When you enable two-factor authentication, you will be prompted
-                for a secure pin during login. This pin can be retrieved from a
-                TOTP-supported application on your phone.
+        <div v-if="!twoFactorEnabled" class="flex flex-col items-start space-y-4">
+            <p class="text-sm font-semibold text-brand-muted">
+                عند تفعيل التحقق بخطوتين سيُطلب منك رمز أمان أثناء الدخول.
+                يمكن الحصول على الرمز من تطبيق المصادقة على هاتفك.
             </p>
 
             <div>
-                <Button v-if="hasSetupData" @click="showSetupModal = true">
-                    <ShieldCheck />Continue setup
+                <Button
+                    v-if="hasSetupData"
+                    class="rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
+                    @click="showSetupModal = true"
+                >
+                    <ShieldCheck />
+                    متابعة الإعداد
                 </Button>
                 <Form
                     v-else
@@ -55,18 +56,20 @@ onUnmounted(() => clearTwoFactorAuthData());
                     @success="showSetupModal = true"
                     #default="{ processing }"
                 >
-                    <Button type="submit" :disabled="processing">
-                        Enable 2FA
+                    <Button
+                        type="submit"
+                        :disabled="processing"
+                        class="rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
+                    >
+                        تفعيل التحقق بخطوتين
                     </Button>
                 </Form>
             </div>
         </div>
 
-        <div v-else class="flex flex-col items-start justify-start space-y-4">
-            <p class="text-sm text-muted-foreground">
-                You will be prompted for a secure, random pin during login,
-                which you can retrieve from the TOTP-supported application on
-                your phone.
+        <div v-else class="flex flex-col items-start space-y-4">
+            <p class="text-sm font-semibold text-brand-muted">
+                سيتم طلب رمز أمان عشوائي أثناء الدخول من تطبيق المصادقة على هاتفك.
             </p>
 
             <div class="relative inline">
@@ -75,8 +78,9 @@ onUnmounted(() => clearTwoFactorAuthData());
                         variant="destructive"
                         type="submit"
                         :disabled="processing"
+                        class="rounded-2xl font-bold"
                     >
-                        Disable 2FA
+                        إيقاف التحقق بخطوتين
                     </Button>
                 </Form>
             </div>

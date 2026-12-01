@@ -18,18 +18,18 @@ const code = ref<string>('');
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Recovery code',
+            title: 'كود الاسترداد',
             description:
-                'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
+                'أدخل أحد أكواد الاسترداد الاحتياطية لتأكيد الدخول إلى حسابك.',
+            buttonText: 'الدخول برمز تطبيق المصادقة',
         };
     }
 
     return {
-        title: 'Authentication code',
+        title: 'رمز التحقق',
         description:
-            'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
+            'أدخل رمز التحقق الظاهر في تطبيق المصادقة على هاتفك.',
+        buttonText: 'الدخول بكود استرداد',
     };
 });
 
@@ -60,36 +60,43 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 #default="{ errors, processing, clearErrors }"
             >
                 <input type="hidden" name="code" :value="code" />
-                <div
-                    class="flex flex-col items-center justify-center space-y-3 text-center"
-                >
-                    <div class="flex w-full items-center justify-center">
+                <div class="flex flex-col items-center justify-center space-y-3 text-center">
+                    <div class="flex w-full items-center justify-center" dir="ltr">
                         <InputOTP
                             id="otp"
                             v-model="code"
                             :maxlength="6"
                             :disabled="processing"
                             autofocus
+                            class="justify-center"
+                            dir="ltr"
                         >
-                            <InputOTPGroup>
+                            <InputOTPGroup class="gap-0" dir="ltr">
                                 <InputOTPSlot
                                     v-for="index in 6"
                                     :key="index"
                                     :index="index - 1"
+                                    class="h-11 w-11 text-base font-bold text-brand-green"
                                 />
                             </InputOTPGroup>
                         </InputOTP>
                     </div>
                     <InputError :message="errors.code" />
                 </div>
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
+
+                <Button
+                    type="submit"
+                    class="w-full rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
+                    :disabled="processing"
                 >
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                    متابعة
+                </Button>
+
+                <div class="text-center text-sm font-semibold text-brand-muted">
+                    <span>أو يمكنك </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="font-black text-brand-green underline decoration-brand-orange/40 underline-offset-4 transition-colors hover:decoration-brand-orange"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}
@@ -108,20 +115,27 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
                 <Input
                     name="recovery_code"
                     type="text"
-                    placeholder="Enter recovery code"
+                    placeholder="أدخل كود الاسترداد"
                     :autofocus="showRecoveryInput"
                     required
+                    dir="ltr"
+                    class="h-11 rounded-2xl border-border bg-brand-cream/30 px-4 text-center text-sm font-bold tracking-wider text-brand-green"
                 />
                 <InputError :message="errors.recovery_code" />
-                <Button type="submit" class="w-full" :disabled="processing"
-                    >Continue</Button
-                >
 
-                <div class="text-center text-sm text-muted-foreground">
-                    <span>or you can </span>
+                <Button
+                    type="submit"
+                    class="w-full rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
+                    :disabled="processing"
+                >
+                    متابعة
+                </Button>
+
+                <div class="text-center text-sm font-semibold text-brand-muted">
+                    <span>أو يمكنك </span>
                     <button
                         type="button"
-                        class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                        class="font-black text-brand-green underline decoration-brand-orange/40 underline-offset-4 transition-colors hover:decoration-brand-orange"
                         @click="() => toggleRecoveryMode(clearErrors)"
                     >
                         {{ authConfigContent.buttonText }}

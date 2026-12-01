@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
-import Heading from '@/components/Heading.vue';
 import { edit } from '@/routes/appearance';
 
 defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Appearance settings',
+                title: 'المظهر',
                 href: edit(),
             },
         ],
@@ -17,16 +16,16 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="إعدادات المظهر" />
+    <Head title="المظهر" />
 
-    <h1 class="sr-only">Appearance settings</h1>
+    <section class="rounded-3xl border border-border/60 bg-white p-5 shadow-sm sm:p-6">
+        <div class="mb-5 border-b border-border/50 pb-4">
+            <h2 class="text-lg font-black text-brand-green">مظهر الواجهة</h2>
+            <p class="mt-1 text-sm font-semibold text-brand-muted">
+                اختر الوضع الفاتح أو الداكن أو حسب إعدادات الجهاز
+            </p>
+        </div>
 
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            title="Appearance settings"
-            description="Update the appearance settings for your account"
-        />
         <AppearanceTabs />
-    </div>
+    </section>
 </template>

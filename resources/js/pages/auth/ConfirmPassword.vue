@@ -14,9 +14,9 @@ import { store } from '@/routes/password/confirm';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
+        title: 'تأكيد كلمة المرور',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'هذه منطقة آمنة في النظام. أكّد كلمة المرور قبل المتابعة.',
     },
 });
 </script>
@@ -29,9 +29,9 @@ defineOptions({
             options: confirmOptions(),
             submit: confirmStore(),
         }"
-        label="Confirm with passkey"
-        loading-label="Confirming..."
-        separator="Or confirm with password"
+        label="التأكيد بمفتاح المرور"
+        loading-label="جاري التأكيد..."
+        separator="أو أكّد بكلمة المرور"
     />
 
     <Form
@@ -41,14 +41,15 @@ defineOptions({
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" class="font-bold text-brand-green">كلمة المرور</Label>
                 <PasswordInput
                     id="password"
                     name="password"
-                    class="mt-1 block w-full"
+                    class="mt-1 block h-11 w-full rounded-2xl border-border bg-brand-cream/30 px-4 text-sm font-semibold text-brand-green"
                     required
                     autocomplete="current-password"
                     autofocus
+                    placeholder="كلمة المرور"
                 />
 
                 <InputError :message="errors.password" />
@@ -56,12 +57,12 @@ defineOptions({
 
             <div class="flex items-center">
                 <Button
-                    class="w-full"
+                    class="w-full rounded-2xl bg-brand-orange font-bold text-white hover:bg-brand-orange/90"
                     :disabled="processing"
                     data-test="confirm-password-button"
                 >
                     <Spinner v-if="processing" />
-                    Confirm password
+                    تأكيد كلمة المرور
                 </Button>
             </div>
         </div>

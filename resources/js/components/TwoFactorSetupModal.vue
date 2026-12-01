@@ -46,26 +46,26 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
+            title: 'تم تفعيل التحقق بخطوتين',
             description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+                'التحقق بخطوتين مفعّل الآن. امسح رمز QR أو أدخل مفتاح الإعداد في تطبيق المصادقة.',
+            buttonText: 'إغلاق',
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: 'تأكيد رمز التحقق',
+            description: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة',
+            buttonText: 'متابعة',
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
+        title: 'تفعيل التحقق بخطوتين',
         description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+            'لإكمال التفعيل، امسح رمز QR أو أدخل مفتاح الإعداد في تطبيق المصادقة',
+        buttonText: 'متابعة',
     };
 });
 
@@ -196,8 +196,8 @@ watch(
                             <div
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
-                            <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
+                            <span class="relative bg-card px-2 py-1 text-sm font-semibold text-brand-muted"
+                                >أو أدخل الرمز يدويًا</span
                             >
                         </div>
 
@@ -279,14 +279,14 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    رجوع
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    تأكيد
                                 </Button>
                             </div>
                         </div>

@@ -2,7 +2,6 @@
 import { Form } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
@@ -22,61 +21,56 @@ const passwordInput = useTemplateRef('passwordInput');
 </script>
 
 <template>
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            title="Delete account"
-            description="Delete your account and all of its resources"
-        />
-        <div
-            class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
-        >
-            <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
-                <p class="font-medium">Warning</p>
-                <p class="text-sm">
-                    Please proceed with caution, this cannot be undone.
+    <section class="rounded-3xl border border-rose-200 bg-rose-50/70 p-5 shadow-sm sm:p-6">
+        <div class="mb-4 space-y-1">
+            <h2 class="text-lg font-black text-rose-700">حذف الحساب</h2>
+            <p class="text-sm font-semibold text-rose-700/80">
+                حذف الحساب نهائي ولن يمكن استرجاع البيانات بعده
+            </p>
+        </div>
+
+        <div class="space-y-4 rounded-2xl border border-rose-200 bg-white/80 p-4">
+            <div class="space-y-1 text-rose-700">
+                <p class="font-black">تحذير</p>
+                <p class="text-sm font-semibold">
+                    أكمل بحذر. هذا الإجراء لا يمكن التراجع عنه.
                 </p>
             </div>
+
             <Dialog>
                 <DialogTrigger as-child>
-                    <Button variant="destructive" data-test="delete-user-button"
-                        >Delete account</Button
+                    <Button
+                        variant="destructive"
+                        data-test="delete-user-button"
+                        class="rounded-2xl font-bold"
                     >
+                        حذف الحساب
+                    </Button>
                 </DialogTrigger>
                 <DialogContent>
                     <Form
                         v-bind="ProfileController.destroy.form()"
                         reset-on-success
                         @error="() => passwordInput?.focus()"
-                        :options="{
-                            preserveScroll: true,
-                        }"
+                        :options="{ preserveScroll: true }"
                         class="space-y-6"
                         v-slot="{ errors, processing, reset, clearErrors }"
                     >
                         <DialogHeader class="space-y-3">
-                            <DialogTitle
-                                >Are you sure you want to delete your
-                                account?</DialogTitle
-                            >
+                            <DialogTitle>هل أنت متأكد من حذف حسابك؟</DialogTitle>
                             <DialogDescription>
-                                Once your account is deleted, all of its
-                                resources and data will also be permanently
-                                deleted. Please enter your password to confirm
-                                you would like to permanently delete your
-                                account.
+                                بعد حذف الحساب سيتم مسح كل البيانات المرتبطة به نهائيًا.
+                                أدخل كلمة المرور للتأكيد.
                             </DialogDescription>
                         </DialogHeader>
 
                         <div class="grid gap-2">
-                            <Label for="password" class="sr-only"
-                                >Password</Label
-                            >
+                            <Label for="password" class="sr-only">كلمة المرور</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 ref="passwordInput"
-                                placeholder="Password"
+                                placeholder="كلمة المرور"
                             />
                             <InputError :message="errors.password" />
                         </div>
@@ -85,6 +79,7 @@ const passwordInput = useTemplateRef('passwordInput');
                             <DialogClose as-child>
                                 <Button
                                     variant="secondary"
+                                    class="font-bold"
                                     @click="
                                         () => {
                                             clearErrors();
@@ -92,7 +87,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                         }
                                     "
                                 >
-                                    Cancel
+                                    إلغاء
                                 </Button>
                             </DialogClose>
 
@@ -101,13 +96,14 @@ const passwordInput = useTemplateRef('passwordInput');
                                 variant="destructive"
                                 :disabled="processing"
                                 data-test="confirm-delete-user-button"
+                                class="font-bold"
                             >
-                                Delete account
+                                تأكيد حذف الحساب
                             </Button>
                         </DialogFooter>
                     </Form>
                 </DialogContent>
             </Dialog>
         </div>
-    </div>
+    </section>
 </template>
