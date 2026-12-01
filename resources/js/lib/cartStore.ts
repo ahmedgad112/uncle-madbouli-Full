@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 
 export type CartSummary = {
@@ -26,6 +27,11 @@ export function hydrateCart(cart: Partial<CartSummary> | null | undefined): void
     cartState.items = Array.isArray(cart.items) ? [...cart.items] : [];
 }
 
+/**
+ * Apply a fresh cart summary from a cart mutation and drop stale Inertia
+ * prefetches so navigating back to menu/home keeps the live cart badge.
+ */
 export function setCart(cart: CartSummary): void {
     hydrateCart(cart);
+    router.flushAll();
 }

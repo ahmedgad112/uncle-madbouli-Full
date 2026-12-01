@@ -53,13 +53,10 @@ const checkoutCtaPulse = ref(false);
 
 let checkoutCtaPulseTimer: ReturnType<typeof setTimeout> | null = null;
 
-watch(
-    () => page.props.cart,
-    (cart) => {
-        hydrateCart(cart as { count?: number; subtotal?: number; items?: unknown[] } | undefined);
-    },
-    { immediate: true, deep: true },
-);
+// Seed once from the first shared props payload. Do not re-hydrate on every
+// Inertia navigation — prefetch/history restores often carry a stale empty
+// cart and would wipe the live badge after add-to-cart AJAX updates.
+hydrateCart(page.props.cart as { count?: number; subtotal?: number; items?: unknown[] } | undefined);
 
 function onCartAdded(): void {
     checkoutCtaPulse.value = false;
@@ -182,7 +179,10 @@ function openCategoriesPicker(): void {
                         aria-label="سلة الطلبات"
                     >
                         <i class="fa-solid fa-bag-shopping"></i>
-                        <span class="cart-badge tabular-nums">{{ cartCount }}</span>
+                        <span
+                            v-if="cartCount > 0"
+                            class="cart-badge tabular-nums"
+                        >{{ cartCount }}</span>
                     </Link>
                     <Link href="/menu" prefetch class="btn btn--primary btn--sm header-order-cta">
                         اطلب الآن
@@ -257,11 +257,15 @@ function openCategoriesPicker(): void {
                     <Link
                         href="/cart"
                         prefetch
-                        class="mobile-drawer__link"
+                        class="mobile-drawer__link flex items-center justify-between gap-3"
                         :class="{ 'mobile-drawer__link--active': currentUrl.startsWith('/cart') }"
                         @click="closeDrawer"
                     >
                         سلة الطلبات
+                        <span
+                            v-if="cartCount > 0"
+                            class="inline-flex min-w-6 items-center justify-center rounded-full bg-brand-orange px-2 py-0.5 text-xs font-black text-white"
+                        >{{ cartCount }}</span>
                     </Link>
                     <Link
                         :href="customer ? '/customer/profile' : '/customer/login'"

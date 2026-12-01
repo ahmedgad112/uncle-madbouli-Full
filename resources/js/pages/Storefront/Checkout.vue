@@ -17,6 +17,7 @@ import {
 } from '@lucide/vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { setCart } from '@/lib/cartStore';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type CartItem = {
@@ -179,6 +180,9 @@ function submit(): void {
     form.post('/checkout', {
         forceFormData: true,
         preserveScroll: true,
+        onSuccess: () => {
+            setCart({ count: 0, subtotal: 0, items: [] });
+        },
     });
 }
 

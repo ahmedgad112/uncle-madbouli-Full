@@ -14,7 +14,7 @@ import {
     updateCartLine,
     updateOfferLine,
 } from '@/lib/cartRequests';
-import { hydrateCart, useCartState } from '@/lib/cartStore';
+import { setCart, useCartState } from '@/lib/cartStore';
 import { useStorefrontService } from '@/lib/storefrontService';
 
 type CartProductRef = {
@@ -60,7 +60,9 @@ const props = defineProps<{ cart: Cart }>();
 
 const page = usePage();
 const cartState = useCartState();
-hydrateCart(props.cart);
+// Sync from the cart page payload and drop stale prefetches so leaving
+// the cart keeps the header badge aligned with the session cart.
+setCart(props.cart);
 
 const cart = computed<Cart>(() => ({
     count: cartState.count,
@@ -331,7 +333,12 @@ function removeCartItem(item: CartItem): void {
                         الموقع مغلق — لا يمكن إتمام الطلب حالياً
                     </p>
 
-                    <Link href="/menu" class="btn btn--outline btn--full" style="margin-top: 10px">
+                    <Link
+                        href="/menu"
+                        class="btn btn--outline btn--full"
+                        style="margin-top: 10px"
+                        :cache-for="0"
+                    >
                         متابعة التسوق
                     </Link>
                 </aside>
@@ -367,6 +374,7 @@ function removeCartItem(item: CartItem): void {
                 v-if="cart.items.length > 0"
                 href="/menu"
                 class="btn btn--ghost mt-6 sm:!hidden"
+                :cache-for="0"
             >
                 <ArrowRight class="size-4" />
                 متابعة التسوق
