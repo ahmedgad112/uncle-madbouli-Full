@@ -22,7 +22,7 @@ type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
-    areas: Array<{ id: number; name: string }>;
+    areas: Array<{ id: number; name: string; delivery_fee: number }>;
 };
 
 const props = defineProps<{
@@ -283,7 +283,7 @@ const strengthTextClass = computed(() => {
                                     :key="area.id"
                                     :value="area.id"
                                 >
-                                    {{ area.name }}
+                                    {{ area.name }} — {{ area.delivery_fee }} ج.م
                                 </option>
                             </select>
                             <p

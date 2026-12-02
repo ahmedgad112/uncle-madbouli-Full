@@ -20,8 +20,8 @@ test('admin can add governorates and areas', function () {
                     'delivery_fee' => 20,
                     'is_active' => true,
                     'areas' => [
-                        ['id' => null, 'name' => 'المعادي', 'is_active' => true],
-                        ['id' => null, 'name' => 'مدينة نصر', 'is_active' => false],
+                        ['id' => null, 'name' => 'المعادي', 'delivery_fee' => 30, 'is_active' => true],
+                        ['id' => null, 'name' => 'مدينة نصر', 'delivery_fee' => 40, 'is_active' => false],
                     ],
                 ],
                 [
@@ -30,7 +30,7 @@ test('admin can add governorates and areas', function () {
                     'delivery_fee' => 45,
                     'is_active' => true,
                     'areas' => [
-                        ['id' => null, 'name' => 'سموحة', 'is_active' => true],
+                        ['id' => null, 'name' => 'سموحة', 'delivery_fee' => 45, 'is_active' => true],
                     ],
                 ],
             ],
@@ -42,8 +42,10 @@ test('admin can add governorates and areas', function () {
 
     expect($cairo->fresh()->name)->toBe('القاهرة الكبرى')
         ->and($cairo->areas()->pluck('name')->all())->toBe(['المعادي', 'مدينة نصر'])
-        ->and((float) $alexandria->delivery_fee)->toBe(45.0)
-        ->and($alexandria->areas()->pluck('name')->all())->toBe(['سموحة']);
+        ->and((float) $cairo->areas()->where('name', 'المعادي')->value('delivery_fee'))->toBe(30.0)
+        ->and((float) $cairo->areas()->where('name', 'مدينة نصر')->value('delivery_fee'))->toBe(40.0)
+        ->and($alexandria->areas()->pluck('name')->all())->toBe(['سموحة'])
+        ->and((float) $alexandria->areas()->value('delivery_fee'))->toBe(45.0);
 
     $this->actingAs($admin)
         ->get(route('admin.delivery-fee.edit'))
@@ -66,7 +68,7 @@ test('admin can remove an area and a governorate that are not in use', function 
                     'id' => $cairo->id,
                     'delivery_fee' => 20,
                     'is_active' => true,
-                    'areas' => [['id' => $maadi->id, 'name' => $maadi->name, 'is_active' => true]],
+                    'areas' => [['id' => $maadi->id, 'name' => $maadi->name, 'delivery_fee' => 20, 'is_active' => true]],
                 ],
             ],
         ])
@@ -107,8 +109,8 @@ test('admin cannot save duplicate governorate or area names', function () {
                     'delivery_fee' => 20,
                     'is_active' => true,
                     'areas' => [
-                        ['name' => 'المعادي', 'is_active' => true],
-                        ['name' => 'المعادي', 'is_active' => true],
+                        ['name' => 'المعادي', 'delivery_fee' => 20, 'is_active' => true],
+                        ['name' => 'المعادي', 'delivery_fee' => 25, 'is_active' => true],
                     ],
                 ],
                 ['name' => 'القاهرة', 'delivery_fee' => 20, 'is_active' => true],

@@ -25,11 +25,11 @@ class UpdateGovernorateFeesRequest extends FormRequest
             'governorates' => ['required', 'array', 'min:1'],
             'governorates.*.id' => ['nullable', 'integer', 'distinct', 'exists:governorates,id'],
             'governorates.*.name' => ['nullable', 'required_without:governorates.*.id', 'string', 'max:255'],
-            'governorates.*.delivery_fee' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'governorates.*.is_active' => ['required', 'boolean'],
             'governorates.*.areas' => ['sometimes', 'array'],
             'governorates.*.areas.*.id' => ['nullable', 'integer', 'exists:areas,id'],
             'governorates.*.areas.*.name' => ['required', 'string', 'max:255'],
+            'governorates.*.areas.*.delivery_fee' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'governorates.*.areas.*.is_active' => ['required', 'boolean'],
         ];
     }
@@ -41,8 +41,8 @@ class UpdateGovernorateFeesRequest extends FormRequest
     {
         return [
             'governorates.*.name' => 'اسم المحافظة',
-            'governorates.*.delivery_fee' => 'سعر التوصيل',
             'governorates.*.areas.*.name' => 'اسم المنطقة',
+            'governorates.*.areas.*.delivery_fee' => 'سعر توصيل المنطقة',
         ];
     }
 

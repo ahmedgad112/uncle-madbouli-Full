@@ -28,7 +28,7 @@ const props = defineProps<{
         id: number;
         name: string;
         delivery_fee: number;
-        areas: Array<{ id: number; name: string }>;
+        areas: Array<{ id: number; name: string; delivery_fee: number }>;
     }>;
 }>();
 
@@ -175,7 +175,7 @@ function updateProfile(): void {
                     >
                         <option value="" disabled>اختر منطقتك</option>
                         <option v-for="area in availableAreas" :key="area.id" :value="area.id">
-                            {{ area.name }}
+                            {{ area.name }} — {{ area.delivery_fee }} ج.م
                         </option>
                     </select>
                     <p v-if="profileForm.errors.area_id" class="mt-1 text-sm text-destructive">{{ profileForm.errors.area_id }}</p>

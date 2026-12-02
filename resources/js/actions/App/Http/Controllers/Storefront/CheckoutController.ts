@@ -79,7 +79,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::applyDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:75
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:77
  * @route '/checkout/discount'
  */
 export const applyDiscount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ applyDiscount.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::applyDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:75
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:77
  * @route '/checkout/discount'
  */
 applyDiscount.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ applyDiscount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::applyDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:75
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:77
  * @route '/checkout/discount'
  */
 applyDiscount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ applyDiscount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::applyDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:75
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:77
  * @route '/checkout/discount'
  */
     const applyDiscountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ applyDiscount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::applyDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:75
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:77
  * @route '/checkout/discount'
  */
         applyDiscountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ applyDiscount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     applyDiscount.form = applyDiscountForm
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::removeDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:107
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:109
  * @route '/checkout/discount'
  */
 export const removeDiscount = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -149,7 +149,7 @@ removeDiscount.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::removeDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:107
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:109
  * @route '/checkout/discount'
  */
 removeDiscount.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ removeDiscount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::removeDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:107
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:109
  * @route '/checkout/discount'
  */
 removeDiscount.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -168,7 +168,7 @@ removeDiscount.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'>
 
     /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::removeDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:107
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:109
  * @route '/checkout/discount'
  */
     const removeDiscountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -183,7 +183,7 @@ removeDiscount.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'>
 
             /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::removeDiscount
- * @see app/Http/Controllers/Storefront/CheckoutController.php:107
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:109
  * @route '/checkout/discount'
  */
         removeDiscountForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -199,7 +199,7 @@ removeDiscount.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'>
     removeDiscount.form = removeDiscountForm
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::store
- * @see app/Http/Controllers/Storefront/CheckoutController.php:121
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:123
  * @route '/checkout'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -214,7 +214,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::store
- * @see app/Http/Controllers/Storefront/CheckoutController.php:121
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:123
  * @route '/checkout'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -223,7 +223,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::store
- * @see app/Http/Controllers/Storefront/CheckoutController.php:121
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:123
  * @route '/checkout'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -233,7 +233,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::store
- * @see app/Http/Controllers/Storefront/CheckoutController.php:121
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:123
  * @route '/checkout'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -243,7 +243,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::store
- * @see app/Http/Controllers/Storefront/CheckoutController.php:121
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:123
  * @route '/checkout'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

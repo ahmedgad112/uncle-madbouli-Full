@@ -50,7 +50,7 @@ class CheckoutController extends Controller
 
         $cart = $this->cart->summary();
         $deliveryFee = $this->shopSettings->deliveryFeeFor($customer);
-        $customer->loadMissing('governorate');
+        $customer->loadMissing(['governorate', 'area']);
 
         return Inertia::render('Storefront/Checkout', [
             'cart' => $cart,
@@ -68,6 +68,8 @@ class CheckoutController extends Controller
                 'address' => $customer->address,
                 'email' => $customer->email,
                 'governorate' => $customer->governorate?->name,
+                'area' => $customer->hasActiveArea() ? $customer->area?->name : null,
+                'needs_area' => $customer->deliveryRequiresArea() && ! $customer->hasActiveArea(),
             ],
         ]);
     }
@@ -126,7 +128,7 @@ class CheckoutController extends Controller
 
         /** @var Customer $customer */
         $customer = Auth::guard('customer')->user();
-        $customer->loadMissing('governorate');
+        $customer->loadMissing(['governorate', 'area']);
 
         $fulfillmentType = FulfillmentType::from($request->validated('fulfillment_type'));
 
@@ -143,6 +145,15 @@ class CheckoutController extends Controller
             Inertia::flash('toast', [
                 'type' => 'error',
                 'message' => 'يرجى اختيار محافظتك لتحديد سعر التوصيل.',
+            ]);
+
+            return redirect()->route('customer.profile');
+        }
+
+        if ($fulfillmentType === FulfillmentType::Delivery && $customer->deliveryRequiresArea() && ! $customer->hasActiveArea()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => 'يرجى اختيار منطقتك لتحديد سعر التوصيل.',
             ]);
 
             return redirect()->route('customer.profile');

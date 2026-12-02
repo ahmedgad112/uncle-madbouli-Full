@@ -146,6 +146,25 @@ class Customer extends Authenticatable implements CipherSweetEncrypted
         return $this->governorate?->is_active === true;
     }
 
+    public function hasActiveArea(): bool
+    {
+        $this->loadMissing('area');
+
+        return $this->area?->is_active === true
+            && $this->area->governorate_id === $this->governorate_id;
+    }
+
+    public function deliveryRequiresArea(): bool
+    {
+        $this->loadMissing('governorate');
+
+        if ($this->governorate?->is_active !== true) {
+            return false;
+        }
+
+        return $this->governorate->areas()->active()->exists();
+    }
+
     /**
      * @return HasMany<Order, $this>
      */

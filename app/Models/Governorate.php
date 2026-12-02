@@ -94,7 +94,7 @@ class Governorate extends Model
     }
 
     /**
-     * @return list<array{id: int, name: string, delivery_fee: float, is_active: bool, areas: list<array{id: int, name: string, is_active: bool}>}>
+     * @return list<array{id: int, name: string, delivery_fee: float, is_active: bool, areas: list<array{id: int, name: string, delivery_fee: float, is_active: bool}>}>
      */
     public static function toOptions(bool $activeOnly = true): array
     {
@@ -114,6 +114,7 @@ class Governorate extends Model
                     ->map(fn (Area $area): array => [
                         'id' => $area->id,
                         'name' => $area->name,
+                        'delivery_fee' => (float) $area->delivery_fee,
                         'is_active' => $area->is_active,
                     ])
                     ->values()

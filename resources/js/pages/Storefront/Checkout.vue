@@ -54,6 +54,8 @@ type CustomerData = {
     address: string | null;
     email: string | null;
     governorate: string | null;
+    area: string | null;
+    needs_area: boolean;
 };
 
 type Branch = {
@@ -128,6 +130,8 @@ const selectedBranch = computed(() =>
     props.branches.find((branch) => branch.id === form.branch_id) ?? null,
 );
 
+const deliveryPlaceLabel = computed(() => props.customer.area ?? props.customer.governorate);
+
 const payableTotal = computed(() => {
     if (!isPickup.value && props.discount) {
         return props.discount.total - props.delivery_fee + effectiveDeliveryFee.value;
@@ -139,7 +143,7 @@ const payableTotal = computed(() => {
 const canSubmit = computed(() => {
     const hasFulfillment = isPickup.value
         ? form.branch_id !== null
-        : Boolean(props.customer.address && props.customer.governorate);
+        : Boolean(props.customer.address && props.customer.governorate && !props.customer.needs_area);
 
     if (!hasFulfillment) {
         return false;
@@ -397,9 +401,15 @@ function removeDiscount(): void {
                                 <span class="contact-item__icon"><MapPin class="size-4" /></span>
                                 <div>
                                     <p class="text-xs font-semibold opacity-70">المحافظة</p>
-                                    <p v-if="customer.governorate" class="font-bold">{{ customer.governorate }}</p>
+                                    <p v-if="customer.governorate" class="font-bold">
+                                        {{ customer.governorate }}<template v-if="customer.area"> — {{ customer.area }}</template>
+                                    </p>
                                     <p v-else class="text-sm text-red-600">
                                         لم تُختر محافظة بعد —
+                                        <Link href="/customer/profile" class="underline">حدّث حسابك</Link>
+                                    </p>
+                                    <p v-if="customer.needs_area" class="text-sm text-red-600">
+                                        لم تُختر منطقة بعد —
                                         <Link href="/customer/profile" class="underline">حدّث حسابك</Link>
                                     </p>
                                 </div>
@@ -606,7 +616,7 @@ function removeDiscount(): void {
                             <span class="tabular-nums">- {{ discount.discount_amount.toLocaleString('ar-EG') }} ج.م</span>
                         </div>
                         <div v-if="!isPickup" class="summary-row">
-                            <span>رسوم التوصيل{{ customer.governorate ? ` (${customer.governorate})` : '' }}</span>
+                            <span>رسوم التوصيل{{ deliveryPlaceLabel ? ` (${deliveryPlaceLabel})` : '' }}</span>
                             <span class="tabular-nums">{{ delivery_fee.toLocaleString('ar-EG') }} ج.م</span>
                         </div>
                         <div class="summary-row summary-row--total">

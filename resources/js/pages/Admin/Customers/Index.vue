@@ -31,7 +31,7 @@ type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
-    areas: Array<{ id: number; name: string }>;
+    areas: Array<{ id: number; name: string; delivery_fee: number }>;
 };
 
 const props = defineProps<{ customers: Customer[]; governorates: Governorate[] }>();
@@ -271,7 +271,7 @@ function deleteCustomer(customer: Customer) {
                             >
                                 <option value="">— بدون منطقة —</option>
                                 <option v-for="area in availableAreas" :key="area.id" :value="area.id">
-                                    {{ area.name }}
+                                    {{ area.name }} ({{ area.delivery_fee }} ج.م)
                                 </option>
                             </select>
                             <p v-if="form.errors.area_id" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.area_id }}</p>

@@ -39,12 +39,21 @@ class ShopSettingService
 
     public function deliveryFeeFor(?Customer $customer): float
     {
-        $customer?->loadMissing('governorate');
+        $customer?->loadMissing(['governorate', 'area']);
 
         $governorate = $customer?->governorate;
+        $area = $customer?->area;
 
-        if ($governorate?->is_active) {
+        if ($governorate?->is_active === true && $area?->is_active === true && $area->governorate_id === $governorate->id) {
+            return (float) $area->delivery_fee;
+        }
+
+        if ($governorate?->is_active === true && ! $governorate->areas()->active()->exists()) {
             return (float) $governorate->delivery_fee;
+        }
+
+        if ($governorate?->is_active === true) {
+            return 0.0;
         }
 
         return $this->deliveryFee();

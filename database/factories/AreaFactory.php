@@ -19,6 +19,7 @@ class AreaFactory extends Factory
         return [
             'governorate_id' => Governorate::factory(),
             'name' => fake()->unique()->streetName(),
+            'delivery_fee' => 0,
             'is_active' => true,
             'sort_order' => 0,
         ];

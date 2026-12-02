@@ -27,7 +27,6 @@ class GovernorateController extends Controller
 
                 foreach ($rows as $position => $row) {
                     $attributes = [
-                        'delivery_fee' => round((float) $row['delivery_fee'], 2),
                         'is_active' => (bool) $row['is_active'],
                         'sort_order' => $position,
                     ];
@@ -77,6 +76,7 @@ class GovernorateController extends Controller
         foreach ($areaRows as $position => $areaRow) {
             $attributes = [
                 'name' => $areaRow['name'],
+                'delivery_fee' => round((float) $areaRow['delivery_fee'], 2),
                 'is_active' => (bool) $areaRow['is_active'],
                 'sort_order' => $position,
             ];

@@ -52,11 +52,17 @@ type Customer = {
     email: string | null;
 };
 
+type AreaOption = {
+    id: number;
+    name: string;
+    delivery_fee: number;
+};
+
 type Governorate = {
     id: number;
     name: string;
     delivery_fee: number;
-    areas: Array<{ id: number; name: string }>;
+    areas: AreaOption[];
 };
 
 type CartItem = {
@@ -220,13 +226,28 @@ const orderForm = useForm({
     items: [] as Array<{ product_id: number; quantity_or_weight: number }>,
 });
 
-function feeForGovernorate(id: number | '' | null | undefined): number {
-    if (!id) {
+function feeForLocation(governorateId: number | '' | null | undefined, areaId: number | '' | null | undefined): number {
+    if (!governorateId) {
         return props.default_delivery_fee;
     }
 
-    return props.governorates.find((governorate) => governorate.id === Number(id))?.delivery_fee
-        ?? props.default_delivery_fee;
+    const governorate = props.governorates.find((item) => item.id === Number(governorateId));
+
+    if (!governorate) {
+        return props.default_delivery_fee;
+    }
+
+    const area = governorate.areas.find((item) => item.id === Number(areaId));
+
+    if (area) {
+        return area.delivery_fee;
+    }
+
+    if (governorate.areas.length === 0) {
+        return governorate.delivery_fee;
+    }
+
+    return 0;
 }
 
 function setFulfillmentType(type: FulfillmentType): void {
@@ -235,7 +256,7 @@ function setFulfillmentType(type: FulfillmentType): void {
     if (type === 'pickup') {
         deliveryFee.value = 0;
     } else if (deliveryFee.value === 0) {
-        deliveryFee.value = feeForGovernorate(customerForm.value.governorate_id);
+        deliveryFee.value = feeForLocation(customerForm.value.governorate_id, customerForm.value.area_id);
     }
 }
 
@@ -284,19 +305,19 @@ function applyCustomer(data: Customer): void {
     };
 
     if (fulfillmentType.value === 'delivery') {
-        deliveryFee.value = feeForGovernorate(data.governorate_id);
+        deliveryFee.value = feeForLocation(data.governorate_id, data.area_id);
     }
 }
 
 watch(
-    () => customerForm.value.governorate_id,
-    (id) => {
+    () => [customerForm.value.governorate_id, customerForm.value.area_id] as const,
+    () => {
         if (!availableAreas.value.some((area) => area.id === Number(customerForm.value.area_id))) {
             customerForm.value.area_id = '';
         }
 
         if (fulfillmentType.value === 'delivery') {
-            deliveryFee.value = feeForGovernorate(id);
+            deliveryFee.value = feeForLocation(customerForm.value.governorate_id, customerForm.value.area_id);
         }
     },
 );
@@ -590,7 +611,7 @@ function submitOrder(): void {
                                             :key="governorate.id"
                                             :value="governorate.id"
                                         >
-                                            {{ governorate.name }} ({{ governorate.delivery_fee }} ج.م)
+                                            {{ governorate.name }}
                                         </option>
                                     </select>
                                 </div>
@@ -603,7 +624,7 @@ function submitOrder(): void {
                                     >
                                         <option value="">— اختر المنطقة —</option>
                                         <option v-for="area in availableAreas" :key="area.id" :value="area.id">
-                                            {{ area.name }}
+                                            {{ area.name }} ({{ area.delivery_fee }} ج.م)
                                         </option>
                                     </select>
                                 </div>

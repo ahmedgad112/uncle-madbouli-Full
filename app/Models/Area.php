@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $governorate_id
  * @property string $name
+ * @property string $delivery_fee
  * @property bool $is_active
  * @property int $sort_order
  */
@@ -27,6 +28,7 @@ class Area extends Model
     protected $fillable = [
         'governorate_id',
         'name',
+        'delivery_fee',
         'is_active',
         'sort_order',
     ];
@@ -35,6 +37,7 @@ class Area extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'delivery_fee' => 0,
         'is_active' => true,
         'sort_order' => 0,
     ];
@@ -45,6 +48,7 @@ class Area extends Model
     protected function casts(): array
     {
         return [
+            'delivery_fee' => 'decimal:2',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

@@ -35,13 +35,13 @@ type PaymentMethodItem = {
 type AreaOption = {
     id: number;
     name: string;
+    delivery_fee: number;
     is_active: boolean;
 };
 
 type Governorate = {
     id: number;
     name: string;
-    delivery_fee: number;
     is_active: boolean;
     areas: AreaOption[];
 };
@@ -49,6 +49,7 @@ type Governorate = {
 type AreaRow = {
     id: number | null;
     name: string;
+    delivery_fee: number;
     is_active: boolean;
 };
 
@@ -56,7 +57,6 @@ type GovernorateRow = {
     uid: string;
     id: number | null;
     name: string;
-    delivery_fee: number;
     is_active: boolean;
     areas: AreaRow[];
 };
@@ -180,13 +180,14 @@ const governorateForm = useForm<{ governorates: GovernorateRow[] }>({
         uid: nextRowUid(),
         id: governorate.id,
         name: governorate.name,
-        delivery_fee: governorate.delivery_fee,
         is_active: governorate.is_active,
         areas: governorate.areas.map((area) => ({ ...area })),
     })),
 });
 
-const expandedGovernorates = ref<Record<string, boolean>>({});
+const expandedGovernorates = ref<Record<string, boolean>>(
+    Object.fromEntries(governorateForm.governorates.map((row) => [row.uid, true])),
+);
 
 const governorateErrors = computed(() =>
     Object.entries(governorateForm.errors)
@@ -205,7 +206,6 @@ function addGovernorate(): void {
         uid,
         id: null,
         name: '',
-        delivery_fee: 0,
         is_active: true,
         areas: [],
     });
@@ -221,7 +221,12 @@ function removeGovernorate(index: number): void {
 }
 
 function addArea(governorateIndex: number): void {
-    governorateForm.governorates[governorateIndex].areas.push({ id: null, name: '', is_active: true });
+    governorateForm.governorates[governorateIndex].areas.push({
+        id: null,
+        name: '',
+        delivery_fee: 0,
+        is_active: true,
+    });
 }
 
 function removeArea(governorateIndex: number, areaIndex: number): void {
@@ -615,7 +620,7 @@ function submitHero(): void {
                 </div>
                 <div>
                     <h2 class="text-base font-extrabold text-white">المحافظات والمناطق وأسعار التوصيل</h2>
-                    <p class="text-xs text-white/80">أضف المحافظات والمناطق ليختار منها العميل، ويُحسب سعر التوصيل حسب محافظته</p>
+                    <p class="text-xs text-white/80">كل منطقة لها سعر توصيل مستقل. المحافظة للتجميع فقط، والسعر يتحسب من المنطقة</p>
                 </div>
             </div>
             <div class="space-y-3 p-6">
@@ -628,8 +633,8 @@ function submitHero(): void {
                     :key="row.uid"
                     class="overflow-hidden rounded-2xl border border-border/60 bg-brand-cream/20"
                 >
-                    <div class="grid grid-cols-[1fr_6.5rem_auto] items-end gap-3 p-4 sm:grid-cols-[1fr_7rem_4.5rem_auto]">
-                        <div class="col-span-3 sm:col-span-1">
+                    <div class="grid grid-cols-[1fr_auto] items-end gap-3 p-4 sm:grid-cols-[1fr_4.5rem_auto]">
+                        <div class="col-span-2 sm:col-span-1">
                             <label class="mb-1.5 block text-[11px] font-bold text-brand-green">اسم المحافظة</label>
                             <input
                                 v-model="row.name"
@@ -638,17 +643,6 @@ function submitHero(): void {
                                 maxlength="255"
                                 placeholder="مثال: القاهرة"
                                 class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-bold focus:border-brand-orange focus:outline-none"
-                            />
-                        </div>
-                        <div>
-                            <label class="mb-1.5 block text-[11px] font-bold text-brand-green">سعر التوصيل</label>
-                            <input
-                                v-model.number="row.delivery_fee"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                required
-                                class="w-full rounded-xl border border-border bg-white px-2 py-2.5 text-sm font-black text-brand-orange focus:border-brand-orange focus:outline-none"
                             />
                         </div>
                         <label class="flex cursor-pointer items-center gap-2 pb-2.5">
@@ -682,12 +676,12 @@ function submitHero(): void {
 
                     <div v-if="expandedGovernorates[row.uid]" class="space-y-2 border-t border-border/50 bg-white/70 p-4">
                         <p v-if="!row.areas.length" class="text-xs font-semibold text-brand-muted">
-                            لا توجد مناطق لهذه المحافظة. إن لم تضف مناطق فلن يُطلب من العميل اختيار منطقة.
+                            أضف مناطق لهذه المحافظة. سعر التوصيل يتحدد لكل منطقة على حدة.
                         </p>
                         <div
                             v-for="(area, areaIndex) in row.areas"
                             :key="area.id ?? `new-${areaIndex}`"
-                            class="flex items-center gap-3"
+                            class="grid grid-cols-[1fr_6.5rem_auto] items-center gap-3 sm:grid-cols-[1fr_7rem_auto_auto]"
                         >
                             <input
                                 v-model="area.name"
@@ -695,8 +689,19 @@ function submitHero(): void {
                                 required
                                 maxlength="255"
                                 placeholder="اسم المنطقة"
-                                class="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-2 text-sm font-semibold focus:border-brand-orange focus:outline-none"
+                                class="min-w-0 rounded-xl border border-border bg-white px-3 py-2 text-sm font-semibold focus:border-brand-orange focus:outline-none"
                             />
+                            <div>
+                                <label class="mb-1 block text-[11px] font-bold text-brand-green">سعر التوصيل</label>
+                                <input
+                                    v-model.number="area.delivery_fee"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                    class="w-full rounded-xl border border-border bg-white px-2 py-2 text-sm font-black text-brand-orange focus:border-brand-orange focus:outline-none"
+                                />
+                            </div>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input
                                     v-model="area.is_active"
