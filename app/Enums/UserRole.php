@@ -7,6 +7,7 @@ enum UserRole: string
     case Admin = 'admin';
     case CallCenter = 'call_center';
     case Cashier = 'cashier';
+    case Delivery = 'delivery';
 
     /**
      * @return list<string>
@@ -22,6 +23,7 @@ enum UserRole: string
             self::Admin => 'مدير',
             self::CallCenter => 'مركز الاتصال',
             self::Cashier => 'كاشير',
+            self::Delivery => 'دليفري',
         };
     }
 
@@ -31,6 +33,7 @@ enum UserRole: string
             self::Admin => 'admin.dashboard',
             self::CallCenter => 'call-center.index',
             self::Cashier => 'cashier.orders',
+            self::Delivery => 'delivery.orders',
         };
     }
 }

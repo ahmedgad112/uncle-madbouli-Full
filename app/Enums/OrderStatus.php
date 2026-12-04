@@ -32,6 +32,11 @@ enum OrderStatus: string
         };
     }
 
+    public function canBeCompletedByDelivery(): bool
+    {
+        return in_array($this, [self::Preparing, self::OutForDelivery], true);
+    }
+
     public function label(): string
     {
         return match ($this) {

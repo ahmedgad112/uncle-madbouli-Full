@@ -293,6 +293,8 @@
 
 .admin-panel-theme [data-slot='sidebar-inset'] {
     background-color: #f7f0e5;
+    flex: 1 1 0%;
+    min-width: 0;
 }
 
 .admin-panel-theme table tbody td {
@@ -303,6 +305,154 @@
     color: #302117;
 }
 
+/*
+ * Delivery (driver) pages: semantic tokens that switch with the html.dark class, so the page and its
+ * portal-rendered dialog share one palette. Light keeps the brand browns; dark uses warm near-black surfaces.
+ */
+:root {
+    --dv-card: #ffffff;
+    --dv-soft: #faf5ec;
+    --dv-line: rgba(90, 56, 37, 0.16);
+    --dv-ink: #302117;
+    --dv-brand: #5a3825;
+    --dv-btn: #5a3825;
+    --dv-btn-hover: #302117;
+    --dv-btn-fg: #ffffff;
+    --dv-muted: #6e5544;
+    --dv-accent: #b8864a;
+    --dv-mist: #efe5d6;
+    --dv-hero-from: #302117;
+    --dv-hero-via: #5a3825;
+}
+
+.dark {
+    --dv-card: #221810;
+    --dv-soft: #2c2017;
+    --dv-line: rgba(243, 233, 220, 0.16);
+    --dv-ink: #f3e9dc;
+    --dv-brand: #e8cfa5;
+    --dv-btn: #c69a63;
+    --dv-btn-hover: #d9ae74;
+    --dv-btn-fg: #24170e;
+    --dv-muted: #c4ae94;
+    --dv-accent: #d9ae74;
+    --dv-mist: #3a2b1f;
+    --dv-hero-from: #0d0906;
+    --dv-hero-via: #2f1e12;
+}
+
+@theme inline {
+    --color-dv-card: var(--dv-card);
+    --color-dv-soft: var(--dv-soft);
+    --color-dv-line: var(--dv-line);
+    --color-dv-ink: var(--dv-ink);
+    --color-dv-brand: var(--dv-brand);
+    --color-dv-btn: var(--dv-btn);
+    --color-dv-btn-hover: var(--dv-btn-hover);
+    --color-dv-btn-fg: var(--dv-btn-fg);
+    --color-dv-muted: var(--dv-muted);
+    --color-dv-accent: var(--dv-accent);
+    --color-dv-mist: var(--dv-mist);
+    --color-dv-hero-from: var(--dv-hero-from);
+    --color-dv-hero-via: var(--dv-hero-via);
+}
+
+/* The admin shell is forced light; the delivery pages opt in to a real dark shell. */
+.dark .admin-panel-theme.delivery-theme {
+    color: #f3e9dc;
+    color-scheme: dark;
+    --background: #17110c;
+    --foreground: #f3e9dc;
+    --card: #221810;
+    --card-foreground: #f3e9dc;
+    --popover: #221810;
+    --popover-foreground: #f3e9dc;
+    --muted: #2c2017;
+    --muted-foreground: #c4ae94;
+    --accent: #33261b;
+    --accent-foreground: #f3e9dc;
+    --border: rgba(243, 233, 220, 0.16);
+    --input: rgba(243, 233, 220, 0.24);
+    --primary: #c69a63;
+    --primary-foreground: #24170e;
+    --ring: #d9ae74;
+    --sidebar-background: #1d140d;
+    --sidebar-foreground: #f3e9dc;
+    --sidebar-primary: #c69a63;
+    --sidebar-primary-foreground: #24170e;
+    --sidebar-accent: #2c2017;
+    --sidebar-accent-foreground: #f3e9dc;
+    --sidebar-border: rgba(243, 233, 220, 0.14);
+    --sidebar: #1d140d;
+}
+
+.dark .delivery-theme .text-muted-foreground {
+    color: #c4ae94;
+}
+
+.dark .delivery-theme .text-foreground {
+    color: #f3e9dc;
+}
+
+.dark .delivery-theme [data-slot='sidebar-inset'] {
+    background-color: #17110c;
+}
+
+.dark .delivery-theme [data-sidebar='sidebar'] {
+    background-color: #1d140d;
+    border-color: rgba(243, 233, 220, 0.14);
+}
+
+/* Shared header and sidebar use the legacy brand-* utilities; remap them to the dark palette in this scope only. */
+.dark .delivery-theme header,
+.dark .delivery-theme [data-sidebar='sidebar'] {
+    --color-brand-green: #e8cfa5;
+    --color-brand-ink: #f3e9dc;
+    --color-brand-muted: #c4ae94;
+    --color-brand-cream: #2c2017;
+    --color-brand-mist: #3a2b1f;
+    --color-brand-orange: #d9ae74;
+    --color-white: #2c2017;
+}
+
+.dark .delivery-theme [data-slot='sidebar'] > div.fixed {
+    background-color: #1d140d;
+    border-color: rgba(243, 233, 220, 0.14);
+}
+
+.dark .delivery-theme [data-sidebar='sidebar'] .text-\[\#5A3825\] {
+    color: #e8cfa5;
+}
+
+.dark .delivery-theme [data-sidebar='sidebar'] .text-\[\#6E5544\] {
+    color: #c4ae94;
+}
+
+.dark .delivery-theme [data-sidebar='group-label'] {
+    color: #c4ae94;
+}
+
+.dark .delivery-theme [data-sidebar='sidebar'] [data-slot='avatar-fallback'] {
+    background-color: #3a2b1f;
+    color: #f3e9dc;
+}
+
+.dark .delivery-theme [data-sidebar='sidebar'] [data-sidebar='menu-button'][data-active='true'] {
+    background-image: none;
+    background-color: #3a2b1f;
+    color: #f3e9dc;
+}
+.dark .delivery-theme header [class*='bg-brand-cream'] {
+    background-color: #2c2017;
+}
+
+.dark .delivery-theme header [class*='hover:bg-white']:hover {
+    background-color: #3a2b1f;
+}
+.dark .delivery-theme header {
+    background-color: rgba(29, 20, 13, 0.85);
+    border-color: rgba(243, 233, 220, 0.14);
+}
 @media print {
     .no-print {
         display: none !important;

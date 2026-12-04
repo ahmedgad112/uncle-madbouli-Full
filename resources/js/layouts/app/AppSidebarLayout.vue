@@ -26,11 +26,12 @@ withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
+const isDeliveryPage = computed(() => page.component.startsWith('Delivery/'));
 const lowStockAlerts = computed(() => (page.props.lowStockAlerts as LowStockAlert[]) ?? []);
 </script>
 
 <template>
-    <div class="admin-panel-theme min-h-svh">
+    <div class="admin-panel-theme min-h-svh" :class="{ 'delivery-theme': isDeliveryPage }">
         <AppShell variant="sidebar">
             <AppSidebar />
             <AppContent variant="sidebar" class="overflow-x-hidden bg-[#F7F0E5]">

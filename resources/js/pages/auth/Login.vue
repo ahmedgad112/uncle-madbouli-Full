@@ -71,16 +71,17 @@ defineProps<{
             <div class="grid gap-2">
                 <Label for="email" class="flex items-center gap-2 font-bold text-brand-green">
                     <Mail class="size-4 text-brand-orange" />
-                    البريد الإلكتروني
+                    البريد الإلكتروني أو اسم المستخدم
                 </Label>
                 <Input
                     id="email"
-                    type="email"
+                    type="text"
+                    inputmode="email"
                     name="email"
                     required
                     autofocus
                     :tabindex="1"
-                    autocomplete="email"
+                    autocomplete="username"
                     placeholder="admin@madbouli.com"
                     dir="ltr"
                     class="rounded-2xl border-2 border-border bg-brand-cream/50 px-4 py-3 text-base focus-visible:border-brand-orange focus-visible:ring-brand-orange/30"

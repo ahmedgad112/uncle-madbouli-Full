@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { Store, ExternalLink, Bell } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Store, ExternalLink } from '@lucide/vue';
+import { computed } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
+
+const page = usePage();
+const isDeliveryPage = computed(() => page.component.startsWith('Delivery/'));
 
 withDefaults(
     defineProps<{
@@ -27,7 +31,7 @@ withDefaults(
             </template>
         </div>
 
-        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div v-if="!isDeliveryPage" class="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
                 href="/admin/orders"
                 class="hidden sm:inline-flex items-center gap-2 rounded-full bg-brand-orange/10 px-3 py-1.5 text-xs font-bold text-brand-orange ring-1 ring-brand-orange/20 transition hover:bg-brand-orange hover:text-white"

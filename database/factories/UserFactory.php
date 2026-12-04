@@ -70,6 +70,14 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function delivery(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Delivery->value,
+            'branch_id' => null,
+        ]);
+    }
+
     public function cashier(?Branch $branch = null): static
     {
         return $this->state(fn (array $attributes) => [

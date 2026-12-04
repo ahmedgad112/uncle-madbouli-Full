@@ -9,6 +9,7 @@ import { useAutoRefresh } from '@/composables/useAutoRefresh';
 import { orderStatusStyles } from '@/lib/activityLogLabels';
 import { fulfillmentTypeLabel, fulfillmentTypeStyles } from '@/lib/fulfillmentTypeLabels';
 import { destroy as destroyOrder, update as updateOrder } from '@/actions/App/Http/Controllers/Admin/OrderController';
+import { assignDelivery } from '@/actions/App/Http/Controllers/OrderDispatchController';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Printer, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -45,15 +46,18 @@ type Order = {
     created_at: string | null;
     customer: { id: number; name: string; phone: string; address: string | null } | null;
     branch: { id: number; name: string } | null;
+    delivery_user: { id: number; name: string } | null;
     items: OrderItem[];
 };
 
+type DeliveryUser = { id: number; name: string };
 type Branch = { id: number; name: string };
 type Status = { value: string; label: string };
 
 const props = defineProps<{
     order: Order;
     branches: Branch[];
+    deliveryUsers: DeliveryUser[];
     statuses: Status[];
     filters: OrderFilterValues;
 }>();
@@ -68,9 +72,48 @@ defineOptions({
     },
 });
 
-useAutoRefresh({ only: ['order', 'statuses', 'branches'] });
+useAutoRefresh({ only: ['order', 'statuses', 'branches', 'deliveryUsers'] });
 
 const showReceipt = ref(false);
+
+const deliveryUserId = ref(props.order.delivery_user?.id?.toString() ?? '');
+const assigningDelivery = ref(false);
+
+const canAssignDelivery = computed(
+    () =>
+        props.order.fulfillment_type === 'delivery' &&
+        !['delivered', 'cancelled'].includes(props.order.status),
+);
+
+watch(
+    () => props.order.delivery_user?.id,
+    (id) => {
+        deliveryUserId.value = id?.toString() ?? '';
+    },
+);
+
+function onDeliveryChange(): void {
+    if (deliveryUserId.value === (props.order.delivery_user?.id?.toString() ?? '')) {
+        return;
+    }
+
+    router.patch(
+        assignDelivery.url({ order: props.order.id }),
+        { delivery_user_id: deliveryUserId.value === '' ? null : Number(deliveryUserId.value) },
+        {
+            preserveScroll: true,
+            onStart: () => {
+                assigningDelivery.value = true;
+            },
+            onError: () => {
+                deliveryUserId.value = props.order.delivery_user?.id?.toString() ?? '';
+            },
+            onFinish: () => {
+                assigningDelivery.value = false;
+            },
+        },
+    );
+}
 
 const orderForm = useForm({
     status: props.order.status,
@@ -262,6 +305,9 @@ function deleteOrder(): void {
             <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">الفرع</p>
                 <p class="mt-1 font-bold text-brand-green">{{ order.branch?.name ?? 'بدون فرع' }}</p>
+                <p v-if="order.fulfillment_type === 'delivery'" class="mt-0.5 text-sm text-brand-muted">
+                    الدليفري: {{ order.delivery_user?.name ?? 'غير معيّن' }}
+                </p>
                 <p class="mt-0.5 text-sm font-bold text-brand-orange">
                     {{ formatPrice(order.total_amount) }} ج.م
                 </p>
@@ -273,7 +319,7 @@ function deleteOrder(): void {
             <OrderDetailsPanel :order="order" standalone />
         </section>
 
-        <Can :any="['orders.update', 'orders.assign_branch']">
+        <Can :any="['orders.update', 'orders.assign_branch', 'orders.assign_delivery']">
             <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-border/50">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-lg font-bold text-brand-green">تحديث الطلب</h2>
@@ -328,6 +374,26 @@ function deleteOrder(): void {
                             <p v-if="orderForm.errors.branch_id" class="mt-1 text-xs text-destructive">
                                 {{ orderForm.errors.branch_id }}
                             </p>
+                        </div>
+                    </Can>
+                    <Can permission="orders.assign_delivery">
+                        <div v-if="canAssignDelivery" class="min-w-[160px] flex-1 sm:max-w-xs">
+                            <label class="mb-1.5 block text-xs font-semibold text-brand-muted">الدليفري</label>
+                            <select
+                                v-model="deliveryUserId"
+                                class="w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-brand-green focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20 disabled:opacity-50"
+                                :disabled="assigningDelivery"
+                                @change="onDeliveryChange"
+                            >
+                                <option value="">بدون دليفري</option>
+                                <option
+                                    v-for="d in deliveryUsers"
+                                    :key="d.id"
+                                    :value="d.id.toString()"
+                                >
+                                    {{ d.name }}
+                                </option>
+                            </select>
                         </div>
                     </Can>
                 </div>

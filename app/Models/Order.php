@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Storage;
  * @property int $customer_id
  * @property int|null $created_by_id
  * @property int|null $branch_id
+ * @property int|null $delivery_user_id
  * @property FulfillmentType $fulfillment_type
  * @property string|null $payment_method
  * @property string|null $payment_method_label
@@ -45,6 +46,7 @@ class Order extends Model
         'customer_id',
         'created_by_id',
         'branch_id',
+        'delivery_user_id',
         'fulfillment_type',
         'payment_method',
         'payment_method_label',
@@ -118,6 +120,14 @@ class Order extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function deliveryUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivery_user_id');
     }
 
     /**

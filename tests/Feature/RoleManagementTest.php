@@ -8,7 +8,7 @@ use App\Services\PermissionService;
 use Illuminate\Support\Facades\DB;
 
 test('system roles are seeded', function () {
-    expect(Role::query()->where('is_system', true)->count())->toBe(3)
+    expect(Role::query()->where('is_system', true)->count())->toBe(4)
         ->and(Role::query()->where('key', UserRole::Admin->value)->exists())->toBeTrue();
 });
 

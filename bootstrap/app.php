@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureCustomerAuthenticated;
+use App\Http\Middleware\EnsureDeliveryApiToken;
 use App\Http\Middleware\EnsureDesktopApiToken;
 use App\Http\Middleware\EnsureStorefrontOrderingAvailable;
 use App\Http\Middleware\EnsureUserHasPermission;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer.auth' => EnsureCustomerAuthenticated::class,
             'storefront.ordering' => EnsureStorefrontOrderingAvailable::class,
             'desktop.token' => EnsureDesktopApiToken::class,
+            'delivery.token' => EnsureDeliveryApiToken::class,
         ]);
 
         $middleware->append(AddCspHeaders::class);

@@ -80,7 +80,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:127
+ * @see app/Http/Controllers/Admin/PermissionController.php:128
  * @route '/admin/permissions'
  */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -95,7 +95,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:127
+ * @see app/Http/Controllers/Admin/PermissionController.php:128
  * @route '/admin/permissions'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:127
+ * @see app/Http/Controllers/Admin/PermissionController.php:128
  * @route '/admin/permissions'
  */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -114,7 +114,7 @@ update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:127
+ * @see app/Http/Controllers/Admin/PermissionController.php:128
  * @route '/admin/permissions'
  */
     const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -129,7 +129,7 @@ update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:127
+ * @see app/Http/Controllers/Admin/PermissionController.php:128
  * @route '/admin/permissions'
  */
         updateForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

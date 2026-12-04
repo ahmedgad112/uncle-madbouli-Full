@@ -4,14 +4,19 @@ import AdminRecordCard from '@/components/admin/AdminRecordCard.vue';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import AdminEmptyState from '@/components/admin/AdminEmptyState.vue';
 import Can from '@/components/admin/Can.vue';
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { Users, Plus, Shield, Mail, Store, Edit3, Trash2 } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { useAutoRefresh } from '@/composables/useAutoRefresh';
+import { Users, Plus, Shield, Mail, Store, Edit3, Trash2, Wallet } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 type User = {
     id: number;
     name: string;
-    email: string;
+    email: string | null;
+    username: string | null;
+    phone: string | null;
+    is_active: boolean;
+    desktop_driver_id: number | null;
     role: string;
     branch: { id: number; name: string } | null;
 };
@@ -34,6 +39,8 @@ defineOptions({
     },
 });
 
+useAutoRefresh({ only: ['users', 'roles', 'branches'] });
+
 const showForm = ref(false);
 const editingUser = ref<User | null>(null);
 
@@ -41,18 +48,21 @@ const form = useForm({
     name: '',
     email: '',
     password: '',
+    phone: '',
     role: 'call_center',
     branch_id: '' as string | number | null,
 });
 
 const selectedRole = computed(() => props.roles.find((role) => role.value === form.role));
 const requiresBranch = computed(() => selectedRole.value?.requires_branch === true);
+const requiresPhone = computed(() => form.role === 'delivery');
 
 function resetForm(user: User | null = null): void {
     form.clearErrors();
     form.name = user?.name ?? '';
     form.email = user?.email ?? '';
     form.password = '';
+    form.phone = user?.phone ?? '';
     form.role = user?.role ?? 'call_center';
     form.branch_id = user?.branch?.id ?? '';
 }
@@ -197,6 +207,18 @@ function getRoleLabel(roleValue: string): string {
                         </div>
                     </div>
 
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-brand-muted">
+                                رقم التليفون
+                                <span v-if="requiresPhone" class="text-brand-orange">*</span>
+                            </label>
+                            <input v-model="form.phone" name="phone" type="tel" inputmode="tel" maxlength="30" :required="requiresPhone" class="w-full rounded-2xl border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-green transition focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/20" dir="ltr" />
+                            <p v-if="requiresPhone" class="mt-1 text-xs font-semibold text-brand-muted">مطلوب لحسابات الدليفري، ويظهر في برنامج الكاشير.</p>
+                            <p v-if="form.errors.phone" class="mt-1 text-xs font-bold text-destructive">{{ form.errors.phone }}</p>
+                        </div>
+                    </div>
+
                     <div class="flex items-center gap-3 pt-2">
                         <button type="submit" :disabled="form.processing" class="rounded-2xl bg-brand-orange px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-orange/90 disabled:opacity-50">
                             {{ editingUser ? 'تحديث البيانات' : 'حفظ الموظف' }}
@@ -218,15 +240,23 @@ function getRoleLabel(roleValue: string): string {
             <!-- Mobile list -->
             <div class="space-y-3 md:hidden">
                 <AdminRecordCard v-for="user in users" :key="user.id" :title="user.name">
-                    <AdminCardRow label="البريد"><span dir="ltr">{{ user.email }}</span></AdminCardRow>
+                    <AdminCardRow label="البريد"><span dir="ltr">{{ user.email ?? (user.username ? '@' + user.username : '—') }}</span></AdminCardRow>
                     <AdminCardRow label="الدور الوظيفي">
                         <span class="inline-flex items-center gap-1 rounded-full bg-brand-cream px-2.5 py-0.5 text-xs font-extrabold text-brand-green">
                             <Shield class="size-3 text-brand-orange" />
                             {{ getRoleLabel(user.role) }}
                         </span>
                     </AdminCardRow>
+                    <AdminCardRow v-if="user.phone" label="التليفون"><span dir="ltr">{{ user.phone }}</span></AdminCardRow>
                     <AdminCardRow label="الفرع المخصص">{{ user.branch?.name ?? '—' }}</AdminCardRow>
                     <template #actions>
+                        <Link
+                            v-if="user.role === 'delivery'"
+                            :href="`/admin/users/${user.id}/deliveries`"
+                            class="text-xs font-bold text-brand-green"
+                        >
+                            سجل التوصيل
+                        </Link>
                         <Can permission="users.update">
                             <button type="button" class="text-xs font-bold text-brand-orange" @click="openEdit(user)">
                                 تعديل
@@ -266,8 +296,11 @@ function getRoleLabel(roleValue: string): string {
                             <td class="px-6 py-4 text-xs font-semibold text-brand-muted" dir="ltr">
                                 <span class="flex items-center gap-1.5">
                                     <Mail class="size-3.5 text-brand-orange shrink-0" />
-                                    {{ user.email }}
+                                    {{ user.email ?? (user.username ? '@' + user.username : '—') }}
+                                    <span v-if="user.desktop_driver_id" class="rounded-full bg-brand-cream px-2 py-0.5 text-[10px] font-extrabold text-brand-green ring-1 ring-brand-green/20">من البرنامج</span>
+                                    <span v-if="!user.is_active" class="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-extrabold text-rose-700 ring-1 ring-rose-200">موقوف</span>
                                 </span>
+                                <span v-if="user.phone" class="mt-1 block text-[11px] text-brand-muted">{{ user.phone }}</span>
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-cream/80 px-3 py-1 text-xs font-extrabold text-brand-green ring-1 ring-brand-green/20">
@@ -284,6 +317,14 @@ function getRoleLabel(roleValue: string): string {
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-2">
+                                    <Link
+                                        v-if="user.role === 'delivery'"
+                                        :href="`/admin/users/${user.id}/deliveries`"
+                                        class="inline-flex size-8 items-center justify-center rounded-xl bg-brand-cream/80 text-brand-green transition hover:bg-brand-green hover:text-white"
+                                        title="سجل التوصيل والأرباح"
+                                    >
+                                        <Wallet class="size-4" />
+                                    </Link>
                                     <Can permission="users.update">
                                         <button
                                             type="button"

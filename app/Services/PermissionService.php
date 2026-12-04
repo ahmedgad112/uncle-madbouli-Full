@@ -122,6 +122,19 @@ class PermissionService
     /**
      * @return list<string>
      */
+    public function rolesWithPermission(Permission|string $permission): array
+    {
+        $permissionKey = $permission instanceof Permission ? $permission->value : $permission;
+
+        return array_values(array_keys(array_filter(
+            $this->allRolePermissions(),
+            fn (array $permissions): bool => in_array($permissionKey, $permissions, true),
+        )));
+    }
+
+    /**
+     * @return list<string>
+     */
     public function roleKeys(): array
     {
         return Role::query()->orderBy('key')->pluck('key')->all();

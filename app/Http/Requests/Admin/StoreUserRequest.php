@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\UserRole;
 use App\Models\Role;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,13 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', $this->staffPasswordRule()],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:30',
+                'regex:/^[0-9+\-\s()]+$/',
+                Rule::requiredIf(fn () => $this->input('role') === UserRole::Delivery->value),
+            ],
             'role' => ['required', 'string', Rule::exists('roles', 'key')],
             'branch_id' => [
                 'nullable',
@@ -42,6 +50,7 @@ class StoreUserRequest extends FormRequest
             'name' => 'الاسم',
             'email' => 'البريد الإلكتروني',
             'password' => 'كلمة المرور',
+            'phone' => 'رقم التليفون',
             'role' => 'الدور الوظيفي',
             'branch_id' => 'الفرع',
         ];
@@ -54,6 +63,8 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'email.unique' => 'هذا البريد الإلكتروني مستخدم بالفعل.',
+            'phone.required' => 'رقم تليفون الدليفري مطلوب.',
+            'phone.regex' => 'رقم التليفون يجب أن يحتوي على أرقام فقط.',
             'branch_id.required' => 'يجب اختيار فرع لموظفي الكاشير.',
             'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف، وتحتوي على حروف وأرقام.',
             'password.letters' => 'كلمة المرور يجب أن تحتوي على حروف.',

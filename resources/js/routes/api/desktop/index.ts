@@ -1,5 +1,9 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 import orders from './orders'
+import drivers from './drivers'
+import driverOrders from './driver-orders'
+import driverUpdates from './driver-updates'
+import deliveryAccounts from './delivery-accounts'
 /**
 * @see \App\Http\Controllers\Api\DesktopFeedController::__invoke
  * @see app/Http/Controllers/Api/DesktopFeedController.php:12
@@ -81,6 +85,10 @@ feed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 const desktop = {
     feed: Object.assign(feed, feed),
 orders: Object.assign(orders, orders),
+drivers: Object.assign(drivers, drivers),
+driverOrders: Object.assign(driverOrders, driverOrders),
+driverUpdates: Object.assign(driverUpdates, driverUpdates),
+deliveryAccounts: Object.assign(deliveryAccounts, deliveryAccounts),
 }
 
 export default desktop

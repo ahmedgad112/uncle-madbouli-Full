@@ -27,6 +27,7 @@ class PermissionController extends Controller
                 ['value' => 'admin.dashboard', 'label' => 'لوحة التحكم'],
                 ['value' => 'call-center.index', 'label' => 'مركز الاتصال'],
                 ['value' => 'cashier.orders', 'label' => 'الكاشير'],
+                ['value' => 'delivery.orders', 'label' => 'الدليفري'],
             ],
         ]);
     }

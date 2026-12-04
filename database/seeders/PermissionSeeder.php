@@ -33,6 +33,11 @@ class PermissionSeeder extends Seeder
                 Permission::CashierOrdersView->value,
                 Permission::CashierOrdersUpdate->value,
             ],
+            UserRole::Delivery->value => [
+                Permission::DeliveryAccess->value,
+                Permission::DeliveryOrdersView->value,
+                Permission::DeliveryOrdersComplete->value,
+            ],
         ];
 
         $merged = $existing;

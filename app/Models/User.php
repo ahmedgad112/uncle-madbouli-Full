@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\Permission;
 use App\Enums\UserRole;
 use App\Services\PermissionService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,7 +22,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string|null $email
+ * @property string|null $username
+ * @property string|null $phone
+ * @property int|null $desktop_driver_id
+ * @property bool $is_active
  * @property string|null $google_id
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -35,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Branch|null $branch
  * @property-read Role|null $roleModel
  */
-#[Fillable(['name', 'email', 'google_id', 'password', 'role', 'branch_id'])]
+#[Fillable(['name', 'email', 'username', 'phone', 'desktop_driver_id', 'is_active', 'google_id', 'password', 'role', 'branch_id'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -49,6 +55,7 @@ class User extends Authenticatable implements PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_active' => 'boolean',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
@@ -76,6 +83,35 @@ class User extends Authenticatable implements PasskeyUser
     public function createdOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'created_by_id');
+    }
+
+    /**
+     * @return HasMany<DeliveryApiToken, $this>
+     */
+    public function deliveryApiTokens(): HasMany
+    {
+        return $this->hasMany(DeliveryApiToken::class);
+    }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function deliveryOrders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'delivery_user_id');
+    }
+
+    /**
+     * Non-admin staff accounts whose role is allowed to open the delivery screen.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeDeliveryStaff(Builder $query): Builder
+    {
+        return $query
+            ->where('role', '!=', UserRole::Admin->value)
+            ->whereIn('role', app(PermissionService::class)->rolesWithPermission(Permission::DeliveryAccess));
     }
 
     public function hasRole(UserRole|string ...$roles): bool

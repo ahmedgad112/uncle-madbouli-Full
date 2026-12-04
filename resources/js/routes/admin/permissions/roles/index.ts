@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::store
- * @see app/Http/Controllers/Admin/PermissionController.php:34
+ * @see app/Http/Controllers/Admin/PermissionController.php:35
  * @route '/admin/permissions/roles'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::store
- * @see app/Http/Controllers/Admin/PermissionController.php:34
+ * @see app/Http/Controllers/Admin/PermissionController.php:35
  * @route '/admin/permissions/roles'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::store
- * @see app/Http/Controllers/Admin/PermissionController.php:34
+ * @see app/Http/Controllers/Admin/PermissionController.php:35
  * @route '/admin/permissions/roles'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\PermissionController::store
- * @see app/Http/Controllers/Admin/PermissionController.php:34
+ * @see app/Http/Controllers/Admin/PermissionController.php:35
  * @route '/admin/permissions/roles'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\PermissionController::store
- * @see app/Http/Controllers/Admin/PermissionController.php:34
+ * @see app/Http/Controllers/Admin/PermissionController.php:35
  * @route '/admin/permissions/roles'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:69
+ * @see app/Http/Controllers/Admin/PermissionController.php:70
  * @route '/admin/permissions/roles/{role}'
  */
 export const update = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -71,7 +71,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:69
+ * @see app/Http/Controllers/Admin/PermissionController.php:70
  * @route '/admin/permissions/roles/{role}'
  */
 update.url = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ update.url = (args: { role: number | { id: number } } | [role: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:69
+ * @see app/Http/Controllers/Admin/PermissionController.php:70
  * @route '/admin/permissions/roles/{role}'
  */
 update.patch = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -114,7 +114,7 @@ update.patch = (args: { role: number | { id: number } } | [role: number | { id: 
 
     /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:69
+ * @see app/Http/Controllers/Admin/PermissionController.php:70
  * @route '/admin/permissions/roles/{role}'
  */
     const updateForm = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -129,7 +129,7 @@ update.patch = (args: { role: number | { id: number } } | [role: number | { id: 
 
             /**
 * @see \App\Http\Controllers\Admin\PermissionController::update
- * @see app/Http/Controllers/Admin/PermissionController.php:69
+ * @see app/Http/Controllers/Admin/PermissionController.php:70
  * @route '/admin/permissions/roles/{role}'
  */
         updateForm.patch = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -145,7 +145,7 @@ update.patch = (args: { role: number | { id: number } } | [role: number | { id: 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::destroy
- * @see app/Http/Controllers/Admin/PermissionController.php:100
+ * @see app/Http/Controllers/Admin/PermissionController.php:101
  * @route '/admin/permissions/roles/{role}'
  */
 export const destroy = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -160,7 +160,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::destroy
- * @see app/Http/Controllers/Admin/PermissionController.php:100
+ * @see app/Http/Controllers/Admin/PermissionController.php:101
  * @route '/admin/permissions/roles/{role}'
  */
 destroy.url = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ destroy.url = (args: { role: number | { id: number } } | [role: number | { id: n
 
 /**
 * @see \App\Http\Controllers\Admin\PermissionController::destroy
- * @see app/Http/Controllers/Admin/PermissionController.php:100
+ * @see app/Http/Controllers/Admin/PermissionController.php:101
  * @route '/admin/permissions/roles/{role}'
  */
 destroy.delete = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -203,7 +203,7 @@ destroy.delete = (args: { role: number | { id: number } } | [role: number | { id
 
     /**
 * @see \App\Http\Controllers\Admin\PermissionController::destroy
- * @see app/Http/Controllers/Admin/PermissionController.php:100
+ * @see app/Http/Controllers/Admin/PermissionController.php:101
  * @route '/admin/permissions/roles/{role}'
  */
     const destroyForm = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,7 +218,7 @@ destroy.delete = (args: { role: number | { id: number } } | [role: number | { id
 
             /**
 * @see \App\Http\Controllers\Admin\PermissionController::destroy
- * @see app/Http/Controllers/Admin/PermissionController.php:100
+ * @see app/Http/Controllers/Admin/PermissionController.php:101
  * @route '/admin/permissions/roles/{role}'
  */
         destroyForm.delete = (args: { role: number | { id: number } } | [role: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

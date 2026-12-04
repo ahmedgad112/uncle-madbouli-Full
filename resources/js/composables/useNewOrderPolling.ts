@@ -9,7 +9,7 @@ import {
 } from '@/lib/newOrderAlertSound';
 
 type PollableOrder = {
-    id: number;
+    id: number | string;
     order_number?: string;
 };
 
@@ -31,8 +31,8 @@ export function useNewOrderPolling(
         playSound = true,
     } = options;
 
-    const newOrderIds = ref<number[]>([]);
-    const knownOrderIds = ref<Set<number>>(
+    const newOrderIds = ref<Array<number | string>>([]);
+    const knownOrderIds = ref<Set<number | string>>(
         new Set(getOrders().map((order) => order.id)),
     );
     const soundEnabled = ref(isNewOrderSoundEnabled());
@@ -87,11 +87,11 @@ export function useNewOrderPolling(
         { deep: true },
     );
 
-    function isNewOrder(id: number): boolean {
+    function isNewOrder(id: number | string): boolean {
         return newOrderIds.value.includes(id);
     }
 
-    function markOrderSeen(id: number): void {
+    function markOrderSeen(id: number | string): void {
         newOrderIds.value = newOrderIds.value.filter(
             (orderId) => orderId !== id,
         );

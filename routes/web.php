@@ -23,6 +23,8 @@ use App\Http\Controllers\Customer\GoogleAuthController as CustomerGoogleAuthCont
 use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Customer\ProductReviewController as CustomerProductReviewController;
 use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
+use App\Http\Controllers\DeliveryController;
+use App\Http\Controllers\DeliveryProfileController;
 use App\Http\Controllers\OrderDispatchController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
@@ -247,6 +249,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])
             ->middleware('permission:users.update')
             ->name('users.update');
+        Route::get('/users/{driver}/deliveries', [DeliveryProfileController::class, 'showDriver'])
+            ->middleware('permission:users.view')
+            ->name('users.deliveries');
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
             ->middleware('permission:users.delete')
             ->name('users.destroy');
@@ -310,10 +315,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('orders.update-status');
     });
 
+    Route::prefix('delivery')->name('delivery.')->middleware('permission:delivery.access')->group(function () {
+        Route::get('/profile', [DeliveryProfileController::class, 'show'])
+            ->middleware('permission:delivery.orders.view')
+            ->name('profile');
+        Route::get('/orders', [DeliveryController::class, 'index'])
+            ->middleware('permission:delivery.orders.view')
+            ->name('orders');
+        Route::patch('/orders/{order}/complete', [DeliveryController::class, 'complete'])
+            ->middleware('permission:delivery.orders.complete')
+            ->name('orders.complete');
+        Route::patch('/pos-orders/{desktopOrder}/complete', [DeliveryController::class, 'completeDesktopOrder'])
+            ->middleware('permission:delivery.orders.complete')
+            ->name('pos-orders.complete');
+    });
+
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::patch('/{order}/assign-branch', [OrderDispatchController::class, 'assignBranch'])
             ->middleware('permission:orders.assign_branch')
             ->name('assign-branch');
+        Route::patch('/{order}/assign-delivery', [OrderDispatchController::class, 'assignDelivery'])
+            ->middleware('permission:orders.assign_delivery')
+            ->name('assign-delivery');
     });
 
     Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');

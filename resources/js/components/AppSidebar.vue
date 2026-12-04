@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Headphones, History, LayoutGrid, Layers, Package, Percent, Receipt, Shield, Sparkles, Store, Tag, Truck, UserRound, Users, BarChart3 } from '@lucide/vue';
+import { Headphones, History, LayoutGrid, Layers, Package, Percent, Receipt, Shield, Sparkles, Store, Tag, Truck, UserRound, Users, BarChart3, Wallet } from '@lucide/vue';
 import { computed } from 'vue';
 import { useCan } from '@/composables/useCan';
 import AppLogo from '@/components/AppLogo.vue';
@@ -90,6 +90,12 @@ const navGroups = computed<NavGroup[]>(() => {
     if (can('cashier.access')) {
         opsItems.push({ title: 'شاشة الكاشير', href: '/cashier/orders', icon: Receipt });
     }
+    if (can('delivery.access')) {
+        opsItems.push({ title: 'الطلبات', href: '/delivery/orders', icon: Truck });
+    }
+    if (can('delivery.orders.view')) {
+        opsItems.push({ title: 'طلبات اليوم', href: '/delivery/profile', icon: Wallet });
+    }
     if (opsItems.length > 0) {
         groups.push({ label: 'المستخدمون والأنشطة', items: opsItems });
     }
@@ -108,6 +114,9 @@ const homeHref = computed(() => {
     }
     if (can('cashier.access')) {
         return '/cashier/orders';
+    }
+    if (can('delivery.access')) {
+        return '/delivery/orders';
     }
 
     return '/admin/dashboard';

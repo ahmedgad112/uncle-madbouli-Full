@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Governorate;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\OrderFilterService;
 use App\Services\ShopSettingService;
@@ -69,7 +70,7 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order, OrderFilterService $orderFilters): Response
     {
-        $order->load(['customer:id,name,phone,address', 'branch:id,name', 'items.product:id,name,unit_type']);
+        $order->load(['customer:id,name,phone,address', 'branch:id,name', 'deliveryUser:id,name', 'items.product:id,name,unit_type']);
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => [
@@ -92,6 +93,7 @@ class OrderController extends Controller
                 'created_at' => $order->created_at?->toIso8601String(),
                 'customer' => $order->customer,
                 'branch' => $order->branch,
+                'delivery_user' => $order->deliveryUser,
                 'items' => $order->items->map(fn ($item): array => [
                     'id' => $item->id,
                     'product_name' => $item->product?->name,
@@ -105,6 +107,7 @@ class OrderController extends Controller
                 ]),
             ],
             'branches' => Branch::query()->orderBy('name')->get(['id', 'name']),
+            'deliveryUsers' => User::query()->deliveryStaff()->orderBy('name')->get(['id', 'name']),
             'statuses' => collect(OrderStatus::cases())->map(fn (OrderStatus $status): array => [
                 'value' => $status->value,
                 'label' => $status->label(),

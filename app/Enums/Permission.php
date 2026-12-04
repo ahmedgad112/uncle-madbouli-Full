@@ -36,6 +36,7 @@ enum Permission: string
     case OrdersUpdate = 'orders.update';
     case OrdersDelete = 'orders.delete';
     case OrdersAssignBranch = 'orders.assign_branch';
+    case OrdersAssignDelivery = 'orders.assign_delivery';
 
     case CustomersView = 'customers.view';
     case CustomersCreate = 'customers.create';
@@ -59,6 +60,10 @@ enum Permission: string
     case CashierAccess = 'cashier.access';
     case CashierOrdersView = 'cashier.orders.view';
     case CashierOrdersUpdate = 'cashier.orders.update';
+
+    case DeliveryAccess = 'delivery.access';
+    case DeliveryOrdersView = 'delivery.orders.view';
+    case DeliveryOrdersComplete = 'delivery.orders.complete';
 
     public function label(): string
     {
@@ -89,6 +94,7 @@ enum Permission: string
             self::OrdersUpdate => 'تحديث طلب',
             self::OrdersDelete => 'حذف طلب',
             self::OrdersAssignBranch => 'تعيين فرع للطلب',
+            self::OrdersAssignDelivery => 'تعيين دليفري للطلب',
             self::CustomersView => 'عرض العملاء',
             self::CustomersCreate => 'إضافة عميل',
             self::CustomersUpdate => 'تعديل عميل',
@@ -106,6 +112,9 @@ enum Permission: string
             self::CashierAccess => 'دخول الكاشير',
             self::CashierOrdersView => 'عرض طلبات الكاشير',
             self::CashierOrdersUpdate => 'تحديث حالة الطلب',
+            self::DeliveryAccess => 'دخول شاشة الدليفري',
+            self::DeliveryOrdersView => 'عرض طلبات الدليفري',
+            self::DeliveryOrdersComplete => 'تأكيد تسليم الطلب',
         };
     }
 
@@ -118,7 +127,7 @@ enum Permission: string
             self::BranchesView, self::BranchesCreate, self::BranchesUpdate, self::BranchesDelete => 'الفروع',
             self::CodesView, self::CodesCreate, self::CodesUpdate, self::CodesDelete => 'أكواد الخصم',
             self::OffersView, self::OffersCreate, self::OffersUpdate, self::OffersDelete => 'العروض',
-            self::OrdersView, self::OrdersCreate, self::OrdersUpdate, self::OrdersDelete, self::OrdersAssignBranch => 'الطلبات',
+            self::OrdersView, self::OrdersCreate, self::OrdersUpdate, self::OrdersDelete, self::OrdersAssignBranch, self::OrdersAssignDelivery => 'الطلبات',
             self::CustomersView, self::CustomersCreate, self::CustomersUpdate, self::CustomersDelete => 'العملاء',
             self::UsersView, self::UsersCreate, self::UsersUpdate, self::UsersDelete => 'الموظفين',
             self::PermissionsManage => 'الصلاحيات',
@@ -126,6 +135,7 @@ enum Permission: string
             self::ReportsView => 'التقارير',
             self::CallCenterAccess, self::CallCenterOrdersCreate, self::CallCenterCustomersManage => 'مركز الاتصال',
             self::CashierAccess, self::CashierOrdersView, self::CashierOrdersUpdate => 'الكاشير',
+            self::DeliveryAccess, self::DeliveryOrdersView, self::DeliveryOrdersComplete => 'الدليفري',
         };
     }
 

@@ -18,6 +18,8 @@ export const activityActionLabels: Record<string, string> = {
     'order.created': 'إنشاء طلب',
     'order.updated': 'تحديث طلب',
     'order.deleted': 'حذف طلب',
+    'order.delivery_assigned': 'تعيين دليفري لطلب',
+    'order.delivered': 'تأكيد تسليم طلب',
     'user.created': 'إضافة موظف',
     'user.updated': 'تعديل موظف',
     'user.deleted': 'حذف موظف',

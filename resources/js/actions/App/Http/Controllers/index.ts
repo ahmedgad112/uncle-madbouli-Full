@@ -3,8 +3,10 @@ import Storefront from './Storefront'
 import Auth from './Auth'
 import Customer from './Customer'
 import Admin from './Admin'
+import DeliveryProfileController from './DeliveryProfileController'
 import CallCenterController from './CallCenterController'
 import CashierController from './CashierController'
+import DeliveryController from './DeliveryController'
 import OrderDispatchController from './OrderDispatchController'
 import Settings from './Settings'
 const Controllers = {
@@ -13,8 +15,10 @@ Storefront: Object.assign(Storefront, Storefront),
 Auth: Object.assign(Auth, Auth),
 Customer: Object.assign(Customer, Customer),
 Admin: Object.assign(Admin, Admin),
+DeliveryProfileController: Object.assign(DeliveryProfileController, DeliveryProfileController),
 CallCenterController: Object.assign(CallCenterController, CallCenterController),
 CashierController: Object.assign(CashierController, CashierController),
+DeliveryController: Object.assign(DeliveryController, DeliveryController),
 OrderDispatchController: Object.assign(OrderDispatchController, OrderDispatchController),
 Settings: Object.assign(Settings, Settings),
 }

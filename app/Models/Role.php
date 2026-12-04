@@ -54,6 +54,7 @@ class Role extends Model
             'admin.dashboard',
             'call-center.index',
             'cashier.orders',
+            'delivery.orders',
         ];
     }
 
