@@ -45,7 +45,7 @@ class UpsertDesktopDriverRequest extends FormRequest
                 $usernameRule,
             ],
             'password' => [
-                $existingUserId === null ? 'required' : 'nullable',
+                'nullable',
                 'string',
                 Password::min(8)->letters()->numbers(),
             ],
@@ -61,7 +61,6 @@ class UpsertDesktopDriverRequest extends FormRequest
         return [
             'username.unique' => 'اسم المستخدم مستخدم بالفعل على الموقع.',
             'username.regex' => 'اسم المستخدم يجب أن يحتوي على حروف إنجليزية وأرقام و_ . - فقط.',
-            'password.required' => 'كلمة مرور الطيار مطلوبة لإنشاء حسابه.',
             'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف، وتحتوي على حروف وأرقام.',
             'password.letters' => 'كلمة المرور يجب أن تحتوي على حروف.',
             'password.numbers' => 'كلمة المرور يجب أن تحتوي على أرقام.',

@@ -107,12 +107,59 @@ test('several delivery accounts can share the same name, only usernames must be 
         ->assertJsonValidationErrors('username');
 });
 
-test('creating a desktop driver without a password is rejected', function () {
-    upsertDesktopDriver(9, ['name' => 'Driver', 'username' => 'driver_nine', 'password' => null, 'is_active' => true])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('password');
+test('a new desktop driver without a password gets a simple default password', function () {
+    $response = upsertDesktopDriver(9, ['name' => 'Driver', 'phone' => '01012345678', 'username' => 'driver_nine', 'password' => null, 'is_active' => true])
+        ->assertOk();
+
+    $generated = $response->json('generated_password');
+
+    expect($generated)->toMatch('/^mad\d{5}$/');
+
+    $user = User::query()->where('desktop_driver_id', 9)->firstOrFail();
+    expect(password_verify($generated, $user->password))->toBeTrue();
+
+    $this->postJson(route('api.delivery.login'), ['login' => 'driver_nine', 'password' => $generated])
+        ->assertOk();
 });
 
+test('the default password meets the site password rules even without a phone number', function () {
+    $response = upsertDesktopDriver(10, ['name' => 'Driver', 'username' => 'ali', 'password' => null, 'is_active' => true])
+        ->assertOk();
+
+    $generated = $response->json('generated_password');
+
+    expect(strlen($generated))->toBeGreaterThanOrEqual(8)
+        ->and($generated)->toMatch('/[A-Za-z]/')
+        ->and($generated)->toMatch('/\d/');
+});
+test('a typed password is used as is and no default password is returned', function () {
+    upsertDesktopDriver(13, ['name' => 'Driver', 'phone' => '01012345678', 'username' => 'driver_thirteen', 'password' => 'Driver1234', 'is_active' => true])
+        ->assertOk()
+        ->assertJsonPath('generated_password', null);
+
+    $user = User::query()->where('desktop_driver_id', 13)->firstOrFail();
+    expect(password_verify('Driver1234', $user->password))->toBeTrue();
+});
+
+test('a typed password must still meet the rules', function (string $password) {
+    upsertDesktopDriver(14, ['name' => 'Driver', 'username' => 'driver_fourteen', 'password' => $password, 'is_active' => true])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('password');
+
+    expect(User::query()->where('desktop_driver_id', 14)->exists())->toBeFalse();
+})->with(['too short' => 'ab12', 'letters only' => 'abcdefgh', 'numbers only' => '12345678']);
+
+test('updating an existing desktop driver without a password keeps his password and returns no default', function () {
+    upsertDesktopDriver(15, ['name' => 'Driver', 'username' => 'driver_fifteen', 'password' => 'Driver1234', 'is_active' => true])->assertOk();
+
+    upsertDesktopDriver(15, ['name' => 'Driver Renamed', 'username' => 'driver_fifteen', 'password' => null, 'is_active' => true])
+        ->assertOk()
+        ->assertJsonPath('generated_password', null);
+
+    $user = User::query()->where('desktop_driver_id', 15)->firstOrFail();
+    expect($user->name)->toBe('Driver Renamed')
+        ->and(password_verify('Driver1234', $user->password))->toBeTrue();
+});
 test('desktop sync rejects a username that is already taken by another account', function () {
     User::factory()->delivery()->create(['username' => 'taken_name']);
 
