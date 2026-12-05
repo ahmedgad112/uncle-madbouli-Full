@@ -22,11 +22,13 @@ class DeliveryAuthController extends Controller
     {
         $validated = $request->validated();
 
-        $login = mb_strtolower($validated['login']);
+        $login = mb_strtolower(trim($validated['login']));
 
         $user = User::query()
-            ->where('email', $login)
-            ->orWhere('username', $login)
+            ->where(function ($query) use ($login): void {
+                $query->whereRaw('LOWER(email) = ?', [$login])
+                    ->orWhere('username', $login);
+            })
             ->first();
 
         if ($user === null || ! Hash::check($validated['password'], $user->password)) {
@@ -35,9 +37,21 @@ class DeliveryAuthController extends Controller
             ], 401);
         }
 
-        if (! $user->is_active || ! $user->hasRole(UserRole::Delivery) || $user->two_factor_confirmed_at !== null) {
+        if (! $user->is_active) {
             return response()->json([
-                'message' => 'هذا الحساب غير مصرح له بالدخول لتطبيق الدليفري.',
+                'message' => 'هذا الحساب غير مفعّل. راجع حالة الطيار من لوحة التحكم.',
+            ], 403);
+        }
+
+        if (! $user->hasRole(UserRole::Delivery)) {
+            return response()->json([
+                'message' => 'هذا الحساب ليس حساب دليفري.',
+            ], 403);
+        }
+
+        if ($user->two_factor_confirmed_at !== null) {
+            return response()->json([
+                'message' => 'هذا الحساب مفعّل عليه التحقق بخطوتين ولا يمكنه الدخول من تطبيق الدليفري.',
             ], 403);
         }
 

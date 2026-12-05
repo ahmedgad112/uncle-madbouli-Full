@@ -11,6 +11,20 @@ test('delivery account lands on the delivery screen after login', function () {
     expect($delivery->dashboardRoute())->toBe('delivery.orders');
 });
 
+test('delivery login ignores an intended admin url so permission middleware does not 403', function () {
+    $delivery = User::factory()->delivery()->create();
+
+    $this->get(route('admin.dashboard'));
+
+    $this->post(route('login.store'), [
+        'email' => $delivery->email,
+        'password' => 'password',
+    ])->assertRedirect(route('delivery.orders', absolute: false));
+
+    $this->assertAuthenticatedAs($delivery);
+    $this->get(route('delivery.orders'))->assertSuccessful();
+});
+
 test('delivery account only sees orders assigned to them', function () {
     $delivery = User::factory()->delivery()->create();
     $otherDelivery = User::factory()->delivery()->create();

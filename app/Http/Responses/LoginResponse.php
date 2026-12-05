@@ -17,8 +17,14 @@ class LoginResponse implements LoginResponseContract
             ? route($user->dashboardRoute())
             : Fortify::redirects('login');
 
-        return $request->wantsJson()
-            ? new JsonResponse(['two_factor' => false], 200)
-            : redirect()->intended($home);
+        if ($request->wantsJson()) {
+            return new JsonResponse(['two_factor' => false], 200);
+        }
+
+        // A previous guest visit (e.g. /admin) stores url.intended. Delivery accounts must not
+        // be sent there — permission middleware would answer 403. Always open the role home.
+        $request->session()->forget('url.intended');
+
+        return redirect()->to($home);
     }
 }

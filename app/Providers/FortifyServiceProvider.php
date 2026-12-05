@@ -46,11 +46,17 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Accounts created from the desktop POS have a username and no email, so the login field takes either.
         Fortify::authenticateUsing(function (Request $request): ?User {
-            $login = trim((string) $request->input(Fortify::username()));
+            $login = Str::lower(trim((string) $request->input(Fortify::username())));
+
+            if ($login === '') {
+                return null;
+            }
 
             $user = User::query()
-                ->where('email', $login)
-                ->orWhere('username', Str::lower($login))
+                ->where(function ($query) use ($login): void {
+                    $query->whereRaw('LOWER(email) = ?', [$login])
+                        ->orWhere('username', $login);
+                })
                 ->first();
 
             return $user !== null && $user->is_active && Hash::check((string) $request->input('password'), $user->password)
