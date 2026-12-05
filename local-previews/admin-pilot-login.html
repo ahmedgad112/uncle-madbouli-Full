@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معاينة محلية — اختيار الدخول (أدمن / طيار)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-green: #5a3825;
+      --brand-orange: #c69a63;
+      --brand-cream: #f7f0e5;
+      --brand-muted: #6e5544;
+      --surface: #fffdf8;
+      --border: rgba(90, 56, 37, 0.14);
+      --shadow: 0 8px 24px -10px rgba(48, 33, 23, 0.12);
+      --shadow-hover: 0 14px 32px -12px rgba(48, 33, 23, 0.18);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Cairo", sans-serif;
+      color: var(--brand-green);
+      background:
+        radial-gradient(ellipse 80% 50% at 100% 0%, rgba(198, 154, 99, 0.22), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 0% 100%, rgba(90, 56, 37, 0.08), transparent 50%),
+        var(--brand-cream);
+    }
+
+    .preview-banner {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      background: #302117;
+      color: #f7f0e5;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .preview-banner span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(198, 154, 99, 0.25);
+      color: #e8cfa5;
+      font-size: 0.72rem;
+    }
+
+    .shell {
+      display: grid;
+      min-height: calc(100vh - 2.2rem);
+    }
+
+    @media (min-width: 1024px) {
+      .shell { grid-template-columns: 1fr 1fr; }
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    @media (min-width: 640px) {
+      .panel { padding: 2.5rem 2.5rem 3.5rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .panel { padding: 3rem 4rem; }
+    }
+
+    .panel-inner {
+      width: 100%;
+      max-width: 28rem;
+      margin-inline: auto;
+    }
+
+    @media (min-width: 1024px) {
+      .panel-inner { margin-inline: 0 auto; }
+    }
+
+    .brand-mobile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    @media (min-width: 1024px) {
+      .brand-mobile { align-items: flex-start; text-align: right; }
+    }
+
+    .logo {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 1rem;
+      object-fit: cover;
+      box-shadow: var(--shadow-hover);
+    }
+
+    h1 {
+      font-family: "El Messiri", "Cairo", sans-serif;
+      font-size: clamp(1.5rem, 3vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      color: var(--brand-muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      ring: 1px solid var(--border);
+      border: 1px solid var(--border);
+      animation: rise 0.45s var(--ease) both;
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 2rem; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .role-btn {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 1.1rem 1.15rem;
+      border: 2px solid var(--border);
+      border-radius: 1.15rem;
+      background: white;
+      cursor: pointer;
+      text-align: right;
+      font: inherit;
+      color: inherit;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .role-btn:hover {
+      border-color: rgba(198, 154, 99, 0.55);
+      background: rgba(247, 240, 229, 0.55);
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .role-btn:focus-visible {
+      outline: 2px solid var(--brand-orange);
+      outline-offset: 2px;
+    }
+
+    .role-btn:active { transform: scale(0.99); }
+
+    .role-icon {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.9rem;
+      background: rgba(198, 154, 99, 0.16);
+      color: var(--brand-green);
+    }
+
+    .role-btn.pilot .role-icon {
+      background: rgba(90, 56, 37, 0.1);
+    }
+
+    .role-copy strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 0.15rem;
+    }
+
+    .role-copy span {
+      font-size: 0.8rem;
+      color: var(--brand-muted);
+      font-weight: 600;
+    }
+
+    .role-chevron {
+      margin-inline-start: auto;
+      color: var(--brand-orange);
+      opacity: 0.7;
+      transition: transform 0.2s var(--ease);
+    }
+
+    .role-btn:hover .role-chevron { transform: translateX(-3px); }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.1rem;
+      border: 0;
+      background: none;
+      color: var(--brand-orange);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back:hover { text-decoration: underline; }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(198, 154, 99, 0.16);
+      color: var(--brand-green);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .form { display: grid; gap: 1.15rem; }
+
+    label {
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    label .hint { color: var(--brand-orange); }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 1rem;
+      background: rgba(247, 240, 229, 0.5);
+      font: inherit;
+      font-size: 1rem;
+      color: var(--brand-green);
+      direction: ltr;
+      text-align: left;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--brand-orange);
+      box-shadow: 0 0 0 3px rgba(198, 154, 99, 0.25);
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--brand-muted);
+      cursor: pointer;
+    }
+
+    .remember input { width: 1rem; height: 1rem; accent-color: var(--brand-orange); }
+
+    .submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border: 0;
+      border-radius: 1rem;
+      background: var(--brand-orange);
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -8px rgba(198, 154, 99, 0.55);
+      transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+    }
+
+    .submit:hover { background: #b8894f; }
+    .submit:active { transform: scale(0.99); }
+
+    .note {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.85rem;
+      background: rgba(90, 56, 37, 0.06);
+      color: var(--brand-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .aside {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      background: var(--brand-green);
+      color: white;
+      padding: 3rem;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 1024px) {
+      .aside { display: flex; }
+    }
+
+    .aside::before,
+    .aside::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(48px);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .aside::before {
+      width: 22rem;
+      height: 22rem;
+      top: -6rem;
+      left: -6rem;
+      background: var(--brand-orange);
+    }
+
+    .aside::after {
+      width: 16rem;
+      height: 16rem;
+      bottom: -5rem;
+      right: -4rem;
+      background: white;
+    }
+
+    .aside > * { position: relative; z-index: 1; }
+
+    .aside-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .aside-brand img {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 1rem;
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .aside-brand strong { display: block; font-size: 1.1rem; font-weight: 800; }
+    .aside-brand span { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
+
+    .aside-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e8cfa5;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .aside h2 {
+      font-family: "El Messiri", "Cairo", sans-serif;
+      font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 1rem;
+    }
+
+    .aside p.lead {
+      max-width: 24rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.7;
+      font-size: 0.98rem;
+    }
+
+    .features {
+      list-style: none;
+      margin-top: 2rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .features li {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .features .dot {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .features strong { display: block; font-weight: 800; }
+    .features span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.65); }
+
+    .aside-foot {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    معاينة محلية فقط — غير مربوطة بالخادم
+    <span>local-previews</span>
+  </div>
+
+  <div class="shell">
+    <main class="panel">
+      <div class="panel-inner">
+        <div class="brand-mobile">
+          <img class="logo" src="assets/brand-logo.png" alt="عم مدبولي" onerror="this.style.display='none'" />
+          <div>
+            <h1 id="page-title">تسجيل دخول الموظفين</h1>
+            <p class="subtitle" id="page-desc">اختر نوع الحساب للمتابعة — أدمن أو طيار</p>
+          </div>
+        </div>
+
+        <!-- Step 1: role choice -->
+        <section id="step-choice" class="card" aria-labelledby="choice-heading">
+          <h2 id="choice-heading" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">اختر الدور</h2>
+          <div class="choice-grid">
+            <button type="button" class="role-btn admin" data-role="admin" aria-label="الدخول كأدمن">
+              <span class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span class="role-copy">
+                <strong>Admin</strong>
+                <span>لوحة التحكم والإدارة</span>
+              </span>
+              <span class="role-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </span>
+            </button>
+
+            <button type="button" class="role-btn pilot" data-role="pilot" aria-label="الدخول كطيار">
+              <span class="role-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+              </span>
+              <span class="role-copy">
+                <strong>طيار</strong>
+                <span>Pilot — تطبيق التوصيل</span>
+              </span>
+              <span class="role-chevron" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </span>
+            </button>
+          </div>
+          <p class="note">هذه شاشة معاينة فقط. لا يتم إرسال بيانات ولا يوجد اتصال بالخادم.</p>
+        </section>
+
+        <!-- Step 2: mock login -->
+        <section id="step-login" class="card" hidden>
+          <button type="button" class="back" id="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            رجوع لاختيار الدور
+          </button>
+
+          <div class="role-chip" id="role-chip">Admin</div>
+
+          <form class="form" id="login-form" autocomplete="off" onsubmit="return handleSubmit(event)">
+            <label>
+              <span class="hint">✉</span>
+              البريد الإلكتروني أو اسم المستخدم
+              <input type="text" name="email" placeholder="admin@madbouli.com" required />
+            </label>
+            <label>
+              <span class="hint">🔑</span>
+              كلمة المرور
+              <input type="password" name="password" placeholder="••••••••" required />
+            </label>
+            <label class="remember">
+              <input type="checkbox" name="remember" />
+              تذكرني على هذا الجهاز
+            </label>
+            <button type="submit" class="submit" id="submit-btn">تسجيل الدخول</button>
+          </form>
+          <p class="note" id="form-note">معاينة محلية — الضغط على تسجيل الدخول لا يرسل طلباً حقيقياً.</p>
+        </section>
+      </div>
+    </main>
+
+    <aside class="aside" aria-hidden="true">
+      <div class="aside-brand">
+        <img src="assets/brand-logo.png" alt="" onerror="this.style.display='none'" />
+        <div>
+          <strong>عم مدبولي</strong>
+          <span>نظام إدارة الموظفين</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="aside-badge">✦ اختيار نوع الدخول</div>
+        <h2>أدمن أو طيار<br />من شاشة واحدة</h2>
+        <p class="lead">معاينة لواجهة تسجيل الدخول قبل ربطها بالتطبيق — اختر الدور ثم أكمل النموذج محلياً.</p>
+        <ul class="features">
+          <li>
+            <span class="dot" aria-hidden="true">🛡</span>
+            <div>
+              <strong>Admin</strong>
+              <span>لوحة التحكم والفروع والصلاحيات</span>
+            </div>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true">🛵</span>
+            <div>
+              <strong>طيار</strong>
+              <span>متابعة الطلبات والتوصيل</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <p class="aside-foot">© <span id="year"></span> عم مدبولي — local preview</p>
+    </aside>
+  </div>
+
+  <script>
+    const stepChoice = document.getElementById("step-choice");
+    const stepLogin = document.getElementById("step-login");
+    const pageTitle = document.getElementById("page-title");
+    const pageDesc = document.getElementById("page-desc");
+    const roleChip = document.getElementById("role-chip");
+    const formNote = document.getElementById("form-note");
+    const submitBtn = document.getElementById("submit-btn");
+    let selectedRole = null;
+
+    const copy = {
+      admin: {
+        chip: "Admin",
+        title: "تسجيل دخول الأدمن",
+        desc: "ادخل بحساب المدير للوصول إلى لوحة التحكم",
+        note: "معاينة أدمن — لا اتصال بالخادم.",
+      },
+      pilot: {
+        chip: "طيار · Pilot",
+        title: "تسجيل دخول الطيار",
+        desc: "ادخل بحساب الطيار لمتابعة طلبات التوصيل",
+        note: "معاينة طيار — لا اتصال بالخادم.",
+      },
+    };
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    document.querySelectorAll("[data-role]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRole = btn.getAttribute("data-role");
+        const c = copy[selectedRole];
+        roleChip.textContent = c.chip;
+        pageTitle.textContent = c.title;
+        pageDesc.textContent = c.desc;
+        formNote.textContent = c.note;
+        stepChoice.hidden = true;
+        stepLogin.hidden = false;
+        stepLogin.style.animation = "none";
+        void stepLogin.offsetWidth;
+        stepLogin.style.animation = "";
+        const first = stepLogin.querySelector("input[name='email']");
+        if (first) first.focus();
+      });
+    });
+
+    document.getElementById("btn-back").addEventListener("click", () => {
+      selectedRole = null;
+      pageTitle.textContent = "تسجيل دخول الموظفين";
+      pageDesc.textContent = "اختر نوع الحساب للمتابعة — أدمن أو طيار";
+      stepLogin.hidden = true;
+      stepChoice.hidden = false;
+      document.getElementById("login-form").reset();
+      submitBtn.textContent = "تسجيل الدخول";
+    });
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      const roleLabel = selectedRole === "pilot" ? "طيار" : "Admin";
+      submitBtn.textContent = "تم (معاينة فقط) ✓";
+      formNote.textContent = "تم اختيار «" + roleLabel + "» محلياً — لم يُرسل شيء للخادم.";
+      setTimeout(() => {
+        submitBtn.textContent = "تسجيل الدخول";
+      }, 1800);
+      return false;
+    }
+  </script>
+</body>
+</html>
