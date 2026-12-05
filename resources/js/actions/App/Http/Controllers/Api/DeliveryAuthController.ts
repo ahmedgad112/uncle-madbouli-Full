@@ -56,7 +56,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     login.form = loginForm
 /**
 * @see \App\Http\Controllers\Api\DeliveryAuthController::logout
- * @see app/Http/Controllers/Api/DeliveryAuthController.php:60
+ * @see app/Http/Controllers/Api/DeliveryAuthController.php:74
  * @route '/api/delivery/logout'
  */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +71,7 @@ logout.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\DeliveryAuthController::logout
- * @see app/Http/Controllers/Api/DeliveryAuthController.php:60
+ * @see app/Http/Controllers/Api/DeliveryAuthController.php:74
  * @route '/api/delivery/logout'
  */
 logout.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\DeliveryAuthController::logout
- * @see app/Http/Controllers/Api/DeliveryAuthController.php:60
+ * @see app/Http/Controllers/Api/DeliveryAuthController.php:74
  * @route '/api/delivery/logout'
  */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -90,7 +90,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Api\DeliveryAuthController::logout
- * @see app/Http/Controllers/Api/DeliveryAuthController.php:60
+ * @see app/Http/Controllers/Api/DeliveryAuthController.php:74
  * @route '/api/delivery/logout'
  */
     const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -100,7 +100,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Api\DeliveryAuthController::logout
- * @see app/Http/Controllers/Api/DeliveryAuthController.php:60
+ * @see app/Http/Controllers/Api/DeliveryAuthController.php:74
  * @route '/api/delivery/logout'
  */
         logoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

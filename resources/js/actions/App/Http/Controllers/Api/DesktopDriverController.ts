@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 const DesktopDriverController = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ DesktopDriverController.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 DesktopDriverController.url = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ DesktopDriverController.url = (args: { driverId: string | number } | [driverId: 
 
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 DesktopDriverController.put = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -54,7 +54,7 @@ DesktopDriverController.put = (args: { driverId: string | number } | [driverId: 
 
     /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
     const DesktopDriverControllerForm = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ DesktopDriverController.put = (args: { driverId: string | number } | [driverId: 
 
             /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
         DesktopDriverControllerForm.put = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -41,7 +41,8 @@ class UpsertDesktopDriverRequest extends FormRequest
                 $keepsEmailLogin ? 'nullable' : 'required',
                 'string',
                 'max:60',
-                'regex:/^[a-z0-9_.\-]+$/',
+                // Same character set as normal site logins (email-style): letters, digits, . _ - @
+                'regex:/^[a-z0-9._\-@]+$/',
                 $usernameRule,
             ],
             'password' => [
@@ -60,7 +61,7 @@ class UpsertDesktopDriverRequest extends FormRequest
     {
         return [
             'username.unique' => 'اسم المستخدم مستخدم بالفعل على الموقع.',
-            'username.regex' => 'اسم المستخدم يجب أن يحتوي على حروف إنجليزية وأرقام و_ . - فقط.',
+            'username.regex' => 'اسم المستخدم يجب أن يحتوي على حروف إنجليزية وأرقام و@ . _ - فقط.',
             'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف، وتحتوي على حروف وأرقام.',
             'password.letters' => 'كلمة المرور يجب أن تحتوي على حروف.',
             'password.numbers' => 'كلمة المرور يجب أن تحتوي على أرقام.',

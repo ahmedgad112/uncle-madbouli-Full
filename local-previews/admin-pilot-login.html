@@ -446,9 +446,24 @@
     }
 
     [hidden] { display: none !important; }
+
+    /* Belt-and-suspenders: login never visible unless explicitly activated */
+    #step-login { display: none !important; }
+    #step-login.is-active { display: block !important; }
+    #step-choice.is-hidden { display: none !important; }
+
+    .question {
+      margin: 0 0 1.15rem;
+      text-align: center;
+      font-family: "El Messiri", "Cairo", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--brand-green);
+    }
   </style>
 </head>
-<body>
+<body data-view="choice">
   <div class="preview-banner">
     معاينة محلية فقط — غير مربوطة بالخادم
     <span>local-previews</span>
@@ -460,21 +475,21 @@
         <div class="brand-mobile">
           <img class="logo" src="assets/brand-logo.png" alt="عم مدبولي" onerror="this.style.display='none'" />
           <div>
-            <h1 id="page-title">تسجيل دخول الموظفين</h1>
-            <p class="subtitle" id="page-desc">اختر نوع الحساب للمتابعة — أدمن أو طيار</p>
+            <h1 id="page-title">تسجيل دخول الأدمن</h1>
+            <p class="subtitle" id="page-desc">قبل الفورم: هل أنت Admin أم طيار؟</p>
           </div>
         </div>
 
-        <!-- Step 1: role choice -->
+        <!-- MUST be first visible screen: Admin vs Pilot question (no login yet) -->
         <section id="step-choice" class="card" aria-labelledby="choice-heading">
-          <h2 id="choice-heading" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">اختر الدور</h2>
-          <div class="choice-grid">
-            <button type="button" class="role-btn admin" data-role="admin" aria-label="الدخول كأدمن">
+          <p class="question" id="choice-heading">هل أنت Admin أم طيار؟</p>
+          <div class="choice-grid" id="role-selection">
+            <button type="button" class="role-btn admin" data-role="admin" aria-label="أنا Admin">
               <span class="role-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </span>
               <span class="role-copy">
-                <strong>Admin</strong>
+                <strong>أنا Admin</strong>
                 <span>لوحة التحكم والإدارة</span>
               </span>
               <span class="role-chevron" aria-hidden="true">
@@ -482,12 +497,12 @@
               </span>
             </button>
 
-            <button type="button" class="role-btn pilot" data-role="pilot" aria-label="الدخول كطيار">
+            <button type="button" class="role-btn pilot" data-role="pilot" aria-label="أنا طيار">
               <span class="role-icon" aria-hidden="true">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
               </span>
               <span class="role-copy">
-                <strong>طيار</strong>
+                <strong>أنا طيار</strong>
                 <span>Pilot — تطبيق التوصيل</span>
               </span>
               <span class="role-chevron" aria-hidden="true">
@@ -495,14 +510,14 @@
               </span>
             </button>
           </div>
-          <p class="note">هذه شاشة معاينة فقط. لا يتم إرسال بيانات ولا يوجد اتصال بالخادم.</p>
+          <p class="note">اختر أولاً. فورم تسجيل الدخول يظهر بعد الاختيار فقط — معاينة محلية بلا خادم.</p>
         </section>
 
-        <!-- Step 2: mock login -->
-        <section id="step-login" class="card" hidden>
+        <!-- Login only after role pick; hidden by CSS until .is-active -->
+        <section id="step-login" class="card" hidden aria-hidden="true">
           <button type="button" class="back" id="btn-back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-            رجوع لاختيار الدور
+            رجوع لسؤال Admin أم طيار؟
           </button>
 
           <div class="role-chip" id="role-chip">Admin</div>
@@ -511,18 +526,18 @@
             <label>
               <span class="hint">✉</span>
               البريد الإلكتروني أو اسم المستخدم
-              <input type="text" name="email" placeholder="admin@madbouli.com" required />
+              <input type="text" name="email" placeholder="admin@madbouli.com" required tabindex="-1" />
             </label>
             <label>
               <span class="hint">🔑</span>
               كلمة المرور
-              <input type="password" name="password" placeholder="••••••••" required />
+              <input type="password" name="password" placeholder="••••••••" required tabindex="-1" />
             </label>
             <label class="remember">
-              <input type="checkbox" name="remember" />
+              <input type="checkbox" name="remember" tabindex="-1" />
               تذكرني على هذا الجهاز
             </label>
-            <button type="submit" class="submit" id="submit-btn">تسجيل الدخول</button>
+            <button type="submit" class="submit" id="submit-btn" tabindex="-1">تسجيل الدخول</button>
           </form>
           <p class="note" id="form-note">معاينة محلية — الضغط على تسجيل الدخول لا يرسل طلباً حقيقياً.</p>
         </section>
@@ -575,23 +590,65 @@
     let selectedRole = null;
 
     const copy = {
+      choice: {
+        title: "تسجيل دخول الأدمن",
+        desc: "قبل الفورم: هل أنت Admin أم طيار؟",
+      },
       admin: {
         chip: "Admin",
         title: "تسجيل دخول الأدمن",
-        desc: "ادخل بحساب المدير للوصول إلى لوحة التحكم",
+        desc: "تم اختيار Admin — أكمل بيانات الدخول",
         note: "معاينة أدمن — لا اتصال بالخادم.",
       },
       pilot: {
         chip: "طيار · Pilot",
         title: "تسجيل دخول الطيار",
-        desc: "ادخل بحساب الطيار لمتابعة طلبات التوصيل",
+        desc: "تم اختيار طيار — أكمل بيانات الدخول",
         note: "معاينة طيار — لا اتصال بالخادم.",
       },
     };
 
+    function setLoginTabIndexes(enabled) {
+      stepLogin.querySelectorAll("input, button").forEach((el) => {
+        if (enabled) {
+          el.removeAttribute("tabindex");
+        } else {
+          el.setAttribute("tabindex", "-1");
+        }
+      });
+    }
+
+    function showStep(step) {
+      const showChoice = step === "choice";
+      document.body.dataset.view = step;
+
+      stepChoice.classList.toggle("is-hidden", !showChoice);
+      stepChoice.hidden = !showChoice;
+      stepChoice.setAttribute("aria-hidden", showChoice ? "false" : "true");
+
+      stepLogin.classList.toggle("is-active", !showChoice);
+      stepLogin.hidden = showChoice;
+      stepLogin.setAttribute("aria-hidden", showChoice ? "true" : "false");
+      setLoginTabIndexes(!showChoice);
+
+      const visible = showChoice ? stepChoice : stepLogin;
+      visible.style.animation = "none";
+      void visible.offsetWidth;
+      visible.style.animation = "";
+    }
+
+    // Always start on chooser — never skip to login on load / refresh / hash
+    selectedRole = null;
+    showStep("choice");
+    pageTitle.textContent = copy.choice.title;
+    pageDesc.textContent = copy.choice.desc;
+    if (location.hash) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    document.querySelectorAll("[data-role]").forEach((btn) => {
+    document.querySelectorAll("#role-selection [data-role]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedRole = btn.getAttribute("data-role");
         const c = copy[selectedRole];
@@ -599,11 +656,7 @@
         pageTitle.textContent = c.title;
         pageDesc.textContent = c.desc;
         formNote.textContent = c.note;
-        stepChoice.hidden = true;
-        stepLogin.hidden = false;
-        stepLogin.style.animation = "none";
-        void stepLogin.offsetWidth;
-        stepLogin.style.animation = "";
+        showStep("login");
         const first = stepLogin.querySelector("input[name='email']");
         if (first) first.focus();
       });
@@ -611,16 +664,19 @@
 
     document.getElementById("btn-back").addEventListener("click", () => {
       selectedRole = null;
-      pageTitle.textContent = "تسجيل دخول الموظفين";
-      pageDesc.textContent = "اختر نوع الحساب للمتابعة — أدمن أو طيار";
-      stepLogin.hidden = true;
-      stepChoice.hidden = false;
+      pageTitle.textContent = copy.choice.title;
+      pageDesc.textContent = copy.choice.desc;
+      showStep("choice");
       document.getElementById("login-form").reset();
       submitBtn.textContent = "تسجيل الدخول";
     });
 
     function handleSubmit(event) {
       event.preventDefault();
+      if (!selectedRole) {
+        showStep("choice");
+        return false;
+      }
       const roleLabel = selectedRole === "pilot" ? "طيار" : "Admin";
       submitBtn.textContent = "تم (معاينة فقط) ✓";
       formNote.textContent = "تم اختيار «" + roleLabel + "» محلياً — لم يُرسل شيء للخادم.";

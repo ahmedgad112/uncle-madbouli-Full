@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 export const upsert = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ upsert.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 upsert.url = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ upsert.url = (args: { driverId: string | number } | [driverId: string | number ]
 
 /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
 upsert.put = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -54,7 +54,7 @@ upsert.put = (args: { driverId: string | number } | [driverId: string | number ]
 
     /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
     const upsertForm = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ upsert.put = (args: { driverId: string | number } | [driverId: string | number ]
 
             /**
 * @see \App\Http\Controllers\Api\DesktopDriverController::__invoke
- * @see app/Http/Controllers/Api/DesktopDriverController.php:18
+ * @see app/Http/Controllers/Api/DesktopDriverController.php:20
  * @route '/api/desktop/drivers/{driverId}'
  */
         upsertForm.put = (args: { driverId: string | number } | [driverId: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

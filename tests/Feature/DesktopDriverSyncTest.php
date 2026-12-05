@@ -44,6 +44,21 @@ test('desktop-created driver becomes a delivery account that can log in right aw
         ->assertJsonPath('user.id', $user->id);
 });
 
+test('desktop driver username may look like an email (letters numbers dots underscores dashes and @)', function () {
+    upsertDesktopDriver(31, [
+        'name' => 'Gmail Driver',
+        'phone' => '01011112222',
+        'username' => 'Pilot.Name_1@gmail.com',
+        'password' => 'Driver1234',
+        'is_active' => true,
+    ])->assertOk()->assertJsonPath('user.username', 'pilot.name_1@gmail.com');
+
+    $this->postJson(route('api.delivery.login'), [
+        'login' => 'pilot.name_1@gmail.com',
+        'password' => 'Driver1234',
+    ])->assertOk();
+});
+
 test('desktop sync saves the driver phone number', function () {
     upsertDesktopDriver(7, [
         'name' => 'Ahmed Driver',
