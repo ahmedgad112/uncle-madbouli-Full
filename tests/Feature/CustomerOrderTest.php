@@ -4,6 +4,7 @@ use App\Enums\OrderStatus;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 
 test('customer can view their own order details', function () {
     $customer = Customer::factory()->create(['password' => 'password']);
@@ -23,7 +24,27 @@ test('customer can view their own order details', function () {
             ->component('Customer/OrderShow')
             ->where('order.id', $order->id)
             ->where('order.can_cancel', true)
+            ->where('order.delivery_user', null)
             ->has('order.timeline', 5));
+});
+
+test('customer order details include assigned delivery name and phone', function () {
+    $customer = Customer::factory()->create(['password' => 'password']);
+    $driver = User::factory()->delivery()->create([
+        'name' => 'أحمد الدليفري',
+        'phone' => '01098765432',
+    ]);
+    $order = Order::factory()->preparing()->for($customer)->create([
+        'delivery_user_id' => $driver->id,
+    ]);
+
+    $this->actingAs($customer, 'customer')
+        ->get(route('customer.orders.show', $order))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Customer/OrderShow')
+            ->where('order.delivery_user.name', 'أحمد الدليفري')
+            ->where('order.delivery_user.phone', '01098765432'));
 });
 
 test('customer cannot view another customers order', function () {

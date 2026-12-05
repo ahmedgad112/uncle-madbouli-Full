@@ -56,7 +56,11 @@ class OrderController extends Controller
     {
         $this->ensureCustomerOwnsOrder($request, $order);
 
-        $order->load(['branch:id,name', 'items.product:id,name,unit_type,image']);
+        $order->load([
+            'branch:id,name',
+            'deliveryUser:id,name,phone',
+            'items.product:id,name,unit_type,image',
+        ]);
 
         $reviewsByProductId = ProductReview::query()
             ->where('order_id', $order->id)
@@ -145,6 +149,10 @@ class OrderController extends Controller
             'discount_amount' => $order->discount_amount,
             'order_notes' => $order->order_notes,
             'branch_name' => $order->branch?->name,
+            'delivery_user' => $order->deliveryUser ? [
+                'name' => $order->deliveryUser->name,
+                'phone' => $order->deliveryUser->phone,
+            ] : null,
             'created_at' => $order->created_at?->toIso8601String(),
             'updated_at' => $order->updated_at?->toIso8601String(),
             'items' => $order->items->map(function ($item) use ($reviewsByProductId, $canReview): array {

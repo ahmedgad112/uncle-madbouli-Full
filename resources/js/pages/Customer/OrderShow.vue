@@ -7,9 +7,11 @@ import {
     MapPin,
     MessageSquareHeart,
     Package,
+    Phone,
     Store,
     Trash2,
     Truck,
+    UserRound,
 } from '@lucide/vue';
 import { Form, Head, Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
@@ -77,6 +79,10 @@ type Order = {
     payment_sender_number: string | null;
     payment_reference: string | null;
     payment_proof_url: string | null;
+    delivery_user: {
+        name: string;
+        phone: string | null;
+    } | null;
     created_at: string | null;
     updated_at: string | null;
     items: OrderItem[];
@@ -241,6 +247,45 @@ function confirmDelete(event: SubmitEvent): void {
                     </div>
                 </li>
             </ol>
+        </section>
+
+        <section
+            v-if="order.delivery_user"
+            class="mb-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border/50"
+            data-test="delivery-contact"
+        >
+            <div class="mb-4 flex items-center gap-2">
+                <Truck class="size-5 text-brand-orange" />
+                <h2 class="text-lg font-bold text-brand-green">مندوب التوصيل</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-brand-cream/60 p-4">
+                <div class="flex min-w-0 items-center gap-3">
+                    <IconBadge :icon="UserRound" variant="orange" size="md" />
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-brand-muted">اسم المندوب</p>
+                        <p class="truncate text-base font-bold text-brand-green" data-test="delivery-name">
+                            {{ order.delivery_user.name }}
+                        </p>
+                    </div>
+                </div>
+
+                <a
+                    v-if="order.delivery_user.phone"
+                    :href="`tel:${order.delivery_user.phone}`"
+                    class="inline-flex items-center gap-2 rounded-2xl bg-brand-orange px-4 py-2.5 text-sm font-bold text-white transition hover:bg-amber-600"
+                    dir="ltr"
+                    data-test="delivery-phone"
+                >
+                    <Phone class="size-4" />
+                    {{ order.delivery_user.phone }}
+                </a>
+                <p v-else class="text-sm font-semibold text-brand-muted">رقم الهاتف غير متوفر</p>
+            </div>
+
+            <p class="mt-3 text-xs text-brand-muted">
+                يمكنك الاتصال بالمندوب مباشرة من خلال الرقم أعلاه.
+            </p>
         </section>
 
         <section class="mb-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border/50">
