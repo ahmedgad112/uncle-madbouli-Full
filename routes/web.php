@@ -25,6 +25,7 @@ use App\Http\Controllers\Customer\ProductReviewController as CustomerProductRevi
 use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\DeliveryProfileController;
+use App\Http\Controllers\RoleDashboardController;
 use App\Http\Controllers\OrderDispatchController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
@@ -339,7 +340,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('assign-delivery');
     });
 
-    Route::redirect('/dashboard', '/admin/dashboard')->name('dashboard');
+    Route::get('/dashboard', RoleDashboardController::class)->name('dashboard');
     Route::redirect('/cashier', '/cashier/orders')->name('cashier.index');
 });
 

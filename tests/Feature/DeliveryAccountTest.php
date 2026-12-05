@@ -66,16 +66,32 @@ test('delivery screen does not expose payment transfer details', function () {
 test('delivery account cannot open admin, cashier or call center areas', function () {
     $delivery = User::factory()->delivery()->create();
 
-    $this->actingAs($delivery)->get(route('admin.orders.index'))->assertForbidden();
-    $this->actingAs($delivery)->get(route('admin.dashboard'))->assertForbidden();
-    $this->actingAs($delivery)->get(route('cashier.orders'))->assertForbidden();
-    $this->actingAs($delivery)->get(route('call-center.index'))->assertForbidden();
+    $this->actingAs($delivery)->get(route('admin.orders.index'))->assertRedirect(route('delivery.orders'));
+    $this->actingAs($delivery)->get(route('admin.dashboard'))->assertRedirect(route('delivery.orders'));
+    $this->actingAs($delivery)->get(route('cashier.orders'))->assertRedirect(route('delivery.orders'));
+    $this->actingAs($delivery)->get(route('call-center.index'))->assertRedirect(route('delivery.orders'));
 });
 
 test('staff without delivery permission cannot open the delivery screen', function () {
     $cashier = User::factory()->cashier()->create();
 
     $this->actingAs($cashier)->get(route('delivery.orders'))->assertForbidden();
+});
+
+test('dashboard route sends delivery accounts to the delivery screen', function () {
+    $delivery = User::factory()->delivery()->create();
+
+    $this->actingAs($delivery)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('delivery.orders'));
+});
+
+test('already authenticated delivery staff visiting login land on delivery home', function () {
+    $delivery = User::factory()->delivery()->create();
+
+    $this->actingAs($delivery)
+        ->get(route('login'))
+        ->assertRedirect(route('delivery.orders'));
 });
 
 test('delivery can mark their own order as delivered', function () {

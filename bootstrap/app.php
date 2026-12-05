@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -32,6 +33,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'desktop.token' => EnsureDesktopApiToken::class,
             'delivery.token' => EnsureDeliveryApiToken::class,
         ]);
+
+        // Authenticated staff hitting /login must not be dumped on /dashboard → /admin (403 for pilots).
+        $middleware->redirectUsersTo(function (Request $request): string {
+            $user = $request->user();
+
+            if ($user instanceof User) {
+                return route($user->dashboardRoute());
+            }
+
+            return route('home');
+        });
 
         $middleware->append(AddCspHeaders::class);
 

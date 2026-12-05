@@ -132,7 +132,7 @@ test('staff with user permission can open a driver log and others are blocked', 
 
     $this->actingAs(User::factory()->delivery()->create())
         ->get(route('admin.users.deliveries', $driver))
-        ->assertForbidden();
+        ->assertRedirect(route('delivery.orders'));
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.users.deliveries', User::factory()->admin()->create()))
