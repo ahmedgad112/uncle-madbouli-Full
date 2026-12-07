@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import {
     ArrowRight,
+    Banknote,
     Check,
     CheckCircle2,
     Copy,
+    CreditCard,
     Loader2,
     Mail,
     MapPin,
     MessageSquare,
     Phone,
+    Smartphone,
     Store,
     ImagePlus,
     Tag,
@@ -18,7 +21,7 @@ import {
     X,
 } from '@lucide/vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, type Component } from 'vue';
 import { setCart } from '@/lib/cartStore';
 import { useStorefrontService } from '@/lib/storefrontService';
 
@@ -98,11 +101,22 @@ const form = useForm({
     payment_sender_number: '',
     payment_reference: '',
     payment_proof: null as File | null,
+    card_number: '',
+    card_expiry: '',
+    card_cvv: '',
     order_notes: '',
 });
 
+const paymentMethodIcons: Record<string, Component> = {
+    cash_on_delivery: Banknote,
+    instapay: Smartphone,
+    vodafone_cash: Wallet,
+    visa: CreditCard,
+};
+
 const proofPreviewUrl = ref<string | null>(null);
 const copiedAccountNumber = ref<string | null>(null);
+const isCardFlipped = ref(false);
 let copiedResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 const discountForm = useForm({
@@ -125,8 +139,66 @@ const selectedPaymentMethod = computed(() =>
 );
 
 const requiresTransferProof = computed(
-    () => form.payment_method !== '' && form.payment_method !== 'cash_on_delivery',
+    () =>
+        form.payment_method !== '' &&
+        form.payment_method !== 'cash_on_delivery' &&
+        form.payment_method !== 'visa',
 );
+
+const requiresCardDetails = computed(() => form.payment_method === 'visa');
+
+const cardNumberDigits = computed(() => form.card_number.replace(/\D/g, '').slice(0, 16));
+
+const cardNumberDisplay = computed(() => {
+    const digits = cardNumberDigits.value.padEnd(16, ' ');
+    const groups: string[] = [];
+
+    for (let index = 0; index < 16; index += 4) {
+        const chunk = digits.slice(index, index + 4);
+        const rendered = [...chunk]
+            .map((char, offset) => {
+                const absolute = index + offset;
+
+                if (char === ' ') {
+                    return '•';
+                }
+
+                // Only the last four entered digits stay visible; earlier digits are masked.
+                const revealFrom = Math.max(0, cardNumberDigits.value.length - 4);
+
+                return absolute >= revealFrom ? char : '•';
+            })
+            .join('');
+
+        groups.push(rendered);
+    }
+
+    return groups.join(' ');
+});
+
+const cardExpiryDisplay = computed(() => {
+    const value = form.card_expiry.trim();
+
+    if (value === '') {
+        return 'MM/YY';
+    }
+
+    return value.padEnd(5, '•');
+});
+
+const cardCvvDisplay = computed(() => {
+    if (form.card_cvv === '') {
+        return '•••';
+    }
+
+    return form.card_cvv.padEnd(3, '•').slice(0, Math.max(3, form.card_cvv.length));
+});
+
+const cardholderDisplay = computed(() => {
+    const name = props.customer.name?.trim();
+
+    return name && name !== '' ? name : 'CARDHOLDER';
+});
 
 const effectiveDeliveryFee = computed(() => (isPickup.value ? 0 : props.delivery_fee));
 
@@ -157,8 +229,54 @@ const canSubmit = computed(() => {
         return form.payment_sender_number.trim() !== '' && form.payment_proof !== null;
     }
 
+    if (requiresCardDetails.value) {
+        return (
+            form.card_number.replace(/\D/g, '').length >= 12 &&
+            /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(form.card_expiry.trim()) &&
+            /^\d{3,4}$/.test(form.card_cvv.trim())
+        );
+    }
+
     return true;
 });
+
+function paymentIconFor(key: string): Component {
+    return paymentMethodIcons[key] ?? Wallet;
+}
+
+function formatCardNumber(value: string): string {
+    return value
+        .replace(/\D/g, '')
+        .slice(0, 19)
+        .replace(/(\d{4})(?=\d)/g, '$1 ')
+        .trim();
+}
+
+function formatCardExpiry(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 4);
+
+    if (digits.length <= 2) {
+        return digits;
+    }
+
+    return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+}
+
+function onCardNumberInput(event: Event): void {
+    form.card_number = formatCardNumber((event.target as HTMLInputElement).value);
+}
+
+function onCardExpiryInput(event: Event): void {
+    form.card_expiry = formatCardExpiry((event.target as HTMLInputElement).value);
+}
+
+function onCardCvvInput(event: Event): void {
+    form.card_cvv = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 4);
+}
+
+function setCardFlipped(flipped: boolean): void {
+    isCardFlipped.value = flipped;
+}
 
 function setFulfillmentType(type: FulfillmentType): void {
     form.fulfillment_type = type;
@@ -523,7 +641,12 @@ function isAccountCopied(accountNumber: string | null | undefined): boolean {
                                 :class="{ 'is-selected': form.payment_method === method.key }"
                                 @click="form.payment_method = method.key"
                             >
-                                <span class="checkout-pay-option__label">{{ method.label }}</span>
+                                <span class="checkout-pay-option__head">
+                                    <span class="checkout-pay-option__icon" aria-hidden="true">
+                                        <component :is="paymentIconFor(method.key)" class="size-4" />
+                                    </span>
+                                    <span class="checkout-pay-option__label">{{ method.label }}</span>
+                                </span>
                                 <span
                                     v-if="method.account_number"
                                     class="checkout-pay-option__account-row"
@@ -548,7 +671,7 @@ function isAccountCopied(accountNumber: string | null | undefined): boolean {
 
                         <div class="checkout-payment-slot">
                             <div
-                                v-if="selectedPaymentMethod?.account_number || requiresTransferProof"
+                                v-if="selectedPaymentMethod?.account_number || requiresTransferProof || requiresCardDetails"
                                 class="checkout-payment-details"
                             >
                                 <div
@@ -632,6 +755,100 @@ function isAccountCopied(accountNumber: string | null | undefined): boolean {
                                         <span v-if="form.errors.payment_reference" class="field__error">
                                             {{ form.errors.payment_reference }}
                                         </span>
+                                    </div>
+                                </div>
+
+                                <div v-if="requiresCardDetails" class="checkout-transfer-fields">
+                                    <div class="visa-preview" aria-hidden="true">
+                                        <div class="visa-preview__scene">
+                                            <div class="visa-preview__card" :class="{ 'is-flipped': isCardFlipped }">
+                                                <div class="visa-preview__face visa-preview__face--front">
+                                                    <div class="visa-preview__top">
+                                                        <span class="visa-preview__chip"></span>
+                                                        <span class="visa-preview__brand">VISA</span>
+                                                    </div>
+                                                    <p class="visa-preview__number" dir="ltr">{{ cardNumberDisplay }}</p>
+                                                    <div class="visa-preview__meta">
+                                                        <div>
+                                                            <span class="visa-preview__meta-label">Card Holder</span>
+                                                            <span class="visa-preview__meta-value">{{ cardholderDisplay }}</span>
+                                                        </div>
+                                                        <div>
+                                                            <span class="visa-preview__meta-label">Expires</span>
+                                                            <span class="visa-preview__meta-value" dir="ltr">{{ cardExpiryDisplay }}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="visa-preview__face visa-preview__face--back">
+                                                    <div class="visa-preview__strip"></div>
+                                                    <div class="visa-preview__cvv-row">
+                                                        <span class="visa-preview__meta-label">CVV</span>
+                                                        <span class="visa-preview__cvv" dir="ltr">{{ cardCvvDisplay }}</span>
+                                                    </div>
+                                                    <span class="visa-preview__brand visa-preview__brand--back">VISA</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="field" :class="{ 'has-error': form.errors.card_number }">
+                                        <label for="card_number">رقم البطاقة</label>
+                                        <input
+                                            id="card_number"
+                                            :value="form.card_number"
+                                            name="card_number"
+                                            type="text"
+                                            inputmode="numeric"
+                                            autocomplete="cc-number"
+                                            dir="ltr"
+                                            placeholder="XXXX XXXX XXXX XXXX"
+                                            @focus="setCardFlipped(false)"
+                                            @input="onCardNumberInput"
+                                        />
+                                        <span v-if="form.errors.card_number" class="field__error">
+                                            {{ form.errors.card_number }}
+                                        </span>
+                                    </div>
+
+                                    <div class="checkout-card-row">
+                                        <div class="field" :class="{ 'has-error': form.errors.card_expiry }">
+                                            <label for="card_expiry">الانتهاء</label>
+                                            <input
+                                                id="card_expiry"
+                                                :value="form.card_expiry"
+                                                name="card_expiry"
+                                                type="text"
+                                                inputmode="numeric"
+                                                autocomplete="cc-exp"
+                                                dir="ltr"
+                                                placeholder="MM/YY"
+                                                @focus="setCardFlipped(false)"
+                                                @input="onCardExpiryInput"
+                                            />
+                                            <span v-if="form.errors.card_expiry" class="field__error">
+                                                {{ form.errors.card_expiry }}
+                                            </span>
+                                        </div>
+
+                                        <div class="field" :class="{ 'has-error': form.errors.card_cvv }">
+                                            <label for="card_cvv">CVV</label>
+                                            <input
+                                                id="card_cvv"
+                                                :value="form.card_cvv"
+                                                name="card_cvv"
+                                                type="password"
+                                                inputmode="numeric"
+                                                autocomplete="cc-csc"
+                                                dir="ltr"
+                                                placeholder="***"
+                                                @focus="setCardFlipped(true)"
+                                                @blur="setCardFlipped(false)"
+                                                @input="onCardCvvInput"
+                                            />
+                                            <span v-if="form.errors.card_cvv" class="field__error">
+                                                {{ form.errors.card_cvv }}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

@@ -11,6 +11,7 @@ enum PaymentMethod: string
     case CashOnDelivery = 'cash_on_delivery';
     case Instapay = 'instapay';
     case VodafoneCash = 'vodafone_cash';
+    case Visa = 'visa';
 
     /**
      * @return list<string>
@@ -26,6 +27,7 @@ enum PaymentMethod: string
             self::CashOnDelivery => 'كاش عند التوصيل',
             self::Instapay => 'إنستا باي',
             self::VodafoneCash => 'فودافون كاش',
+            self::Visa => 'دفع فيزا',
         };
     }
 

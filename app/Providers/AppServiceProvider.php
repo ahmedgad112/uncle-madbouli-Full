@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Auth\CustomerUserProvider;
 use App\Enums\Permission;
 use App\Models\User;
+use App\Services\PaymentGateway;
+use App\Services\Payments\FakePaymentGateway;
+use App\Services\Payments\UnconfiguredPaymentGateway;
 use App\Services\PermissionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
@@ -30,6 +33,13 @@ class AppServiceProvider extends ServiceProvider
             LoginResponse::class,
             \App\Http\Responses\LoginResponse::class,
         );
+
+        $this->app->bind(PaymentGateway::class, function (): PaymentGateway {
+            return match ((string) config('payments.driver', 'fake')) {
+                'fake' => new FakePaymentGateway,
+                default => new UnconfiguredPaymentGateway,
+            };
+        });
     }
 
     /**

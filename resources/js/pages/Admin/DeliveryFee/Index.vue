@@ -139,6 +139,7 @@ const defaultPaymentMethods: PaymentMethodItem[] = [
     { key: 'cash_on_delivery', label: 'كاش عند التوصيل', account_number: null, is_enabled: true },
     { key: 'instapay', label: 'إنستا باي', account_number: null, is_enabled: true },
     { key: 'vodafone_cash', label: 'فودافون كاش', account_number: null, is_enabled: true },
+    { key: 'visa', label: 'دفع فيزا', account_number: null, is_enabled: true },
 ];
 
 const BRANCHES_STAT_INDEX = 3;

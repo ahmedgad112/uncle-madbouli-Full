@@ -62,6 +62,24 @@ class CheckoutRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
+            'card_number' => [
+                Rule::requiredIf(fn (): bool => Order::paymentMethodRequiresCardDetails($this->string('payment_method')->toString())),
+                'nullable',
+                'string',
+                'regex:/^[0-9\s-]{12,23}$/',
+            ],
+            'card_expiry' => [
+                Rule::requiredIf(fn (): bool => Order::paymentMethodRequiresCardDetails($this->string('payment_method')->toString())),
+                'nullable',
+                'string',
+                'regex:/^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/',
+            ],
+            'card_cvv' => [
+                Rule::requiredIf(fn (): bool => Order::paymentMethodRequiresCardDetails($this->string('payment_method')->toString())),
+                'nullable',
+                'string',
+                'regex:/^\d{3,4}$/',
+            ],
             'order_notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -81,6 +99,12 @@ class CheckoutRequest extends FormRequest
             'payment_proof.image' => 'صورة التحويل يجب أن تكون ملف صورة.',
             'payment_proof.mimes' => 'صورة التحويل يجب أن تكون بصيغة jpg أو png أو webp.',
             'payment_proof.max' => 'حجم صورة التحويل يجب ألا يتجاوز 5 ميجابايت.',
+            'card_number.required' => 'يرجى إدخال رقم البطاقة.',
+            'card_number.regex' => 'رقم البطاقة غير صحيح.',
+            'card_expiry.required' => 'يرجى إدخال تاريخ انتهاء البطاقة.',
+            'card_expiry.regex' => 'تاريخ الانتهاء يجب أن يكون بالصيغة MM/YY.',
+            'card_cvv.required' => 'يرجى إدخال رمز CVV.',
+            'card_cvv.regex' => 'رمز CVV غير صحيح.',
         ];
     }
 }

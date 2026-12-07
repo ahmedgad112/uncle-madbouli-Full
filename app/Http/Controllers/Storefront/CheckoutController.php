@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\CheckoutRequest;
 use App\Models\Branch;
@@ -12,6 +13,8 @@ use App\Models\Order;
 use App\Services\CartService;
 use App\Services\CheckoutPreferenceService;
 use App\Services\DiscountCodeService;
+use App\Services\PaymentGateway;
+use App\Services\Payments\PaymentChargeRequest;
 use App\Services\ShopSettingService;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +35,7 @@ class CheckoutController extends Controller
         private CheckoutPreferenceService $checkoutPreferences,
         private DiscountCodeService $discountCodes,
         private ShopSettingService $shopSettings,
+        private PaymentGateway $paymentGateway,
     ) {}
 
     public function show(): Response|RedirectResponse
@@ -206,14 +210,49 @@ class CheckoutController extends Controller
         }
 
         $requiresTransferProof = Order::paymentMethodRequiresTransferProof($paymentMethod['key']);
+        $requiresCardDetails = Order::paymentMethodRequiresCardDetails($paymentMethod['key']);
         $proofPath = $requiresTransferProof
             ? $request->file('payment_proof')?->store('payment-proofs', 'public')
             : null;
 
+        $cardReference = null;
+        $paymentStatus = null;
+        $paymentTransactionId = null;
+
+        if ($requiresCardDetails) {
+            $pendingOrderNumber = Order::generateOrderNumber();
+            $charge = $this->paymentGateway->charge(new PaymentChargeRequest(
+                amount: number_format($totalAmount, 2, '.', ''),
+                currency: (string) config('payments.currency', 'EGP'),
+                cardNumber: (string) $request->validated('card_number'),
+                cardExpiry: (string) $request->validated('card_expiry'),
+                cardCvv: (string) $request->validated('card_cvv'),
+                customerName: (string) $customer->name,
+                customerPhone: (string) $customer->phone,
+                orderReference: $pendingOrderNumber,
+                description: 'طلب عم مدبولي',
+            ));
+
+            if (! $charge->successful) {
+                throw ValidationException::withMessages([
+                    'card_number' => $charge->message ?? 'تعذّر إتمام الدفع بالبطاقة.',
+                ]);
+            }
+
+            $digits = preg_replace('/\D+/', '', (string) $request->validated('card_number')) ?? '';
+            $lastFour = strlen($digits) >= 4 ? substr($digits, -4) : $digits;
+            $cardReference = 'Visa ****'.$lastFour;
+            $paymentStatus = PaymentStatus::Paid;
+            $paymentTransactionId = $charge->transactionId;
+            $orderNumber = $pendingOrderNumber;
+        } else {
+            $orderNumber = Order::generateOrderNumber();
+        }
+
         try {
-            $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status, $paymentMethod, $requiresTransferProof, $proofPath): Order {
+            $order = DB::transaction(function () use ($request, $customer, $validatedItems, $subtotal, $discountCode, $discountAmount, $deliveryFee, $totalAmount, $fulfillmentType, $branchId, $status, $paymentMethod, $requiresTransferProof, $proofPath, $cardReference, $paymentStatus, $paymentTransactionId, $orderNumber): Order {
                 $order = Order::query()->create([
-                    'order_number' => Order::generateOrderNumber(),
+                    'order_number' => $orderNumber,
                     'customer_id' => $customer->id,
                     'created_by_id' => null,
                     'branch_id' => $branchId,
@@ -222,8 +261,12 @@ class CheckoutController extends Controller
                     'payment_method_label' => $paymentMethod['label'],
                     'payment_account' => $paymentMethod['account_number'],
                     'payment_sender_number' => $requiresTransferProof ? $request->validated('payment_sender_number') : null,
-                    'payment_reference' => $requiresTransferProof ? $request->validated('payment_reference') : null,
+                    'payment_reference' => $requiresTransferProof
+                        ? $request->validated('payment_reference')
+                        : $cardReference,
                     'payment_proof' => $proofPath,
+                    'payment_status' => $paymentStatus,
+                    'payment_transaction_id' => $paymentTransactionId,
                     'status' => $status,
                     'subtotal' => $subtotal,
                     'discount_code_id' => $discountCode?->id,

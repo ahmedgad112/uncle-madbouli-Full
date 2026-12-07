@@ -8,6 +8,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShopSetting;
 use App\Models\User;
+use App\Services\PaymentGateway;
+use App\Services\Payments\PaymentChargeResult;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -372,6 +374,141 @@ test('authenticated customer can checkout and create pending order', function ()
         ->and((float) $order->delivery_fee)->toBe(0.0);
 
     Storage::disk('public')->assertExists($order->payment_proof);
+});
+
+test('authenticated customer can checkout with visa when gateway charge succeeds', function () {
+    $this->mock(PaymentGateway::class, function ($mock): void {
+        $mock->shouldReceive('charge')
+            ->once()
+            ->andReturn(PaymentChargeResult::success('txn_test_success'));
+    });
+
+    ShopSetting::current()->update([
+        'delivery_fee' => 0,
+        'payment_methods' => [
+            [
+                'key' => 'visa',
+                'label' => 'دفع فيزا',
+                'account_number' => null,
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'الإسكندرية',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 120, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->post(route('checkout.store'), [
+        'fulfillment_type' => 'delivery',
+        'payment_method' => 'visa',
+        'card_number' => '4111 1111 1111 1111',
+        'card_expiry' => '12/30',
+        'card_cvv' => '123',
+    ])->assertRedirect(route('customer.orders.index'));
+
+    $order = Order::query()->where('customer_id', $customer->id)->first();
+
+    expect($order)->not->toBeNull()
+        ->and($order->payment_method)->toBe('visa')
+        ->and($order->payment_method_label)->toBe('دفع فيزا')
+        ->and($order->payment_reference)->toBe('Visa ****1111')
+        ->and($order->payment_status?->value)->toBe('paid')
+        ->and($order->payment_transaction_id)->toBe('txn_test_success')
+        ->and($order->payment_sender_number)->toBeNull()
+        ->and($order->payment_proof)->toBeNull();
+});
+
+test('visa checkout does not create order when gateway charge fails', function () {
+    $this->mock(PaymentGateway::class, function ($mock): void {
+        $mock->shouldReceive('charge')
+            ->once()
+            ->andReturn(PaymentChargeResult::failure('رفض البنك البطاقة.'));
+    });
+
+    ShopSetting::current()->update([
+        'delivery_fee' => 0,
+        'payment_methods' => [
+            [
+                'key' => 'visa',
+                'label' => 'دفع فيزا',
+                'account_number' => null,
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'الإسكندرية',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 90, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->from(route('checkout.show'))
+        ->post(route('checkout.store'), [
+            'fulfillment_type' => 'delivery',
+            'payment_method' => 'visa',
+            'card_number' => '4111 1111 1111 0000',
+            'card_expiry' => '12/30',
+            'card_cvv' => '123',
+        ])
+        ->assertRedirect(route('checkout.show'))
+        ->assertSessionHasErrors(['card_number' => 'رفض البنك البطاقة.']);
+
+    expect(Order::query()->where('customer_id', $customer->id)->exists())->toBeFalse();
+});
+
+test('visa checkout requires card fields', function () {
+    ShopSetting::current()->update([
+        'payment_methods' => [
+            [
+                'key' => 'visa',
+                'label' => 'دفع فيزا',
+                'account_number' => null,
+                'is_enabled' => true,
+            ],
+        ],
+    ]);
+
+    $governorate = Governorate::factory()->create(['delivery_fee' => 0]);
+    $customer = Customer::factory()->create([
+        'password' => 'password',
+        'address' => 'الإسكندرية',
+        'governorate_id' => $governorate->id,
+    ]);
+    $product = Product::factory()->create(['price' => 80, 'is_available' => true]);
+
+    $this->actingAs($customer, 'customer');
+    $this->post(route('cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->from(route('checkout.show'))
+        ->post(route('checkout.store'), [
+            'fulfillment_type' => 'delivery',
+            'payment_method' => 'visa',
+        ])
+        ->assertRedirect(route('checkout.show'))
+        ->assertSessionHasErrors(['card_number', 'card_expiry', 'card_cvv']);
 });
 
 test('transfer checkout can omit the reference number', function () {

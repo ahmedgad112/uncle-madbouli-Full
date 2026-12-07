@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\FulfillmentType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Support\MediaUrl;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,6 +28,8 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $payment_sender_number
  * @property string|null $payment_reference
  * @property string|null $payment_proof
+ * @property PaymentStatus|null $payment_status
+ * @property string|null $payment_transaction_id
  * @property OrderStatus $status
  * @property string $subtotal
  * @property string $delivery_fee
@@ -54,6 +57,8 @@ class Order extends Model
         'payment_sender_number',
         'payment_reference',
         'payment_proof',
+        'payment_status',
+        'payment_transaction_id',
         'status',
         'subtotal',
         'discount_code_id',
@@ -75,7 +80,24 @@ class Order extends Model
 
     public static function paymentMethodRequiresTransferProof(?string $paymentMethod): bool
     {
-        return filled($paymentMethod) && $paymentMethod !== PaymentMethod::CashOnDelivery->value;
+        if (! filled($paymentMethod)) {
+            return false;
+        }
+
+        return ! in_array($paymentMethod, [
+            PaymentMethod::CashOnDelivery->value,
+            PaymentMethod::Visa->value,
+        ], true);
+    }
+
+    public static function paymentMethodRequiresCardDetails(?string $paymentMethod): bool
+    {
+        return $paymentMethod === PaymentMethod::Visa->value;
+    }
+
+    public static function paymentMethodCollectsCashOnDelivery(?string $paymentMethod): bool
+    {
+        return blank($paymentMethod) || $paymentMethod === PaymentMethod::CashOnDelivery->value;
     }
 
     public function paymentProofUrl(): ?string
@@ -90,6 +112,7 @@ class Order extends Model
     {
         return [
             'fulfillment_type' => FulfillmentType::class,
+            'payment_status' => PaymentStatus::class,
             'status' => OrderStatus::class,
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',

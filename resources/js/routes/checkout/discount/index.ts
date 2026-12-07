@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::apply
- * @see app/Http/Controllers/Storefront/CheckoutController.php:77
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:81
  * @route '/checkout/discount'
  */
 export const apply = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ apply.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::apply
- * @see app/Http/Controllers/Storefront/CheckoutController.php:77
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:81
  * @route '/checkout/discount'
  */
 apply.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ apply.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::apply
- * @see app/Http/Controllers/Storefront/CheckoutController.php:77
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:81
  * @route '/checkout/discount'
  */
 apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::apply
- * @see app/Http/Controllers/Storefront/CheckoutController.php:77
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:81
  * @route '/checkout/discount'
  */
     const applyForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::apply
- * @see app/Http/Controllers/Storefront/CheckoutController.php:77
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:81
  * @route '/checkout/discount'
  */
         applyForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     apply.form = applyForm
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::remove
- * @see app/Http/Controllers/Storefront/CheckoutController.php:109
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:113
  * @route '/checkout/discount'
  */
 export const remove = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -71,7 +71,7 @@ remove.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::remove
- * @see app/Http/Controllers/Storefront/CheckoutController.php:109
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:113
  * @route '/checkout/discount'
  */
 remove.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ remove.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::remove
- * @see app/Http/Controllers/Storefront/CheckoutController.php:109
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:113
  * @route '/checkout/discount'
  */
 remove.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -90,7 +90,7 @@ remove.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
     /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::remove
- * @see app/Http/Controllers/Storefront/CheckoutController.php:109
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:113
  * @route '/checkout/discount'
  */
     const removeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -105,7 +105,7 @@ remove.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
             /**
 * @see \App\Http\Controllers\Storefront\CheckoutController::remove
- * @see app/Http/Controllers/Storefront/CheckoutController.php:109
+ * @see app/Http/Controllers/Storefront/CheckoutController.php:113
  * @route '/checkout/discount'
  */
         removeForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

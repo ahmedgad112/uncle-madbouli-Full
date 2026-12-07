@@ -96,7 +96,7 @@ class DeliveryOrderService
             'status_label' => $order->status->customerLabelFor($order->fulfillment_type),
             'can_complete' => $order->status->canBeCompletedByDelivery(),
             'payment_method_label' => $order->payment_method_label,
-            'collect_cash' => ! Order::paymentMethodRequiresTransferProof($order->payment_method),
+            'collect_cash' => Order::paymentMethodCollectsCashOnDelivery($order->payment_method),
             'subtotal' => $order->subtotal,
             'delivery_fee' => $order->delivery_fee,
             'discount_amount' => $order->discount_amount,
