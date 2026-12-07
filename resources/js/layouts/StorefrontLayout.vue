@@ -84,6 +84,16 @@ onUnmounted(() => {
     }
 });
 
+const customerLoginUrl = computed(() => {
+    const path = (currentUrl.value ?? '/').split('#')[0] || '/';
+
+    if (path.startsWith('/customer/login') || path.startsWith('/customer/register')) {
+        return '/customer/login';
+    }
+
+    return `/customer/login?redirect=${encodeURIComponent(path)}`;
+});
+
 const navItems = computed(() => [
     { key: 'home', href: '/', label: 'الرئيسية', match: (url: string) => url === '/' },
     {
@@ -163,7 +173,7 @@ function openCategoriesPicker(): void {
 
                 <div class="header-actions">
                     <Link
-                        :href="customer ? '/customer/profile' : '/customer/login'"
+                        :href="customer ? '/customer/profile' : customerLoginUrl"
                         prefetch
                         class="cart-trigger"
                         :aria-label="customer ? 'حسابي' : 'تسجيل الدخول'"
@@ -268,7 +278,7 @@ function openCategoriesPicker(): void {
                         >{{ cartCount }}</span>
                     </Link>
                     <Link
-                        :href="customer ? '/customer/profile' : '/customer/login'"
+                        :href="customer ? '/customer/profile' : customerLoginUrl"
                         prefetch
                         class="mobile-drawer__link"
                         @click="closeDrawer"
@@ -336,7 +346,7 @@ function openCategoriesPicker(): void {
                             <li><Link href="/menu" prefetch>المنيو</Link></li>
                             <li><Link href="/track" prefetch>تتبع طلبك</Link></li>
                             <li>
-                                <Link :href="customer ? '/customer/profile' : '/customer/login'" prefetch>
+                                <Link :href="customer ? '/customer/profile' : customerLoginUrl" prefetch>
                                     حسابي
                                 </Link>
                             </li>

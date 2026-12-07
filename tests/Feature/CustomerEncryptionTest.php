@@ -52,7 +52,7 @@ test('customer login still authenticates against the encrypted phone', function 
     $this->post(route('customer.login.store'), [
         'phone' => '01055554444',
         'password' => 'password123',
-    ])->assertRedirect(route('storefront.menu'));
+    ])->assertRedirect(route('cart.show'));
 
     $this->assertAuthenticated('customer');
 });

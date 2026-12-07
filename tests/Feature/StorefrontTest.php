@@ -143,7 +143,7 @@ test('customer can register and login', function () {
         'governorate_id' => $governorate->id,
         'password' => 'password123',
         'password_confirmation' => 'password123',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('cart.show'));
 
     $this->assertAuthenticated('customer');
 
@@ -161,7 +161,7 @@ test('customer can register and login', function () {
     $this->post(route('customer.login.store'), [
         'phone' => '01098765432',
         'password' => 'password123',
-    ])->assertRedirect(route('storefront.menu'));
+    ])->assertRedirect(route('cart.show'));
 
     $this->assertAuthenticated('customer');
 });
@@ -188,7 +188,7 @@ test('customer can register without email', function () {
         'governorate_id' => $governorate->id,
         'password' => 'password123',
         'password_confirmation' => 'password123',
-    ])->assertRedirect(route('home'));
+    ])->assertRedirect(route('cart.show'));
 
     $this->assertAuthenticated('customer');
 

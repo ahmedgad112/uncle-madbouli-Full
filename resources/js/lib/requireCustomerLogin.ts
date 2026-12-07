@@ -15,8 +15,11 @@ export function useRequireCustomerLogin() {
         }
 
         toast.warning(message);
-        router.visit('/customer/login', {
-            data: {},
+
+        const currentPath = `${window.location.pathname}${window.location.search}`;
+        const loginUrl = `/customer/login?redirect=${encodeURIComponent(currentPath)}`;
+
+        router.visit(loginUrl, {
             preserveScroll: true,
         });
     }

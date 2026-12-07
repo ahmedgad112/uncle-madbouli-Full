@@ -187,7 +187,7 @@ class GoogleAuthController extends Controller
     private function loginCustomer(SocialiteUser $googleUser): RedirectResponse
     {
         if (Auth::guard('customer')->check()) {
-            return redirect()->intended(route('storefront.menu'));
+            return redirect()->intended(route('cart.show'));
         }
 
         $customer = $this->findOrCreateCustomer($googleUser);
@@ -204,7 +204,7 @@ class GoogleAuthController extends Controller
             return redirect()->route('customer.profile');
         }
 
-        return redirect()->intended(route('storefront.menu'));
+        return redirect()->intended(route('cart.show'));
     }
 
     private function googleDriver(): GoogleProvider

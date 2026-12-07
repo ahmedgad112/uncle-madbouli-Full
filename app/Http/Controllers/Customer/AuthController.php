@@ -15,20 +15,29 @@ use Inertia\Response;
 
 class AuthController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(Request $request): Response
     {
-        return Inertia::render('Customer/Login');
+        $this->rememberIntendedFromRedirect($request);
+
+        $lockoutUntil = $request->session()->get(LoginRequest::LOCKOUT_SESSION_KEY);
+        $lockoutSeconds = LoginRequest::remainingLockoutSeconds(
+            is_numeric($lockoutUntil) ? (int) $lockoutUntil : null,
+        );
+
+        if ($lockoutSeconds === 0) {
+            $request->session()->forget(LoginRequest::LOCKOUT_SESSION_KEY);
+        }
+
+        return Inertia::render('Customer/Login', [
+            'lockout_seconds' => $lockoutSeconds > 0 ? $lockoutSeconds : null,
+        ]);
     }
 
     public function login(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->only('phone', 'password');
+        $this->rememberIntendedFromRedirect($request);
 
-        if (! Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors([
-                'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
-            ]);
-        }
+        $request->authenticate();
 
         $request->session()->regenerate();
 
@@ -44,7 +53,7 @@ class AuthController extends Controller
             return redirect()->route('customer.profile');
         }
 
-        return redirect()->intended(route('storefront.menu'));
+        return redirect()->intended(route('cart.show'));
     }
 
     public function showRegister(): Response
@@ -64,7 +73,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(route('cart.show'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -75,5 +84,28 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function rememberIntendedFromRedirect(Request $request): void
+    {
+        if ($request->session()->has('url.intended')) {
+            return;
+        }
+
+        $redirect = $request->query('redirect');
+
+        if (! is_string($redirect) || $redirect === '') {
+            return;
+        }
+
+        if (! str_starts_with($redirect, '/') || str_starts_with($redirect, '//')) {
+            return;
+        }
+
+        if (str_starts_with($redirect, '/customer/login') || str_starts_with($redirect, '/customer/register')) {
+            return;
+        }
+
+        $request->session()->put('url.intended', $redirect);
     }
 }

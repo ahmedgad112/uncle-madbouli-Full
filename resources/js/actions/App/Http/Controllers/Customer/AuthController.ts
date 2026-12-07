@@ -79,7 +79,7 @@ showLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     showLogin.form = showLoginForm
 /**
 * @see \App\Http\Controllers\Customer\AuthController::login
- * @see app/Http/Controllers/Customer/AuthController.php:23
+ * @see app/Http/Controllers/Customer/AuthController.php:36
  * @route '/customer/login'
  */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::login
- * @see app/Http/Controllers/Customer/AuthController.php:23
+ * @see app/Http/Controllers/Customer/AuthController.php:36
  * @route '/customer/login'
  */
 login.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::login
- * @see app/Http/Controllers/Customer/AuthController.php:23
+ * @see app/Http/Controllers/Customer/AuthController.php:36
  * @route '/customer/login'
  */
 login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\AuthController::login
- * @see app/Http/Controllers/Customer/AuthController.php:23
+ * @see app/Http/Controllers/Customer/AuthController.php:36
  * @route '/customer/login'
  */
     const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\AuthController::login
- * @see app/Http/Controllers/Customer/AuthController.php:23
+ * @see app/Http/Controllers/Customer/AuthController.php:36
  * @route '/customer/login'
  */
         loginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     login.form = loginForm
 /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
 export const showRegister = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -149,7 +149,7 @@ showRegister.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
 showRegister.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ showRegister.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
 showRegister.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -167,7 +167,7 @@ showRegister.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
 showRegister.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -177,7 +177,7 @@ showRegister.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
     const showRegisterForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -187,7 +187,7 @@ showRegister.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
         showRegisterForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -196,7 +196,7 @@ showRegister.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Customer\AuthController::showRegister
- * @see app/Http/Controllers/Customer/AuthController.php:50
+ * @see app/Http/Controllers/Customer/AuthController.php:59
  * @route '/customer/register'
  */
         showRegisterForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -212,7 +212,7 @@ showRegister.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     showRegister.form = showRegisterForm
 /**
 * @see \App\Http\Controllers\Customer\AuthController::register
- * @see app/Http/Controllers/Customer/AuthController.php:57
+ * @see app/Http/Controllers/Customer/AuthController.php:66
  * @route '/customer/register'
  */
 export const register = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +227,7 @@ register.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::register
- * @see app/Http/Controllers/Customer/AuthController.php:57
+ * @see app/Http/Controllers/Customer/AuthController.php:66
  * @route '/customer/register'
  */
 register.url = (options?: RouteQueryOptions) => {
@@ -236,7 +236,7 @@ register.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::register
- * @see app/Http/Controllers/Customer/AuthController.php:57
+ * @see app/Http/Controllers/Customer/AuthController.php:66
  * @route '/customer/register'
  */
 register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -246,7 +246,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\AuthController::register
- * @see app/Http/Controllers/Customer/AuthController.php:57
+ * @see app/Http/Controllers/Customer/AuthController.php:66
  * @route '/customer/register'
  */
     const registerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -256,7 +256,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\AuthController::register
- * @see app/Http/Controllers/Customer/AuthController.php:57
+ * @see app/Http/Controllers/Customer/AuthController.php:66
  * @route '/customer/register'
  */
         registerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -267,7 +267,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     register.form = registerForm
 /**
 * @see \App\Http\Controllers\Customer\AuthController::logout
- * @see app/Http/Controllers/Customer/AuthController.php:70
+ * @see app/Http/Controllers/Customer/AuthController.php:79
  * @route '/customer/logout'
  */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -282,7 +282,7 @@ logout.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::logout
- * @see app/Http/Controllers/Customer/AuthController.php:70
+ * @see app/Http/Controllers/Customer/AuthController.php:79
  * @route '/customer/logout'
  */
 logout.url = (options?: RouteQueryOptions) => {
@@ -291,7 +291,7 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\AuthController::logout
- * @see app/Http/Controllers/Customer/AuthController.php:70
+ * @see app/Http/Controllers/Customer/AuthController.php:79
  * @route '/customer/logout'
  */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -301,7 +301,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\AuthController::logout
- * @see app/Http/Controllers/Customer/AuthController.php:70
+ * @see app/Http/Controllers/Customer/AuthController.php:79
  * @route '/customer/logout'
  */
     const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -311,7 +311,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\AuthController::logout
- * @see app/Http/Controllers/Customer/AuthController.php:70
+ * @see app/Http/Controllers/Customer/AuthController.php:79
  * @route '/customer/logout'
  */
         logoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

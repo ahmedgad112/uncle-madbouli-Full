@@ -38,6 +38,6 @@ class ProfileController extends Controller
             'message' => 'تم تحديث بياناتك بنجاح.',
         ]);
 
-        return redirect()->route('customer.profile');
+        return redirect()->intended(route('customer.profile'));
     }
 }

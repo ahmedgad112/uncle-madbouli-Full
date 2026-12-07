@@ -12,12 +12,14 @@ const props = withDefaults(
         required?: boolean;
         valid?: boolean;
         invalid?: boolean;
+        autocomplete?: string;
     }>(),
     {
         placeholder: '••••••••',
         required: false,
         valid: false,
         invalid: false,
+        autocomplete: 'new-password',
     },
 );
 
@@ -48,7 +50,7 @@ const inputClass = computed(() => {
             :type="visible ? 'text' : 'password'"
             :placeholder="placeholder"
             :required="required"
-            autocomplete="new-password"
+            :autocomplete="autocomplete"
             class="w-full rounded-xl border bg-white/80 py-2.5 pr-11 pl-3 text-sm text-brand-green placeholder-brand-muted/50 shadow-sm transition focus:ring-2 focus:outline-none sm:rounded-2xl sm:py-3.5 sm:pr-12 sm:pl-4 sm:text-base"
             :class="inputClass"
             v-bind="$attrs"

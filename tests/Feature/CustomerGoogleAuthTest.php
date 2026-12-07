@@ -97,7 +97,7 @@ test('google callback logs in an existing customer by google id', function () {
     ));
 
     get(route('customer.auth.google.callback'))
-        ->assertRedirect(route('storefront.menu'));
+        ->assertRedirect(route('cart.show'));
 
     assertAuthenticatedAs($customer, 'customer');
     expect(Customer::query()->where('google_id', 'google-user-123')->get())->toHaveCount(1);
@@ -117,7 +117,7 @@ test('google callback links google id to existing customer by email', function (
     ));
 
     get(route('customer.auth.google.callback'))
-        ->assertRedirect(route('storefront.menu'));
+        ->assertRedirect(route('cart.show'));
 
     assertAuthenticatedAs($customer, 'customer');
     expect($customer->fresh()->google_id)->toBe('google-link-999');

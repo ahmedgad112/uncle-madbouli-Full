@@ -658,6 +658,33 @@
   }
 }
 
+/* Keep fulfillment/payment toggles from shifting the page when selected.
+   The default .btn--primary 3D brown shadow + nowrap overflows RTL layouts. */
+.checkout-layout .form-grid > .btn {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  flex-shrink: 1;
+  white-space: normal;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: start;
+  box-shadow: none;
+  transform: none;
+}
+
+.checkout-layout .form-grid > .btn:hover,
+.checkout-layout .form-grid > .btn:active,
+.checkout-layout .form-grid > .btn--primary:hover,
+.checkout-layout .form-grid > .btn--primary:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.checkout-layout .form-grid > .btn--primary {
+  box-shadow: none;
+}
+
 .panel {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);

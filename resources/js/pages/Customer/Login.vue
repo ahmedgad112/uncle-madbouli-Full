@@ -1,8 +1,123 @@
 <script setup lang="ts">
 import { KeyRound, LayoutDashboard, LogIn, Phone, UserPlus } from '@lucide/vue';
 import { Form, Head, Link } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import RevealPasswordInput from '@/components/storefront/RevealPasswordInput.vue';
 import { login as staffLogin } from '@/routes';
+
+const REMEMBERED_CREDENTIALS_KEY = 'customer_login_remembered';
+
+const props = defineProps<{
+    lockout_seconds?: number | null;
+}>();
+
+const phone = ref('');
+const password = ref('');
+const remember = ref(false);
+const lockoutRemaining = ref(0);
+
+let lockoutTimer: ReturnType<typeof setInterval> | null = null;
+
+const lockoutCountdownMessage = computed(() => {
+    if (lockoutRemaining.value <= 0) {
+        return '';
+    }
+
+    return `حاول مرة أخرى بعد ${lockoutRemaining.value} ثانية`;
+});
+
+const isLockedOut = computed(() => lockoutRemaining.value > 0);
+
+function clearLockoutTimer(): void {
+    if (lockoutTimer !== null) {
+        clearInterval(lockoutTimer);
+        lockoutTimer = null;
+    }
+}
+
+function startLockoutCountdown(seconds: number): void {
+    clearLockoutTimer();
+
+    const remaining = Math.max(0, Math.floor(seconds));
+    lockoutRemaining.value = remaining;
+
+    if (remaining <= 0) {
+        return;
+    }
+
+    lockoutTimer = setInterval(() => {
+        if (lockoutRemaining.value <= 1) {
+            lockoutRemaining.value = 0;
+            clearLockoutTimer();
+
+            return;
+        }
+
+        lockoutRemaining.value -= 1;
+    }, 1000);
+}
+
+function onLoginError(errors: Record<string, string>): void {
+    const raw = errors.lockout_seconds;
+    const seconds = raw ? Number.parseInt(raw, 10) : Number.NaN;
+
+    if (Number.isFinite(seconds) && seconds > 0) {
+        startLockoutCountdown(seconds);
+    }
+}
+
+onMounted(() => {
+    try {
+        const raw = window.localStorage.getItem(REMEMBERED_CREDENTIALS_KEY);
+
+        if (raw) {
+            const saved = JSON.parse(raw) as {
+                phone?: string;
+                password?: string;
+            };
+
+            phone.value = typeof saved.phone === 'string' ? saved.phone : '';
+            password.value = typeof saved.password === 'string' ? saved.password : '';
+            remember.value = phone.value !== '' || password.value !== '';
+        }
+    } catch {
+        window.localStorage.removeItem(REMEMBERED_CREDENTIALS_KEY);
+    }
+
+    if (props.lockout_seconds && props.lockout_seconds > 0) {
+        startLockoutCountdown(props.lockout_seconds);
+    }
+});
+
+watch(
+    () => props.lockout_seconds,
+    (seconds) => {
+        if (seconds && seconds > 0) {
+            startLockoutCountdown(seconds);
+        }
+    },
+);
+
+onUnmounted(() => {
+    clearLockoutTimer();
+});
+
+function persistRememberedCredentials(): void {
+    if (!remember.value) {
+        window.localStorage.removeItem(REMEMBERED_CREDENTIALS_KEY);
+
+        return;
+    }
+
+    window.localStorage.setItem(
+        REMEMBERED_CREDENTIALS_KEY,
+        JSON.stringify({
+            phone: phone.value,
+            password: password.value,
+        }),
+    );
+}
 </script>
 
 <template>
@@ -46,51 +161,79 @@ import { login as staffLogin } from '@/routes';
                     action="/customer/login"
                     method="post"
                     #default="{ errors, processing }"
+                    :on-error="onLoginError"
+                    @submit="persistRememberedCredentials"
                 >
                     <div class="space-y-5">
+                        <div
+                            v-if="isLockedOut"
+                            class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700"
+                            role="alert"
+                            aria-live="polite"
+                        >
+                            <p>محاولات تسجيل الدخول كثيرة جدًا.</p>
+                            <p class="mt-1 tabular-nums">{{ lockoutCountdownMessage }}</p>
+                        </div>
+
                         <div>
                             <label class="mb-2 flex items-center gap-2 text-sm font-bold text-brand-green">
                                 <Phone class="size-4 text-brand-orange" />
                                 رقم الهاتف المسجل
                             </label>
                             <input
+                                v-model="phone"
                                 name="phone"
                                 type="tel"
+                                inputmode="tel"
+                                autocomplete="tel"
                                 required
+                                :disabled="isLockedOut"
                                 placeholder="01012345678"
-                                class="w-full rounded-xl border border-amber-200 bg-white/80 px-3 py-2.5 text-sm text-brand-green placeholder-brand-muted/50 shadow-sm transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-base"
+                                class="w-full rounded-xl border border-amber-200 bg-white/80 px-3 py-2.5 text-sm text-brand-green placeholder-brand-muted/50 shadow-sm transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-base"
                                 dir="ltr"
                             />
-                            <p v-if="errors.phone" class="mt-1.5 text-xs font-bold text-red-600">{{ errors.phone }}</p>
+                            <p
+                                v-if="errors.phone && !isLockedOut"
+                                class="mt-1.5 text-xs font-bold text-red-600"
+                            >
+                                {{ errors.phone }}
+                            </p>
                         </div>
                         <div>
                             <label class="mb-2 flex items-center gap-2 text-sm font-bold text-brand-green">
                                 <KeyRound class="size-4 text-brand-orange" />
                                 كلمة المرور
                             </label>
-                            <input
+                            <RevealPasswordInput
+                                v-model="password"
                                 name="password"
-                                type="password"
+                                autocomplete="current-password"
                                 required
-                                placeholder="••••••••"
-                                class="w-full rounded-xl border border-amber-200 bg-white/80 px-3 py-2.5 text-sm text-brand-green placeholder-brand-muted/50 shadow-sm transition focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 focus:outline-none sm:rounded-2xl sm:px-4 sm:py-3.5 sm:text-base"
+                                :disabled="isLockedOut"
                             />
                             <p v-if="errors.password" class="mt-1.5 text-xs font-bold text-red-600">{{ errors.password }}</p>
                         </div>
                         <div class="flex items-center justify-between pt-1">
-                            <label class="flex items-center gap-2.5 text-sm font-semibold text-brand-muted cursor-pointer">
-                                <input name="remember" type="checkbox" value="1" class="size-4 rounded border-amber-300 accent-brand-orange focus:ring-brand-orange" />
+                            <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-brand-muted">
+                                <input
+                                    v-model="remember"
+                                    name="remember"
+                                    type="checkbox"
+                                    value="1"
+                                    :disabled="isLockedOut"
+                                    class="size-4 rounded border-amber-300 accent-brand-orange focus:ring-brand-orange disabled:cursor-not-allowed"
+                                />
                                 تذكر بياناتي
                             </label>
                         </div>
 
                         <button
                             type="submit"
-                            :disabled="processing"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-brand-orange to-amber-600 py-4 text-base font-extrabold text-white shadow-lg shadow-brand-orange/30 transition hover:scale-[1.02] hover:shadow-xl hover:shadow-brand-orange/40 active:scale-95 disabled:opacity-50 mt-2"
+                            :disabled="processing || isLockedOut"
+                            class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-brand-orange to-amber-600 py-4 text-base font-extrabold text-white shadow-lg shadow-brand-orange/30 transition hover:scale-[1.02] hover:shadow-xl hover:shadow-brand-orange/40 active:scale-95 disabled:opacity-50"
                         >
                             <LogIn class="size-5" />
-                            تسجيل الدخول الآن
+                            {{ isLockedOut ? lockoutCountdownMessage : 'تسجيل الدخول الآن' }}
                         </button>
                     </div>
                 </Form>

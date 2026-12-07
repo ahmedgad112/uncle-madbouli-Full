@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Customer;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 test('customer login page is shown to guests', function () {
     $this->get(route('customer.login'))
@@ -46,7 +48,7 @@ test('customer login page does not expose demo credentials', function () {
         ->not->toContain('01012345678 / password');
 });
 
-test('customer login redirects to the menu', function () {
+test('customer login redirects to the cart when no intended page exists', function () {
     $customer = Customer::factory()->create([
         'phone' => '01012345678',
         'password' => 'password123',
@@ -55,9 +57,158 @@ test('customer login redirects to the menu', function () {
     $this->post(route('customer.login.store'), [
         'phone' => '01012345678',
         'password' => 'password123',
-    ])->assertRedirect(route('storefront.menu'));
+    ])->assertRedirect(route('cart.show'));
 
     $this->assertAuthenticatedAs($customer, 'customer');
+});
+
+test('customer login rejects invalid credentials without locking out immediately', function () {
+    Customer::factory()->create([
+        'phone' => '01033334444',
+        'password' => 'password123',
+    ]);
+
+    $this->post(route('customer.login.store'), [
+        'phone' => '01033334444',
+        'password' => 'wrong-password',
+    ])->assertSessionHasErrors([
+        'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
+    ]);
+
+    $this->assertGuest('customer');
+});
+
+test('customer login locks out after five failed attempts', function () {
+    Customer::factory()->create([
+        'phone' => '01044445555',
+        'password' => 'password123',
+    ]);
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->post(route('customer.login.store'), [
+            'phone' => '01044445555',
+            'password' => 'wrong-password',
+        ])->assertSessionHasErrors([
+            'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
+        ]);
+    }
+
+    $this->assertGuest('customer');
+
+    $response = $this->post(route('customer.login.store'), [
+        'phone' => '01044445555',
+        'password' => 'wrong-password',
+    ]);
+
+    $response->assertSessionHasErrors(['phone', 'lockout_seconds']);
+
+    expect(session('errors')->get('phone')[0])->toBe('محاولات تسجيل الدخول كثيرة جدًا.');
+    expect((int) session('errors')->get('lockout_seconds')[0])->toBeGreaterThan(0);
+    expect(session('customer_login_lockout_until'))->toBeGreaterThan(now()->getTimestamp());
+
+    $this->assertGuest('customer');
+});
+
+test('customer login lockout still blocks a correct password until the cooldown ends', function () {
+    Customer::factory()->create([
+        'phone' => '01055556666',
+        'password' => 'password123',
+    ]);
+
+    $throttleKey = Str::transliterate(Str::lower('01055556666').'|127.0.0.1');
+    RateLimiter::hit($throttleKey, 60);
+    RateLimiter::hit($throttleKey, 60);
+    RateLimiter::hit($throttleKey, 60);
+    RateLimiter::hit($throttleKey, 60);
+    RateLimiter::hit($throttleKey, 60);
+
+    $this->post(route('customer.login.store'), [
+        'phone' => '01055556666',
+        'password' => 'password123',
+    ])->assertSessionHasErrors(['phone', 'lockout_seconds']);
+
+    expect(session('errors')->get('phone')[0])->toBe('محاولات تسجيل الدخول كثيرة جدًا.');
+    expect((int) session('errors')->get('lockout_seconds')[0])->toBeGreaterThan(0);
+
+    $this->assertGuest('customer');
+});
+
+test('customer login page receives remaining lockout seconds for a live countdown', function () {
+    $this->withSession([
+        'customer_login_lockout_until' => now()->addSeconds(42)->getTimestamp(),
+    ])->get(route('customer.login'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Customer/Login')
+            ->where('lockout_seconds', 42));
+
+    $page = file_get_contents(resource_path('js/pages/Customer/Login.vue'));
+
+    expect($page)
+        ->toContain('lockoutCountdownMessage')
+        ->toContain('حاول مرة أخرى بعد')
+        ->toContain('startLockoutCountdown')
+        ->toContain('onLoginError');
+});
+
+test('successful customer login clears failed attempt lockout', function () {
+    $customer = Customer::factory()->create([
+        'phone' => '01066667777',
+        'password' => 'password123',
+    ]);
+
+    for ($attempt = 0; $attempt < 4; $attempt++) {
+        $this->post(route('customer.login.store'), [
+            'phone' => '01066667777',
+            'password' => 'wrong-password',
+        ]);
+    }
+
+    $this->post(route('customer.login.store'), [
+        'phone' => '01066667777',
+        'password' => 'password123',
+    ])->assertRedirect(route('cart.show'));
+
+    $this->assertAuthenticatedAs($customer, 'customer');
+
+    $this->post(route('customer.logout'));
+    $this->assertGuest('customer');
+
+    $this->post(route('customer.login.store'), [
+        'phone' => '01066667777',
+        'password' => 'wrong-password',
+    ])->assertSessionHasErrors([
+        'phone' => 'رقم الهاتف أو كلمة المرور غير صحيحة.',
+    ]);
+});
+
+test('customer login page lets guests type a phone number and reveal the password', function () {
+    $page = file_get_contents(resource_path('js/pages/Customer/Login.vue'));
+    $input = file_get_contents(resource_path('js/components/storefront/RevealPasswordInput.vue'));
+
+    expect($page)
+        ->toContain('RevealPasswordInput')
+        ->toContain('v-model="phone"')
+        ->toContain('type="tel"')
+        ->toContain('تذكر بياناتي')
+        ->toContain('customer_login_remembered')
+        ->toContain('persistRememberedCredentials');
+
+    expect($input)
+        ->toContain('إظهار كلمة المرور')
+        ->toContain('إخفاء كلمة المرور');
+});
+
+test('checkout payment toggles keep a stable layout without the primary button brown shadow jump', function () {
+    $css = file_get_contents(resource_path('css/design/pages.css'));
+    $main = file_get_contents(resource_path('css/design/main.css'));
+
+    expect($css)
+        ->toContain('.checkout-layout .form-grid > .btn')
+        ->toContain('white-space: normal')
+        ->toContain('box-shadow: none');
+
+    expect($main)->toContain('scrollbar-gutter: stable');
 });
 
 test('customer login returns to the intended page when one exists', function () {
