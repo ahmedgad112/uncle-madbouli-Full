@@ -11,7 +11,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
-  scrollbar-gutter: stable;
+  /* both-edges keeps left/right margins equal so RTL pages stay centered */
+  scrollbar-gutter: stable both-edges;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -24,7 +25,8 @@ html {
   font-size: 16px;
   line-height: 1.65;
   min-height: 100vh;
-  overflow-x: clip;
+  /* Keep visible so position:fixed CTAs are not trapped by overflow containment */
+  overflow-x: visible;
   display: flex;
   flex-direction: column;
 }

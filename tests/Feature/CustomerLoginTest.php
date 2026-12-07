@@ -202,13 +202,29 @@ test('customer login page lets guests type a phone number and reveal the passwor
 test('checkout payment toggles keep a stable layout without the primary button brown shadow jump', function () {
     $css = file_get_contents(resource_path('css/design/pages.css'));
     $main = file_get_contents(resource_path('css/design/main.css'));
+    $checkout = file_get_contents(resource_path('js/pages/Storefront/Checkout.vue'));
 
     expect($css)
-        ->toContain('.checkout-layout .form-grid > .btn')
-        ->toContain('white-space: normal')
-        ->toContain('box-shadow: none');
+        ->toContain('.checkout-pay-option')
+        ->toContain('.checkout-pay-grid')
+        ->toContain('.checkout-confirm-bar')
+        ->toContain('padding-inline: 16px')
+        ->toContain('minmax(0, 1fr)')
+        ->toContain('.section--checkout-transfer')
+        ->toContain('.checkout-payment-details')
+        ->toContain('max-width: 1080px');
 
-    expect($main)->toContain('scrollbar-gutter: stable');
+    expect($main)
+        ->toContain('scrollbar-gutter: stable both-edges')
+        ->toContain('overflow-x: visible');
+
+    expect($checkout)
+        ->toContain('section--checkout')
+        ->toContain('checkout-confirm-bar')
+        ->toContain('Teleport')
+        ->toContain('checkout-payment-details')
+        ->toContain('checkout-pay-option')
+        ->toContain('checkout-main');
 });
 
 test('customer login returns to the intended page when one exists', function () {

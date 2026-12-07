@@ -213,6 +213,10 @@ function removeDiscount(): void {
         }))
         .delete('/checkout/discount', { preserveScroll: true });
 }
+
+function itemKey(item: CartItem): string {
+    return item.line_key || (item.type === 'offer' ? `offer-${item.offer_id}` : `product-${item.product_id}`);
+}
 </script>
 
 <template>
@@ -225,7 +229,10 @@ function removeDiscount(): void {
         </div>
     </section>
 
-    <section class="section pb-28 sm:pb-0">
+    <section
+        class="section section--checkout"
+        :class="{ 'section--checkout-transfer': requiresTransferProof }"
+    >
         <div class="container">
             <div
                 v-if="isServiceClosed"
@@ -236,29 +243,26 @@ function removeDiscount(): void {
             </div>
 
             <div class="checkout-layout">
-                <div class="flex min-w-0 flex-col gap-5 sm:gap-6">
+                <div class="checkout-main">
                     <div class="panel">
-                        <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
-                            <h2 class="section-title" style="font-size: 1.35rem; margin: 0">
-                                ملخص الطلب ({{ cart.count }})
-                            </h2>
-                            <Link href="/cart" class="text-sm font-semibold underline" style="color: var(--color-secondary)">
-                                تعديل
-                            </Link>
+                        <div class="checkout-panel-title checkout-panel-title--row">
+                            <span>ملخص الطلب ({{ cart.count }})</span>
+                            <Link href="/cart" class="checkout-edit-link">تعديل</Link>
                         </div>
+
                         <div
                             v-for="item in cart.items"
-                            :key="item.line_key || (item.type === 'offer' ? `offer-${item.offer_id}` : `product-${item.product_id}`)"
-                            class="flex justify-between gap-2 border-b border-border py-3 last:border-0"
+                            :key="itemKey(item)"
+                            class="checkout-line"
                         >
-                            <div class="min-w-0">
-                                <p class="font-semibold">
-                                    <span v-if="item.type === 'offer'" class="ms-1" style="color: var(--color-accent)">عرض · </span>
+                            <div class="checkout-line__body">
+                                <p class="checkout-line__name">
+                                    <span v-if="item.type === 'offer'" style="color: var(--color-accent)">عرض · </span>
                                     {{ item.name }}
                                 </p>
                                 <p
                                     v-if="item.size_label || item.addon_names?.length || item.notes"
-                                    class="cart-item__meta"
+                                    class="checkout-line__meta"
                                 >
                                     <span v-if="item.size_label">{{ item.size_label }}</span>
                                     <span v-if="item.addon_names?.length">
@@ -270,21 +274,21 @@ function removeDiscount(): void {
                                         ملاحظة: {{ item.notes }}
                                     </span>
                                 </p>
-                                <p class="cart-item__meta">
+                                <p class="checkout-line__meta">
                                     {{ item.quantity }} {{ unitLabels[item.unit_type] ?? item.unit_type }}
                                     × {{ item.unit_price.toLocaleString('ar-EG') }} ج.م
                                 </p>
                             </div>
-                            <p class="shrink-0 font-bold tabular-nums">{{ item.total_price.toLocaleString('ar-EG') }} ج.م</p>
+                            <p class="checkout-line__price">{{ item.total_price.toLocaleString('ar-EG') }} ج.م</p>
                         </div>
                     </div>
 
                     <div v-if="!isPickup" class="panel">
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <Tag class="size-4" />
                             كود الخصم
                         </h2>
-                        <div v-if="discount" class="payment-option" style="margin-block: 0 16px">
+                        <div v-if="discount" class="payment-option" style="margin-block: 0">
                             <div>
                                 <p class="font-semibold">
                                     تم تطبيق الكود
@@ -319,15 +323,15 @@ function removeDiscount(): void {
                     </div>
 
                     <div class="panel">
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <Truck class="size-4" />
                             طريقة الاستلام
                         </h2>
-                        <div class="form-grid form-grid--2 mb-4">
+                        <div class="checkout-choice-grid">
                             <button
                                 type="button"
-                                class="btn"
-                                :class="form.fulfillment_type === 'delivery' ? 'btn--primary' : 'btn--outline'"
+                                class="checkout-choice"
+                                :class="{ 'is-selected': form.fulfillment_type === 'delivery' }"
                                 @click="setFulfillmentType('delivery')"
                             >
                                 <Truck class="size-5" />
@@ -335,8 +339,8 @@ function removeDiscount(): void {
                             </button>
                             <button
                                 type="button"
-                                class="btn"
-                                :class="form.fulfillment_type === 'pickup' ? 'btn--primary' : 'btn--outline'"
+                                class="checkout-choice"
+                                :class="{ 'is-selected': form.fulfillment_type === 'pickup' }"
                                 @click="setFulfillmentType('pickup')"
                             >
                                 <Store class="size-5" />
@@ -344,7 +348,7 @@ function removeDiscount(): void {
                             </button>
                         </div>
 
-                        <div v-if="isPickup" class="form-grid">
+                        <div v-if="isPickup" class="mt-4 grid gap-3">
                             <div class="field" :class="{ 'has-error': form.errors.branch_id }">
                                 <label for="branch_id">
                                     <Store class="inline size-4" />
@@ -359,10 +363,7 @@ function removeDiscount(): void {
                                 <span v-if="form.errors.branch_id" class="field__error">{{ form.errors.branch_id }}</span>
                             </div>
 
-                            <div
-                                v-if="selectedBranch"
-                                class="contact-item"
-                            >
+                            <div v-if="selectedBranch" class="contact-item">
                                 <span class="contact-item__icon"><MapPin class="size-4" /></span>
                                 <div>
                                     <p class="font-bold">{{ selectedBranch.name }}</p>
@@ -378,7 +379,7 @@ function removeDiscount(): void {
                     </div>
 
                     <div v-if="!isPickup" class="panel">
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <MapPin class="size-4" />
                             بيانات التوصيل
                         </h2>
@@ -436,7 +437,7 @@ function removeDiscount(): void {
                     </div>
 
                     <div v-else class="panel">
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <User class="size-4" />
                             بيانات التواصل
                         </h2>
@@ -459,7 +460,7 @@ function removeDiscount(): void {
                     </div>
 
                     <div class="panel">
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <Wallet class="size-4" />
                             طريقة الدفع
                         </h2>
@@ -468,96 +469,99 @@ function removeDiscount(): void {
                             لا توجد طرق دفع مفعّلة حالياً. تواصل مع المتجر.
                         </div>
 
-                        <div v-else class="form-grid">
+                        <div v-else class="checkout-pay-grid">
                             <button
                                 v-for="method in payment_methods"
                                 :key="method.key"
                                 type="button"
-                                class="btn text-start"
-                                :class="form.payment_method === method.key ? 'btn--primary' : 'btn--outline'"
+                                class="checkout-pay-option"
+                                :class="{ 'is-selected': form.payment_method === method.key }"
                                 @click="form.payment_method = method.key"
                             >
-                                <span class="flex w-full flex-col items-start gap-1">
-                                    <span class="font-bold">{{ method.label }}</span>
-                                    <span
-                                        v-if="method.account_number"
-                                        class="text-xs opacity-80"
-                                        dir="ltr"
-                                    >
-                                        {{ method.account_number }}
-                                    </span>
+                                <span class="checkout-pay-option__label">{{ method.label }}</span>
+                                <span
+                                    v-if="method.account_number"
+                                    class="checkout-pay-option__account"
+                                    dir="ltr"
+                                >
+                                    {{ method.account_number }}
                                 </span>
                             </button>
                         </div>
 
                         <div
-                            v-if="selectedPaymentMethod?.account_number"
-                            class="contact-item mt-4"
+                            v-if="selectedPaymentMethod?.account_number || requiresTransferProof"
+                            class="checkout-payment-details"
                         >
-                            <span class="contact-item__icon"><Wallet class="size-4" /></span>
-                            <div>
-                                <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
-                                <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
+                            <div
+                                v-if="selectedPaymentMethod?.account_number"
+                                class="checkout-transfer-note"
+                            >
+                                <span class="checkout-transfer-note__icon"><Wallet class="size-4" /></span>
+                                <div class="checkout-transfer-note__body">
+                                    <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
+                                    <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
+                                </div>
                             </div>
-                        </div>
 
-                        <div v-if="requiresTransferProof" class="mt-4 space-y-4">
-                            <div class="field" :class="{ 'has-error': form.errors.payment_proof }">
-                                <label for="payment_proof">صورة التحويل</label>
-                                <label
-                                    for="payment_proof"
-                                    class="mt-2 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-white px-4 py-5 text-center"
-                                >
-                                    <img
-                                        v-if="proofPreviewUrl"
-                                        :src="proofPreviewUrl"
-                                        alt="معاينة صورة التحويل"
-                                        class="max-h-40 rounded-xl object-contain"
+                            <div v-if="requiresTransferProof" class="checkout-transfer-fields">
+                                <div class="field" :class="{ 'has-error': form.errors.payment_proof }">
+                                    <label for="payment_proof">صورة التحويل</label>
+                                    <label
+                                        for="payment_proof"
+                                        class="mt-2 flex w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-white px-4 py-5 text-center"
+                                    >
+                                        <img
+                                            v-if="proofPreviewUrl"
+                                            :src="proofPreviewUrl"
+                                            alt="معاينة صورة التحويل"
+                                            class="max-h-40 rounded-xl object-contain"
+                                        />
+                                        <ImagePlus v-else class="size-6 opacity-60" />
+                                        <span class="text-sm font-semibold">
+                                            {{ form.payment_proof ? 'تغيير الصورة' : 'ارفع صورة إثبات التحويل' }}
+                                        </span>
+                                    </label>
+                                    <input
+                                        id="payment_proof"
+                                        class="sr-only"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        @change="onProofChange"
                                     />
-                                    <ImagePlus v-else class="size-6 opacity-60" />
-                                    <span class="text-sm font-semibold">
-                                        {{ form.payment_proof ? 'تغيير الصورة' : 'ارفع صورة إثبات التحويل' }}
+                                    <span v-if="form.errors.payment_proof" class="field__error">{{ form.errors.payment_proof }}</span>
+                                </div>
+
+                                <div class="field" :class="{ 'has-error': form.errors.payment_sender_number }">
+                                    <label for="payment_sender_number">الرقم الذي حوّلت منه</label>
+                                    <input
+                                        id="payment_sender_number"
+                                        v-model="form.payment_sender_number"
+                                        name="payment_sender_number"
+                                        type="text"
+                                        inputmode="tel"
+                                        dir="ltr"
+                                        placeholder="01xxxxxxxxx"
+                                    />
+                                    <span v-if="form.errors.payment_sender_number" class="field__error">
+                                        {{ form.errors.payment_sender_number }}
                                     </span>
-                                </label>
-                                <input
-                                    id="payment_proof"
-                                    class="sr-only"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    @change="onProofChange"
-                                />
-                                <span v-if="form.errors.payment_proof" class="field__error">{{ form.errors.payment_proof }}</span>
-                            </div>
+                                </div>
 
-                            <div class="field" :class="{ 'has-error': form.errors.payment_sender_number }">
-                                <label for="payment_sender_number">الرقم الذي حوّلت منه</label>
-                                <input
-                                    id="payment_sender_number"
-                                    v-model="form.payment_sender_number"
-                                    name="payment_sender_number"
-                                    type="text"
-                                    inputmode="tel"
-                                    dir="ltr"
-                                    placeholder="01xxxxxxxxx"
-                                />
-                                <span v-if="form.errors.payment_sender_number" class="field__error">
-                                    {{ form.errors.payment_sender_number }}
-                                </span>
-                            </div>
-
-                            <div class="field" :class="{ 'has-error': form.errors.payment_reference }">
-                                <label for="payment_reference">الرقم المرجعي (اختياري)</label>
-                                <input
-                                    id="payment_reference"
-                                    v-model="form.payment_reference"
-                                    name="payment_reference"
-                                    type="text"
-                                    dir="ltr"
-                                    placeholder="رقم العملية إن وجد"
-                                />
-                                <span v-if="form.errors.payment_reference" class="field__error">
-                                    {{ form.errors.payment_reference }}
-                                </span>
+                                <div class="field" :class="{ 'has-error': form.errors.payment_reference }">
+                                    <label for="payment_reference">الرقم المرجعي (اختياري)</label>
+                                    <input
+                                        id="payment_reference"
+                                        v-model="form.payment_reference"
+                                        name="payment_reference"
+                                        type="text"
+                                        dir="ltr"
+                                        placeholder="رقم العملية إن وجد"
+                                    />
+                                    <span v-if="form.errors.payment_reference" class="field__error">
+                                        {{ form.errors.payment_reference }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
 
@@ -567,7 +571,7 @@ function removeDiscount(): void {
                     </div>
 
                     <form class="panel" @submit.prevent="submit">
-                        <div class="summary-rows mb-5 sm:hidden">
+                        <div class="summary-rows mb-4 sm:hidden">
                             <div class="summary-row">
                                 <span>مجموع المنتجات</span>
                                 <span class="tabular-nums">{{ cart.subtotal.toLocaleString('ar-EG') }} ج.م</span>
@@ -586,7 +590,7 @@ function removeDiscount(): void {
                             </div>
                         </div>
 
-                        <h2 class="section-title mb-4 flex items-center gap-2" style="font-size: 1.2rem; margin-bottom: 16px">
+                        <h2 class="checkout-panel-title">
                             <MessageSquare class="size-4" />
                             تفاصيل إضافية
                         </h2>
@@ -604,8 +608,8 @@ function removeDiscount(): void {
                     </form>
                 </div>
 
-                <aside class="panel max-sm:hidden" style="position: sticky; top: 96px">
-                    <h2 class="section-title" style="font-size: 1.25rem; margin: 0 0 16px">الإجمالي</h2>
+                <aside class="panel checkout-aside max-sm:hidden">
+                    <h2 class="checkout-panel-title">الإجمالي</h2>
                     <div class="summary-rows">
                         <div class="summary-row">
                             <span>مجموع المنتجات</span>
@@ -637,26 +641,30 @@ function removeDiscount(): void {
                     </button>
                 </aside>
             </div>
+
+            <div class="checkout-back-row mt-5">
+                <Link href="/cart" class="btn btn--ghost checkout-back-link">
+                    <ArrowRight class="size-4" />
+                    العودة للسلة
+                </Link>
+            </div>
         </div>
     </section>
 
-    <div
-        class="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-white/95 px-3 py-2.5 shadow-2xl backdrop-blur-md sm:hidden"
-    >
-        <button
-            type="button"
-            :disabled="form.processing || !canSubmit || isServiceClosed"
-            class="btn btn--primary btn--full"
-            @click="submit"
-        >
-            <Loader2 v-if="form.processing" class="size-4 animate-spin" />
-            <CheckCircle2 v-else class="size-4" />
-            {{ form.processing ? 'جاري الإرسال...' : `تأكيد الطلب · ${payableTotal.toLocaleString('ar-EG')} ج.م` }}
-        </button>
-    </div>
-
-    <Link href="/cart" class="btn btn--ghost container mt-4 mb-8 block w-fit">
-        <ArrowRight class="size-4" />
-        العودة للسلة
-    </Link>
+    <Teleport to="body">
+        <div class="checkout-confirm-bar sm:hidden">
+            <div class="checkout-confirm-bar__inner">
+                <button
+                    type="button"
+                    :disabled="form.processing || !canSubmit || isServiceClosed"
+                    class="btn btn--primary btn--full"
+                    @click="submit"
+                >
+                    <Loader2 v-if="form.processing" class="size-4 animate-spin" />
+                    <CheckCircle2 v-else class="size-4" />
+                    {{ form.processing ? 'جاري الإرسال...' : `تأكيد الطلب · ${payableTotal.toLocaleString('ar-EG')} ج.م` }}
+                </button>
+            </div>
+        </div>
+    </Teleport>
 </template>
