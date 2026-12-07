@@ -305,6 +305,65 @@
     color: #302117;
 }
 
+/* Shared admin page rhythm — keep shapes/colors consistent across screens */
+.admin-panel-theme .admin-page {
+    min-width: 0;
+}
+
+.admin-panel-theme .admin-page > .space-y-6,
+.admin-panel-theme .admin-dashboard {
+    gap: 1.25rem;
+}
+
+.admin-panel-theme .admin-surface,
+.admin-panel-theme .admin-page-header,
+.admin-panel-theme .panel {
+    border-color: rgba(90, 56, 37, 0.14);
+    background-color: #fffdf8;
+}
+
+.admin-panel-theme .admin-page-header__actions > a,
+.admin-panel-theme .admin-page-header__actions > button {
+    min-height: 2.5rem;
+}
+
+.admin-panel-theme [data-slot='sidebar'][data-mobile='true'] {
+    /* Mobile drawer matches desktop: right-anchored */
+    border-inline-start: 1px solid rgba(90, 56, 37, 0.14);
+}
+
+.admin-panel-theme table {
+    width: 100%;
+}
+
+.admin-panel-theme .hidden.md\:block.overflow-hidden,
+.admin-panel-theme .hidden.md\:block {
+    border-radius: 1.5rem;
+}
+
+@media (max-width: 639px) {
+    .admin-panel-theme .admin-page {
+        padding-bottom: 1.25rem;
+    }
+
+    .admin-panel-theme .rounded-3xl {
+        border-radius: 1.125rem;
+    }
+
+    .admin-panel-theme .admin-page-header {
+        margin-bottom: 1rem;
+    }
+
+    .admin-panel-theme .admin-page-header__actions {
+        width: 100%;
+    }
+
+    .admin-panel-theme .admin-page-header__actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}
+
 /*
  * Delivery (driver) pages: semantic tokens that switch with the html.dark class, so the page and its
  * portal-rendered dialog share one palette. Light keeps the brand browns; dark uses warm near-black surfaces.

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import AdminCardRow from '@/components/admin/AdminCardRow.vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import AdminRecordCard from '@/components/admin/AdminRecordCard.vue';
 import Can from '@/components/admin/Can.vue';
 import { useCan } from '@/composables/useCan';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { Layers } from '@lucide/vue';
 
 type Category = {
     id: number;
@@ -61,38 +63,34 @@ function deleteProduct(id: number) {
 <template>
     <Head :title="category.name" />
 
-    <div>
-        <Link href="/admin/categories" class="mb-4 inline-block text-sm text-brand-orange">
-            ← العودة للأقسام
-        </Link>
-
-        <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <h1 class="text-2xl font-bold text-brand-green">{{ category.name }}</h1>
-                    <span
-                        class="rounded-full px-2.5 py-1 text-xs font-semibold"
-                        :class="category.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'"
-                    >
-                        {{ category.is_active ? 'نشط' : 'متوقف' }}
-                    </span>
-                </div>
-                <p v-if="category.description" class="mt-2 text-sm text-brand-muted">
-                    {{ category.description }}
-                </p>
-                <p class="mt-1 text-sm text-brand-muted">
-                    {{ category.products_count }} منتج · ترتيب {{ category.sort_order }}
-                </p>
-            </div>
-            <Can permission="products.create">
+    <div class="space-y-6 pb-6">
+        <AdminPageHeader
+            :title="category.name"
+            :subtitle="category.description || undefined"
+            :badge="category.is_active ? 'نشط' : 'متوقف'"
+            :icon="Layers"
+        >
+            <template #actions>
                 <Link
-                    :href="`/admin/products/create?category_id=${category.id}`"
-                    class="rounded-2xl bg-brand-orange px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-brand-orange/90"
+                    href="/admin/categories"
+                    class="inline-flex items-center justify-center rounded-2xl border border-border/70 px-4 py-2 text-sm font-semibold text-brand-green transition hover:border-brand-orange/40 hover:bg-brand-cream/50"
                 >
-                    + منتج في هذا القسم
+                    العودة للأقسام
                 </Link>
-            </Can>
-        </div>
+                <Can permission="products.create">
+                    <Link
+                        :href="`/admin/products/create?category_id=${category.id}`"
+                        class="inline-flex items-center justify-center rounded-2xl bg-brand-orange px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-brand-orange/90"
+                    >
+                        + منتج في هذا القسم
+                    </Link>
+                </Can>
+            </template>
+        </AdminPageHeader>
+
+        <p class="text-sm font-semibold text-brand-muted">
+            {{ category.products_count }} منتج · ترتيب {{ category.sort_order }}
+        </p>
 
         <div
             v-if="!can('products.view')"

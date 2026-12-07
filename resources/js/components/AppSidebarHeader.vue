@@ -21,12 +21,16 @@ withDefaults(
 
 <template>
     <header
-        class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-white/80 px-4 backdrop-blur-md transition-all sm:gap-4 sm:px-6"
+        class="admin-topbar sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/50 bg-white/90 px-3 backdrop-blur-md transition-all sm:h-16 sm:gap-4 sm:px-6"
     >
-        <div class="flex min-w-0 items-center gap-3">
-            <SidebarTrigger class="-ml-1 shrink-0 text-brand-green hover:bg-brand-cream/80 hover:text-brand-orange" />
+        <!-- First in RTL flex = physical right, matches sidebar/drawer side="right" -->
+        <SidebarTrigger
+            class="admin-sidebar-trigger shrink-0 text-brand-green hover:bg-brand-cream/80 hover:text-brand-orange"
+        />
+
+        <div class="flex min-w-0 flex-1 items-center gap-3">
             <template v-if="breadcrumbs && breadcrumbs.length > 0">
-                <div class="h-4 w-px shrink-0 bg-border/60" />
+                <div class="hidden h-4 w-px shrink-0 bg-border/60 sm:block" />
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </template>
         </div>
@@ -57,4 +61,3 @@ withDefaults(
         </div>
     </header>
 </template>
-

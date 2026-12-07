@@ -411,7 +411,7 @@ function submitHero(): void {
 <template>
     <Head title="إدارة نصوص وإعدادات متجر العميل" />
 
-    <div class="mx-auto max-w-4xl space-y-6 pb-12">
+    <div class="mx-auto max-w-4xl space-y-5 pb-8 sm:space-y-6 sm:pb-12">
         <AdminPageHeader
             title="إعدادات المتجر والنصوص العامة"
             subtitle="التحكم الكامل في صورة الهيرو، الإحصائيات، المميزات، الآراء، والنصوص الظاهرة للعميل"

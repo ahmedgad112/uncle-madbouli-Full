@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="rounded-3xl bg-white p-10 text-center shadow-sm ring-1 ring-border/50">
+    <div class="admin-surface rounded-[18px] bg-white p-8 text-center shadow-sm ring-1 ring-border/50 sm:rounded-3xl sm:p-10">
         <div
             v-if="icon"
             class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-brand-cream text-brand-muted ring-1 ring-border/50"

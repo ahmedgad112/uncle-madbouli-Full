@@ -26,19 +26,17 @@ const { can } = useCan();
 const navGroups = computed<NavGroup[]>(() => {
     const groups: NavGroup[] = [];
 
-    // Overview
     const overviewItems: NavItem[] = [];
     if (can('dashboard.view')) {
         overviewItems.push({ title: 'لوحة التحكم', href: '/admin/dashboard', icon: LayoutGrid });
     }
     if (can('reports.view')) {
-        overviewItems.push({ title: 'التقارير الماليّة', href: '/admin/reports', icon: BarChart3 });
+        overviewItems.push({ title: 'التقارير', href: '/admin/reports', icon: BarChart3 });
     }
     if (overviewItems.length > 0) {
-        groups.push({ label: 'الرئيسية', items: overviewItems });
+        groups.push({ label: 'نظرة عامة', items: overviewItems });
     }
 
-    // Catalog & Branches
     const catalogItems: NavItem[] = [];
     if (can('categories.view')) {
         catalogItems.push({ title: 'الأقسام', href: '/admin/categories', icon: Layers });
@@ -51,53 +49,58 @@ const navGroups = computed<NavGroup[]>(() => {
         catalogItems.push({ title: 'الفروع', href: '/admin/branches', icon: Store });
     }
     if (catalogItems.length > 0) {
-        groups.push({ label: 'إدارة المتجر', items: catalogItems });
+        groups.push({ label: 'المنيو والمتجر', items: catalogItems });
     }
 
-    // Sales & Promotions
-    const salesItems: NavItem[] = [];
+    const ordersItems: NavItem[] = [];
     if (can('orders.view')) {
-        salesItems.push({ title: 'إدارة الطلبات', href: '/admin/orders', icon: Receipt });
-        salesItems.push({ title: 'إعدادات المتجر والنصوص', href: '/admin/delivery-fee', icon: Truck });
+        ordersItems.push({ title: 'الطلبات', href: '/admin/orders', icon: Receipt });
     }
     if (can('codes.view')) {
-        salesItems.push({ title: 'أكواد الخصم', href: '/admin/codes', icon: Tag });
+        ordersItems.push({ title: 'أكواد الخصم', href: '/admin/codes', icon: Tag });
     }
     if (can('offers.view')) {
-        salesItems.push({ title: 'العروض الترويجية', href: '/admin/offers', icon: Percent });
+        ordersItems.push({ title: 'العروض', href: '/admin/offers', icon: Percent });
     }
-    if (salesItems.length > 0) {
-        groups.push({ label: 'المبيعات والتخفيضات', items: salesItems });
+    if (ordersItems.length > 0) {
+        groups.push({ label: 'الطلبات والعروض', items: ordersItems });
     }
 
-    // People & Operations
-    const opsItems: NavItem[] = [];
+    const peopleItems: NavItem[] = [];
     if (can('customers.view')) {
-        opsItems.push({ title: 'سجل العملاء', href: '/admin/customers', icon: UserRound });
+        peopleItems.push({ title: 'العملاء', href: '/admin/customers', icon: UserRound });
     }
     if (can('users.view')) {
-        opsItems.push({ title: 'فريق العمل', href: '/admin/users', icon: Users });
+        peopleItems.push({ title: 'فريق العمل', href: '/admin/users', icon: Users });
     }
     if (can('permissions.manage')) {
-        opsItems.push({ title: 'الصلاحيات والوظائف', href: '/admin/permissions', icon: Shield });
+        peopleItems.push({ title: 'الصلاحيات', href: '/admin/permissions', icon: Shield });
     }
     if (can('activity_log.view')) {
-        opsItems.push({ title: 'سجل النشاطات', href: '/admin/activity-logs', icon: History });
+        peopleItems.push({ title: 'سجل النشاط', href: '/admin/activity-logs', icon: History });
+    }
+    if (peopleItems.length > 0) {
+        groups.push({ label: 'العملاء والفريق', items: peopleItems });
+    }
+
+    const settingsItems: NavItem[] = [];
+    if (can('orders.view')) {
+        settingsItems.push({ title: 'إعدادات المتجر', href: '/admin/delivery-fee', icon: Truck });
     }
     if (can('call_center.access')) {
-        opsItems.push({ title: 'مركز الاتصال', href: '/call-center', icon: Headphones });
+        settingsItems.push({ title: 'مركز الاتصال', href: '/call-center', icon: Headphones });
     }
     if (can('cashier.access')) {
-        opsItems.push({ title: 'شاشة الكاشير', href: '/cashier/orders', icon: Receipt });
+        settingsItems.push({ title: 'الكاشير', href: '/cashier/orders', icon: Receipt });
     }
     if (can('delivery.access')) {
-        opsItems.push({ title: 'الطلبات', href: '/delivery/orders', icon: Truck });
+        settingsItems.push({ title: 'طلبات التوصيل', href: '/delivery/orders', icon: Truck });
     }
     if (can('delivery.orders.view')) {
-        opsItems.push({ title: 'طلبات اليوم', href: '/delivery/profile', icon: Wallet });
+        settingsItems.push({ title: 'ملف المندوب', href: '/delivery/profile', icon: Wallet });
     }
-    if (opsItems.length > 0) {
-        groups.push({ label: 'المستخدمون والأنشطة', items: opsItems });
+    if (settingsItems.length > 0) {
+        groups.push({ label: 'الإعدادات والأدوات', items: settingsItems });
     }
 
     return groups;
@@ -124,8 +127,13 @@ const homeHref = computed(() => {
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset" side="right" class="border-s border-[rgba(90,56,37,0.14)] bg-[#FFFDF8]">
-        <SidebarHeader class="border-b border-[rgba(90,56,37,0.1)] py-3">
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        side="right"
+        class="border-s border-[rgba(90,56,37,0.14)] bg-[#FFFDF8]"
+    >
+        <SidebarHeader class="border-b border-[rgba(90,56,37,0.1)] px-2 py-3">
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child class="hover:bg-transparent">
@@ -137,11 +145,11 @@ const homeHref = computed(() => {
             </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent class="py-2">
+        <SidebarContent class="px-1 py-2">
             <NavMain :groups="navGroups" />
         </SidebarContent>
 
-        <SidebarFooter class="border-t border-border/40 pt-2">
+        <SidebarFooter class="border-t border-border/40 px-2 pt-2">
             <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>

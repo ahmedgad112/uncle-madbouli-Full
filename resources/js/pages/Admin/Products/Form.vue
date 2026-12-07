@@ -224,7 +224,7 @@ onBeforeUnmount(() => {
 <template>
     <Head :title="isEditing ? 'تعديل بيانات المنتج' : 'إضافة منتج جديد'" />
 
-    <div class="mx-auto max-w-3xl space-y-6 pb-8">
+    <div class="mx-auto max-w-3xl space-y-5 pb-6 sm:space-y-6 sm:pb-8">
         <div class="flex items-center justify-between">
             <Link
                 href="/admin/products"
@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
         </div>
 
         <form
-            class="overflow-hidden rounded-3xl border border-border/50 bg-white p-6 shadow-sm sm:p-8"
+            class="admin-surface overflow-hidden rounded-[18px] border border-border/50 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-8"
             @submit.prevent="submit"
         >
             <div class="mb-8 border-b border-border/40 pb-5">

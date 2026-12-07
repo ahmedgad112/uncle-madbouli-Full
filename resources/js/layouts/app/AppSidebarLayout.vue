@@ -38,9 +38,9 @@ const lowStockAlerts = computed(() => (page.props.lowStockAlerts as LowStockAler
                 <AppSidebarHeader :breadcrumbs="breadcrumbs" />
                 <div
                     v-if="lowStockAlerts.length > 0"
-                    class="border-b border-amber-200 bg-amber-50 px-4 py-3 sm:px-6"
+                    class="border-b border-amber-200 bg-amber-50 px-3 py-3 sm:px-6"
                 >
-                    <div class="mx-auto flex max-w-7xl items-start gap-3">
+                    <div class="admin-page mx-auto flex max-w-7xl items-start gap-3">
                         <TriangleAlert class="mt-0.5 size-5 shrink-0 text-amber-600" />
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-bold text-amber-900">تنبيه مخزون منخفض</p>
@@ -55,7 +55,7 @@ const lowStockAlerts = computed(() => (page.props.lowStockAlerts as LowStockAler
                         </div>
                     </div>
                 </div>
-                <div class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+                <div class="admin-page mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:py-8">
                     <slot />
                 </div>
             </AppContent>

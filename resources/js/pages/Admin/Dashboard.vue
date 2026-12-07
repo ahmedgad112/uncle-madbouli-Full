@@ -162,7 +162,7 @@ function statusLabel(order: RecentOrder): string {
 
     <div class="admin-dashboard flex flex-col gap-6 pb-6 sm:gap-8">
         <!-- Hero -->
-        <section class="admin-hero panel overflow-hidden">
+        <section class="admin-hero admin-surface panel overflow-hidden rounded-[18px] sm:rounded-3xl">
             <div class="admin-hero__bar" aria-hidden="true" />
             <div class="relative flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
                 <div class="space-y-3">

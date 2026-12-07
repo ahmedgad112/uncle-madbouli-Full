@@ -208,9 +208,11 @@ test('checkout payment toggles keep a stable layout without the primary button b
         ->toContain('.checkout-pay-option')
         ->toContain('.checkout-pay-grid')
         ->toContain('.checkout-confirm-bar')
+        ->toContain('.checkout-confirm-btn')
+        ->toContain('.checkout-copy-btn')
+        ->toContain('.checkout-payment-slot')
         ->toContain('padding-inline: 16px')
         ->toContain('minmax(0, 1fr)')
-        ->toContain('.section--checkout-transfer')
         ->toContain('.checkout-payment-details')
         ->toContain('max-width: 1080px');
 
@@ -221,8 +223,12 @@ test('checkout payment toggles keep a stable layout without the primary button b
     expect($checkout)
         ->toContain('section--checkout')
         ->toContain('checkout-confirm-bar')
+        ->toContain('checkout-confirm-btn')
         ->toContain('Teleport')
         ->toContain('checkout-payment-details')
+        ->toContain('checkout-payment-slot')
+        ->toContain('checkout-copy-btn')
+        ->toContain('تم النسخ')
         ->toContain('checkout-pay-option')
         ->toContain('checkout-main');
 });

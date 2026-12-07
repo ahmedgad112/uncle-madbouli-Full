@@ -235,16 +235,18 @@ function deleteOrder(): void {
 <template>
     <Head :title="`طلب ${order.order_number}`" />
 
-    <div>
-        <Link :href="indexUrl" class="mb-4 inline-block text-sm font-semibold text-brand-orange">
-            ← العودة للطلبات
-        </Link>
-
+    <div class="space-y-6 pb-6">
         <AdminPageHeader
             :title="order.order_number"
             :subtitle="`${order.customer?.name ?? '—'} • ${formatDate(order.created_at)}`"
         >
             <template #actions>
+                <Link
+                    :href="indexUrl"
+                    class="inline-flex items-center justify-center rounded-2xl border border-border/70 px-4 py-2 text-sm font-semibold text-brand-green transition hover:border-brand-orange/40 hover:bg-brand-cream/50"
+                >
+                    العودة للطلبات
+                </Link>
                 <Can permission="orders.delete">
                     <button
                         type="button"
@@ -284,13 +286,13 @@ function deleteOrder(): void {
             </template>
         </AdminPageHeader>
 
-        <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="admin-surface rounded-[18px] bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">العميل</p>
                 <p class="mt-1 font-bold text-brand-green">{{ order.customer?.name ?? '—' }}</p>
                 <p class="mt-0.5 text-sm text-brand-muted" dir="ltr">{{ order.customer?.phone ?? '—' }}</p>
             </div>
-            <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
+            <div class="admin-surface rounded-[18px] bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">طريقة الدفع</p>
                 <p v-if="!order.payment_method_label" class="mt-1 font-bold text-brand-green">—</p>
                 <PaymentTransferDetails
@@ -302,7 +304,7 @@ function deleteOrder(): void {
                     :reference="order.payment_reference"
                 />
             </div>
-            <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border/50">
+            <div class="admin-surface rounded-[18px] bg-white p-4 shadow-sm ring-1 ring-border/50">
                 <p class="text-xs font-semibold text-brand-muted">الفرع</p>
                 <p class="mt-1 font-bold text-brand-green">{{ order.branch?.name ?? 'بدون فرع' }}</p>
                 <p v-if="order.fulfillment_type === 'delivery'" class="mt-0.5 text-sm text-brand-muted">
@@ -314,13 +316,13 @@ function deleteOrder(): void {
             </div>
         </div>
 
-        <section class="mb-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-border/50">
+        <section class="admin-surface rounded-[18px] bg-white p-5 shadow-sm ring-1 ring-border/50 sm:rounded-3xl">
             <h2 class="mb-4 text-lg font-bold text-brand-green">تفاصيل الطلب</h2>
             <OrderDetailsPanel :order="order" standalone />
         </section>
 
         <Can :any="['orders.update', 'orders.assign_branch', 'orders.assign_delivery']">
-            <section class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-border/50">
+            <section class="admin-surface rounded-[18px] bg-white p-5 shadow-sm ring-1 ring-border/50 sm:rounded-3xl">
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-lg font-bold text-brand-green">تحديث الطلب</h2>
                     <p v-if="orderForm.processing" class="text-xs font-semibold text-brand-orange">

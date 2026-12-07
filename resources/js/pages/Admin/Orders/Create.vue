@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import AdminCardRow from '@/components/admin/AdminCardRow.vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import AdminRecordCard from '@/components/admin/AdminRecordCard.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 
 type Product = {
@@ -332,18 +334,24 @@ function submitOrder(): void {
 <template>
     <Head title="طلب جديد" />
 
-    <div>
-        <Link href="/admin/orders" class="mb-4 inline-block text-sm text-brand-orange">
-            ← العودة للطلبات
-        </Link>
+    <div class="space-y-6 pb-6">
+        <AdminPageHeader
+            title="طلب جديد"
+            subtitle="ابحث عن العميل، أضف المنتجات، وأنشئ الطلب"
+            :icon="Plus"
+        >
+            <template #actions>
+                <Link
+                    href="/admin/orders"
+                    class="inline-flex items-center justify-center rounded-2xl border border-border/70 px-4 py-2 text-sm font-semibold text-brand-green transition hover:border-brand-orange/40 hover:bg-brand-cream/50"
+                >
+                    العودة للطلبات
+                </Link>
+            </template>
+        </AdminPageHeader>
 
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold text-brand-green">طلب جديد</h1>
-            <p class="mt-1 text-sm text-brand-muted">ابحث عن العميل، أضف المنتجات، وأنشئ الطلب</p>
-        </div>
-
-        <div class="grid gap-6 xl:grid-cols-2">
-            <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border/50">
+        <div class="grid gap-5 xl:grid-cols-2">
+            <section class="admin-surface rounded-[18px] bg-white p-5 shadow-sm ring-1 ring-border/50 sm:rounded-3xl sm:p-6">
                 <h2 class="mb-1 text-lg font-bold text-brand-green">بيانات العميل</h2>
                 <p class="mb-4 text-sm text-brand-muted">ابحث برقم الهاتف أو أضف عميلاً جديداً</p>
 
@@ -439,7 +447,7 @@ function submitOrder(): void {
                 </div>
             </section>
 
-            <section class="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border/50">
+            <section class="admin-surface rounded-[18px] bg-white p-5 shadow-sm ring-1 ring-border/50 sm:rounded-3xl sm:p-6">
                 <h2 class="mb-1 text-lg font-bold text-brand-green">تفاصيل الطلب</h2>
                 <p class="mb-4 text-sm text-brand-muted">اختر المنتجات والكميات</p>
 

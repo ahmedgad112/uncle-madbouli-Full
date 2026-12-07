@@ -95,24 +95,39 @@ const customerLoginUrl = computed(() => {
 });
 
 const navItems = computed(() => [
-    { key: 'home', href: '/', label: 'الرئيسية', match: (url: string) => url === '/' },
+    {
+        key: 'home',
+        href: '/',
+        label: 'الرئيسية',
+        icon: 'fa-solid fa-house',
+        match: (url: string) => url === '/',
+    },
     {
         key: 'menu',
         href: '/menu',
         label: 'المنيو',
+        icon: 'fa-solid fa-utensils',
         match: (url: string) => url.startsWith('/menu') || url.startsWith('/products'),
     },
     {
         key: 'track',
         href: '/track',
         label: 'تتبع طلبك',
+        icon: 'fa-solid fa-location-dot',
         match: (url: string) => url.startsWith('/track') || url.startsWith('/customer/orders'),
     },
-    { key: 'about', href: '/about', label: 'قصتنا', match: (url: string) => url.startsWith('/about') },
+    {
+        key: 'about',
+        href: '/about',
+        label: 'قصتنا',
+        icon: 'fa-solid fa-book-open',
+        match: (url: string) => url.startsWith('/about'),
+    },
     {
         key: 'contact',
         href: '/contact',
         label: 'تواصل معنا',
+        icon: 'fa-solid fa-phone',
         match: (url: string) => url.startsWith('/contact'),
     },
 ]);
@@ -220,7 +235,12 @@ function openCategoriesPicker(): void {
                 @click.self="closeDrawer"
             >
                 <div class="mobile-drawer__head">
-                    <span class="brand-link">عم مدبولي</span>
+                    <span class="brand-link">
+                        <span class="brand-mark">
+                            <img src="/images/brand-logo.png" alt="" />
+                        </span>
+                        <span>عم مدبولي</span>
+                    </span>
                     <button
                         type="button"
                         class="mobile-menu-btn"
@@ -231,7 +251,7 @@ function openCategoriesPicker(): void {
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <nav class="mobile-drawer__nav">
+                <nav class="mobile-drawer__nav" aria-label="قائمة الموبايل">
                     <Link
                         v-for="item in navItems"
                         :key="`m-${item.key}`"
@@ -241,10 +261,16 @@ function openCategoriesPicker(): void {
                         :class="{ 'mobile-drawer__link--active': item.match(currentUrl) }"
                         @click="closeDrawer"
                     >
-                        {{ item.label }}
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i :class="item.icon"></i>
+                        </span>
+                        <span class="mobile-drawer__label">{{ item.label }}</span>
                     </Link>
                     <button type="button" class="mobile-drawer__link" @click="openCategoriesPicker">
-                        الأقسام
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </span>
+                        <span class="mobile-drawer__label">الأقسام</span>
                     </button>
                     <Link
                         href="/offers"
@@ -253,7 +279,10 @@ function openCategoriesPicker(): void {
                         :class="{ 'mobile-drawer__link--active': currentUrl.startsWith('/offers') }"
                         @click="closeDrawer"
                     >
-                        العروض
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i class="fa-solid fa-percent"></i>
+                        </span>
+                        <span class="mobile-drawer__label">العروض</span>
                     </Link>
                     <Link
                         href="/branches"
@@ -262,19 +291,25 @@ function openCategoriesPicker(): void {
                         :class="{ 'mobile-drawer__link--active': currentUrl.startsWith('/branches') }"
                         @click="closeDrawer"
                     >
-                        بيانات التوصيل
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i class="fa-solid fa-truck"></i>
+                        </span>
+                        <span class="mobile-drawer__label">بيانات التوصيل</span>
                     </Link>
                     <Link
                         href="/cart"
                         prefetch
-                        class="mobile-drawer__link flex items-center justify-between gap-3"
+                        class="mobile-drawer__link"
                         :class="{ 'mobile-drawer__link--active': currentUrl.startsWith('/cart') }"
                         @click="closeDrawer"
                     >
-                        سلة الطلبات
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </span>
+                        <span class="mobile-drawer__label">سلة الطلبات</span>
                         <span
                             v-if="cartCount > 0"
-                            class="inline-flex min-w-6 items-center justify-center rounded-full bg-brand-orange px-2 py-0.5 text-xs font-black text-white"
+                            class="mobile-drawer__badge tabular-nums"
                         >{{ cartCount }}</span>
                     </Link>
                     <Link
@@ -283,7 +318,10 @@ function openCategoriesPicker(): void {
                         class="mobile-drawer__link"
                         @click="closeDrawer"
                     >
-                        حسابي
+                        <span class="mobile-drawer__icon" aria-hidden="true">
+                            <i class="fa-regular fa-user"></i>
+                        </span>
+                        <span class="mobile-drawer__label">حسابي</span>
                     </Link>
                     <Form
                         v-if="customer"
@@ -292,11 +330,19 @@ function openCategoriesPicker(): void {
                         class="contents"
                     >
                         <button type="submit" class="mobile-drawer__link" @click="closeDrawer">
-                            تسجيل الخروج
+                            <span class="mobile-drawer__icon" aria-hidden="true">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </span>
+                            <span class="mobile-drawer__label">تسجيل الخروج</span>
                         </button>
                     </Form>
                 </nav>
-                <Link href="/menu" prefetch class="btn btn--primary btn--full" style="margin-top: auto" @click="closeDrawer">
+                <Link
+                    href="/menu"
+                    prefetch
+                    class="btn btn--primary btn--full mobile-drawer__cta"
+                    @click="closeDrawer"
+                >
                     اطلب الآن
                 </Link>
             </dialog>

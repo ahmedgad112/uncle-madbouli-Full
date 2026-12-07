@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {
     ArrowRight,
+    Check,
     CheckCircle2,
+    Copy,
     Loader2,
     Mail,
     MapPin,
@@ -100,6 +102,8 @@ const form = useForm({
 });
 
 const proofPreviewUrl = ref<string | null>(null);
+const copiedAccountNumber = ref<string | null>(null);
+let copiedResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 const discountForm = useForm({
     code: '',
@@ -217,6 +221,50 @@ function removeDiscount(): void {
 function itemKey(item: CartItem): string {
     return item.line_key || (item.type === 'offer' ? `offer-${item.offer_id}` : `product-${item.product_id}`);
 }
+
+async function copyAccountNumber(accountNumber: string, event?: Event): Promise<void> {
+    event?.stopPropagation();
+    event?.preventDefault();
+
+    const value = accountNumber.trim();
+
+    if (value === '') {
+        return;
+    }
+
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(value);
+        } else {
+            const input = document.createElement('input');
+            input.value = value;
+            input.setAttribute('readonly', '');
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+        }
+
+        copiedAccountNumber.value = value;
+
+        if (copiedResetTimer !== null) {
+            clearTimeout(copiedResetTimer);
+        }
+
+        copiedResetTimer = setTimeout(() => {
+            copiedAccountNumber.value = null;
+            copiedResetTimer = null;
+        }, 1800);
+    } catch {
+        copiedAccountNumber.value = null;
+    }
+}
+
+function isAccountCopied(accountNumber: string | null | undefined): boolean {
+    return Boolean(accountNumber && copiedAccountNumber.value === accountNumber);
+}
 </script>
 
 <template>
@@ -229,10 +277,7 @@ function itemKey(item: CartItem): string {
         </div>
     </section>
 
-    <section
-        class="section section--checkout"
-        :class="{ 'section--checkout-transfer': requiresTransferProof }"
-    >
+    <section class="section section--checkout">
         <div class="container">
             <div
                 v-if="isServiceClosed"
@@ -459,7 +504,7 @@ function itemKey(item: CartItem): string {
                         </div>
                     </div>
 
-                    <div class="panel">
+                    <div class="panel checkout-pay-panel">
                         <h2 class="checkout-panel-title">
                             <Wallet class="size-4" />
                             طريقة الدفع
@@ -481,86 +526,113 @@ function itemKey(item: CartItem): string {
                                 <span class="checkout-pay-option__label">{{ method.label }}</span>
                                 <span
                                     v-if="method.account_number"
-                                    class="checkout-pay-option__account"
-                                    dir="ltr"
+                                    class="checkout-pay-option__account-row"
                                 >
-                                    {{ method.account_number }}
+                                    <span class="checkout-pay-option__account" dir="ltr">
+                                        {{ method.account_number }}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="checkout-copy-btn"
+                                        :class="{ 'is-copied': isAccountCopied(method.account_number) }"
+                                        :aria-label="isAccountCopied(method.account_number) ? 'تم النسخ' : 'نسخ الرقم'"
+                                        @click="copyAccountNumber(method.account_number, $event)"
+                                    >
+                                        <Check v-if="isAccountCopied(method.account_number)" class="size-3.5" />
+                                        <Copy v-else class="size-3.5" />
+                                        <span>{{ isAccountCopied(method.account_number) ? 'تم النسخ' : 'نسخ' }}</span>
+                                    </button>
                                 </span>
                             </button>
                         </div>
 
-                        <div
-                            v-if="selectedPaymentMethod?.account_number || requiresTransferProof"
-                            class="checkout-payment-details"
-                        >
+                        <div class="checkout-payment-slot">
                             <div
-                                v-if="selectedPaymentMethod?.account_number"
-                                class="checkout-transfer-note"
+                                v-if="selectedPaymentMethod?.account_number || requiresTransferProof"
+                                class="checkout-payment-details"
                             >
-                                <span class="checkout-transfer-note__icon"><Wallet class="size-4" /></span>
-                                <div class="checkout-transfer-note__body">
-                                    <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
-                                    <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
+                                <div
+                                    v-if="selectedPaymentMethod?.account_number"
+                                    class="checkout-transfer-note"
+                                >
+                                    <span class="checkout-transfer-note__icon"><Wallet class="size-4" /></span>
+                                    <div class="checkout-transfer-note__body">
+                                        <p class="text-xs font-semibold opacity-70">حوّل على الرقم التالي</p>
+                                        <div class="checkout-transfer-note__number-row">
+                                            <p class="font-bold" dir="ltr">{{ selectedPaymentMethod.account_number }}</p>
+                                            <button
+                                                type="button"
+                                                class="checkout-copy-btn"
+                                                :class="{ 'is-copied': isAccountCopied(selectedPaymentMethod.account_number) }"
+                                                :aria-label="isAccountCopied(selectedPaymentMethod.account_number) ? 'تم النسخ' : 'نسخ الرقم'"
+                                                @click="copyAccountNumber(selectedPaymentMethod.account_number, $event)"
+                                            >
+                                                <Check v-if="isAccountCopied(selectedPaymentMethod.account_number)" class="size-3.5" />
+                                                <Copy v-else class="size-3.5" />
+                                                <span>{{ isAccountCopied(selectedPaymentMethod.account_number) ? 'تم النسخ' : 'نسخ' }}</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div v-if="requiresTransferProof" class="checkout-transfer-fields">
-                                <div class="field" :class="{ 'has-error': form.errors.payment_proof }">
-                                    <label for="payment_proof">صورة التحويل</label>
-                                    <label
-                                        for="payment_proof"
-                                        class="mt-2 flex w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-white px-4 py-5 text-center"
-                                    >
-                                        <img
-                                            v-if="proofPreviewUrl"
-                                            :src="proofPreviewUrl"
-                                            alt="معاينة صورة التحويل"
-                                            class="max-h-40 rounded-xl object-contain"
+                                <div v-if="requiresTransferProof" class="checkout-transfer-fields">
+                                    <div class="field" :class="{ 'has-error': form.errors.payment_proof }">
+                                        <label for="payment_proof">صورة التحويل</label>
+                                        <label
+                                            for="payment_proof"
+                                            class="mt-2 flex w-full cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-white px-4 py-4 text-center"
+                                        >
+                                            <img
+                                                v-if="proofPreviewUrl"
+                                                :src="proofPreviewUrl"
+                                                alt="معاينة صورة التحويل"
+                                                class="max-h-28 rounded-xl object-contain"
+                                            />
+                                            <ImagePlus v-else class="size-6 opacity-60" />
+                                            <span class="text-sm font-semibold">
+                                                {{ form.payment_proof ? 'تغيير الصورة' : 'ارفع صورة إثبات التحويل' }}
+                                            </span>
+                                        </label>
+                                        <input
+                                            id="payment_proof"
+                                            class="sr-only"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            @change="onProofChange"
                                         />
-                                        <ImagePlus v-else class="size-6 opacity-60" />
-                                        <span class="text-sm font-semibold">
-                                            {{ form.payment_proof ? 'تغيير الصورة' : 'ارفع صورة إثبات التحويل' }}
+                                        <span v-if="form.errors.payment_proof" class="field__error">{{ form.errors.payment_proof }}</span>
+                                    </div>
+
+                                    <div class="field" :class="{ 'has-error': form.errors.payment_sender_number }">
+                                        <label for="payment_sender_number">الرقم الذي حوّلت منه</label>
+                                        <input
+                                            id="payment_sender_number"
+                                            v-model="form.payment_sender_number"
+                                            name="payment_sender_number"
+                                            type="text"
+                                            inputmode="tel"
+                                            dir="ltr"
+                                            placeholder="01xxxxxxxxx"
+                                        />
+                                        <span v-if="form.errors.payment_sender_number" class="field__error">
+                                            {{ form.errors.payment_sender_number }}
                                         </span>
-                                    </label>
-                                    <input
-                                        id="payment_proof"
-                                        class="sr-only"
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        @change="onProofChange"
-                                    />
-                                    <span v-if="form.errors.payment_proof" class="field__error">{{ form.errors.payment_proof }}</span>
-                                </div>
+                                    </div>
 
-                                <div class="field" :class="{ 'has-error': form.errors.payment_sender_number }">
-                                    <label for="payment_sender_number">الرقم الذي حوّلت منه</label>
-                                    <input
-                                        id="payment_sender_number"
-                                        v-model="form.payment_sender_number"
-                                        name="payment_sender_number"
-                                        type="text"
-                                        inputmode="tel"
-                                        dir="ltr"
-                                        placeholder="01xxxxxxxxx"
-                                    />
-                                    <span v-if="form.errors.payment_sender_number" class="field__error">
-                                        {{ form.errors.payment_sender_number }}
-                                    </span>
-                                </div>
-
-                                <div class="field" :class="{ 'has-error': form.errors.payment_reference }">
-                                    <label for="payment_reference">الرقم المرجعي (اختياري)</label>
-                                    <input
-                                        id="payment_reference"
-                                        v-model="form.payment_reference"
-                                        name="payment_reference"
-                                        type="text"
-                                        dir="ltr"
-                                        placeholder="رقم العملية إن وجد"
-                                    />
-                                    <span v-if="form.errors.payment_reference" class="field__error">
-                                        {{ form.errors.payment_reference }}
-                                    </span>
+                                    <div class="field" :class="{ 'has-error': form.errors.payment_reference }">
+                                        <label for="payment_reference">الرقم المرجعي (اختياري)</label>
+                                        <input
+                                            id="payment_reference"
+                                            v-model="form.payment_reference"
+                                            name="payment_reference"
+                                            type="text"
+                                            dir="ltr"
+                                            placeholder="رقم العملية إن وجد"
+                                        />
+                                        <span v-if="form.errors.payment_reference" class="field__error">
+                                            {{ form.errors.payment_reference }}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -632,12 +704,12 @@ function itemKey(item: CartItem): string {
                     <button
                         type="button"
                         :disabled="form.processing || !canSubmit || isServiceClosed"
-                        class="btn btn--primary btn--lg btn--full mt-4"
+                        class="checkout-confirm-btn mt-5"
                         @click="submit"
                     >
                         <Loader2 v-if="form.processing" class="size-5 animate-spin" />
                         <CheckCircle2 v-else class="size-5" />
-                        {{ form.processing ? 'جاري إرسال الطلب...' : 'تأكيد الطلب' }}
+                        <span>{{ form.processing ? 'جاري إرسال الطلب...' : 'تأكيد الطلب' }}</span>
                     </button>
                 </aside>
             </div>
@@ -657,12 +729,14 @@ function itemKey(item: CartItem): string {
                 <button
                     type="button"
                     :disabled="form.processing || !canSubmit || isServiceClosed"
-                    class="btn btn--primary btn--full"
+                    class="checkout-confirm-btn"
                     @click="submit"
                 >
-                    <Loader2 v-if="form.processing" class="size-4 animate-spin" />
-                    <CheckCircle2 v-else class="size-4" />
-                    {{ form.processing ? 'جاري الإرسال...' : `تأكيد الطلب · ${payableTotal.toLocaleString('ar-EG')} ج.م` }}
+                    <Loader2 v-if="form.processing" class="size-5 animate-spin" />
+                    <CheckCircle2 v-else class="size-5" />
+                    <span>
+                        {{ form.processing ? 'جاري الإرسال...' : `تأكيد الطلب · ${payableTotal.toLocaleString('ar-EG')} ج.م` }}
+                    </span>
                 </button>
             </div>
         </div>
